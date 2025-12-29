@@ -24,13 +24,13 @@
  ****************************************************************************/
 
 #include "AppDelegate.h"
-#include "MainScene.h"
-#include "WelcomeScene.h"
+#include "SplashScene.h"
 
 #define USE_AUDIO_ENGINE 1
 
 #if USE_AUDIO_ENGINE
 #    include "audio/AudioEngine.h"
+
 #endif
 
 USING_NS_AX;
@@ -85,12 +85,12 @@ bool AppDelegate::applicationDidFinishLaunching()
     sharedFileUtils->setSearchPaths(searchPaths);
 
     // create a scene. it's an autorelease object
-    auto scene = utils::createInstance<MainScene>();
+    auto splash_scene = utils::createInstance<SplashScene>();
 
-    auto welcomeScene = utils::createInstance<WelcomeScene>();
+   // auto welcomeScene = utils::createInstance<WelcomeScene>();
 
     // run
-    director->runWithScene(welcomeScene);
+    director->runWithScene(splash_scene);
 
     return true;
 }

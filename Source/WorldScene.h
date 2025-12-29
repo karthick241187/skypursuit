@@ -30,7 +30,7 @@ class WorldScene : public ax::Scene
 {
 public:
     // implement the "static create()" method manually
-    static ax::Scene* create();
+    static  Scene* create();
     virtual bool init();
     virtual void update(float dt);
 

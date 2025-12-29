@@ -1,0 +1,691 @@
+{
+  "meta": {
+    "version": "0.6.7"
+  },
+  "savePath": "D:\\dev\\projects\\flapptytest\\Content",
+  "images": [
+    {
+      "name": "01.png",
+      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/01.png",
+      "folder": ""
+    },
+    {
+      "name": "02.png",
+      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/02.png",
+      "folder": ""
+    },
+    {
+      "name": "03.png",
+      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/03.png",
+      "folder": ""
+    },
+    {
+      "name": "04.png",
+      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/04.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_00.png",
+      "path": "D:/dev/D1/D1_00.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_01.png",
+      "path": "D:/dev/D1/D1_01.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_02.png",
+      "path": "D:/dev/D1/D1_02.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_03.png",
+      "path": "D:/dev/D1/D1_03.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_04.png",
+      "path": "D:/dev/D1/D1_04.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_05.png",
+      "path": "D:/dev/D1/D1_05.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_06.png",
+      "path": "D:/dev/D1/D1_06.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_07.png",
+      "path": "D:/dev/D1/D1_07.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_08.png",
+      "path": "D:/dev/D1/D1_08.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_09.png",
+      "path": "D:/dev/D1/D1_09.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_10.png",
+      "path": "D:/dev/D1/D1_10.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_11.png",
+      "path": "D:/dev/D1/D1_11.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_12.png",
+      "path": "D:/dev/D1/D1_12.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_13.png",
+      "path": "D:/dev/D1/D1_13.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_14.png",
+      "path": "D:/dev/D1/D1_14.png",
+      "folder": ""
+    },
+    {
+      "name": "D1_15.png",
+      "path": "D:/dev/D1/D1_15.png",
+      "folder": ""
+    },
+    {
+      "name": "D2.png",
+      "path": "D:/dev/Drone/Drone/D2.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_00.png",
+      "path": "D:/dev/D2_00/D2_00.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_01.png",
+      "path": "D:/dev/D2_00/D2_01.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_02.png",
+      "path": "D:/dev/D2_00/D2_02.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_03.png",
+      "path": "D:/dev/D2_00/D2_03.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_04.png",
+      "path": "D:/dev/D2_00/D2_04.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_05.png",
+      "path": "D:/dev/D2_00/D2_05.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_06.png",
+      "path": "D:/dev/D2_00/D2_06.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_07.png",
+      "path": "D:/dev/D2_00/D2_07.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_08.png",
+      "path": "D:/dev/D2_00/D2_08.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_09.png",
+      "path": "D:/dev/D2_00/D2_09.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_10.png",
+      "path": "D:/dev/D2_00/D2_10.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_11.png",
+      "path": "D:/dev/D2_00/D2_11.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_12.png",
+      "path": "D:/dev/D2_00/D2_12.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_13.png",
+      "path": "D:/dev/D2_00/D2_13.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_14.png",
+      "path": "D:/dev/D2_00/D2_14.png",
+      "folder": ""
+    },
+    {
+      "name": "D2_15.png",
+      "path": "D:/dev/D2_00/D2_15.png",
+      "folder": ""
+    },
+    {
+      "name": "D3.png",
+      "path": "D:/dev/Drone/Drone/D3.png",
+      "folder": ""
+    },
+    {
+      "name": "Joystick.png",
+      "path": "D:/dev/Assets/GUI Collectins/VirtualJoystickPack/Joystick.png",
+      "folder": ""
+    },
+    {
+      "name": "LargeHandleFilledGrey.png",
+      "path": "D:/dev/Assets/GUI Collectins/VirtualJoystickPack/LargeHandleFilledGrey.png",
+      "folder": ""
+    },
+    {
+      "name": "Menu.png",
+      "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Banner/Menu.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_000.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_000.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_001.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_001.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_002.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_002.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_003.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_003.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_004.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_004.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_005.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_005.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_006.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_006.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_007.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_007.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_008.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_008.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_009.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_009.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_010.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_010.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_011.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_011.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_012.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_012.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_013.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_013.png",
+      "folder": ""
+    },
+    {
+      "name": "__bronze_coin_fly_up_down_movement_014.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__bronze_coin_fly_up_down_movement_014.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_000.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_000.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_001.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_001.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_002.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_002.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_003.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_003.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_004.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_004.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_005.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_005.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_006.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_006.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_007.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_007.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_008.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_008.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_009.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_009.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_010.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_010.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_011.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_011.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_012.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_012.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_013.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_013.png",
+      "folder": ""
+    },
+    {
+      "name": "__gold_coin_fly_up_down_movement_014.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__gold_coin_fly_up_down_movement_014.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_000.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_000.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_001.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_001.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_002.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_002.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_003.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_003.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_004.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_004.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_005.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_005.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_006.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_006.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_007.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_007.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_008.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_008.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_009.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_009.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_010.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_010.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_011.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_011.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_012.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_012.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_013.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_013.png",
+      "folder": ""
+    },
+    {
+      "name": "__silver_coin_fly_up_down_movement_014.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/keyframes/keyframes/__silver_coin_fly_up_down_movement_014.png",
+      "folder": ""
+    },
+    {
+      "name": "bronze.png",
+      "path": "D:/dev/plane_pack (1)/flying_coins/icons/bronze.png",
+      "folder": ""
+    },
+    {
+      "name": "button_clicked.png",
+      "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Buttons/button_clicked.png",
+      "folder": ""
+    },
+    {
+      "name": "button_normal.png",
+      "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Buttons/button_normal.png",
+      "folder": ""
+    },
+    {
+      "name": "circle.png",
+      "path": "D:/dev/plane_pack (1)/GUI/button/circle.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_01.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_01.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_02.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_02.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_03.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_03.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_04.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_04.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_05.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_05.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_06.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_06.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_07.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_07.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_08.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_08.png",
+      "folder": ""
+    },
+    {
+      "name": "explosion_09.png",
+      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_09.png",
+      "folder": ""
+    },
+    {
+      "name": "farground_cloud_1.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/farground_cloud_1.png",
+      "folder": ""
+    },
+    {
+      "name": "farground_cloud_2.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/farground_cloud_2.png",
+      "folder": ""
+    },
+    {
+      "name": "farground_mountains.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/mountain_with_hills/farground_mountains.png",
+      "folder": ""
+    },
+    {
+      "name": "fire_ball_1.png",
+      "path": "D:/dev/plane_pack (1)/planes/torpedo/fire_ball_1.png",
+      "folder": ""
+    },
+    {
+      "name": "fire_ball_blue.png",
+      "path": "D:/dev/plane_pack (1)/planes/torpedo/fire_ball_blue.png",
+      "folder": ""
+    },
+    {
+      "name": "fire_ball_pink.png",
+      "path": "D:/dev/plane_pack (1)/planes/torpedo/fire_ball_pink.png",
+      "folder": ""
+    },
+    {
+      "name": "foreground_mountains.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/mountain_with_hills/foreground_mountains.png",
+      "folder": ""
+    },
+    {
+      "name": "mid_ground_cloud_1.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/mid_ground_cloud_1.png",
+      "folder": ""
+    },
+    {
+      "name": "mid_ground_cloud_2.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/mid_ground_cloud_2.png",
+      "folder": ""
+    },
+    {
+      "name": "midground_mountains.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/mountain_with_hills/midground_mountains.png",
+      "folder": ""
+    },
+    {
+      "name": "pause.png",
+      "path": "D:/dev/projects/flapptytest/Content/pause.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_1_blue.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_1/plane_1_blue.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_1_green.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_1/plane_1_green.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_1_red.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_1/plane_1_red.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_1_yellow.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_1/plane_1_yellow.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_2_blue.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_2/plane_2_blue.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_2_green.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_2/plane_2_green.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_2_red.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_2/plane_2_red.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_2_yellow.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_2/plane_2_yellow.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_3_blue.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_3/plane_3_blue.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_3_green.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_3/plane_3_green.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_3_red.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_3/plane_3_red.png",
+      "folder": ""
+    },
+    {
+      "name": "plane_3_yellow.png",
+      "path": "D:/dev/plane_pack (1)/planes/plane_3/plane_3_yellow.png",
+      "folder": ""
+    },
+    {
+      "name": "replay.png",
+      "path": "D:/dev/plane_pack (1)/GUI/icons_set/icons_128/replay.png",
+      "folder": ""
+    },
+    {
+      "name": "sky_color_top.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/sky_color_top.png",
+      "folder": ""
+    },
+    {
+      "name": "sun.png",
+      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/sun.png",
+      "folder": ""
+    },
+    {
+      "name": "torpedo.png",
+      "path": "D:/dev/plane_pack (1)/planes/torpedo/torpedo.png",
+      "folder": ""
+    },
+    {
+      "name": "torpedo_black.png",
+      "path": "D:/dev/plane_pack (1)/planes/torpedo/torpedo_black.png",
+      "folder": ""
+    },
+    {
+      "name": "torpedo_flame_0.png",
+      "path": "D:/dev/plane_pack (1)/planes/torpedo/torpedo_flame_0.png",
+      "folder": ""
+    },
+    {
+      "name": "torpedo_flame_1.png",
+      "path": "D:/dev/plane_pack (1)/planes/torpedo/torpedo_flame_1.png",
+      "folder": ""
+    },
+    {
+      "name": "torpedo_flame_2.png",
+      "path": "D:/dev/plane_pack (1)/planes/torpedo/torpedo_flame_2.png",
+      "folder": ""
+    },
+    {
+      "name": "tree.png",
+      "path": "D:/dev/projects/flapptytest/Content/tree.png",
+      "folder": ""
+    }
+  ],
+  "folders": [],
+  "packOptions": {
+    "textureName": "Plane",
+    "textureFormat": "png",
+    "removeFileExtension": false,
+    "prependFolderName": false,
+    "base64Export": false,
+    "tinify": false,
+    "tinifyKey": "",
+    "scale": 1,
+    "filter": "none",
+    "exporter": "cocos2d",
+    "fileName": "pack-result",
+    "savePath": "D:\\dev\\projects\\flapptytest\\Content",
+    "width": 2048,
+    "height": 2048,
+    "fixedSize": true,
+    "powerOfTwo": false,
+    "padding": 0,
+    "extrude": 0,
+    "allowRotation": true,
+    "allowTrim": true,
+    "trimMode": "trim",
+    "alphaThreshold": "0",
+    "detectIdentical": true,
+    "packer": "MaxRectsBin",
+    "packerMethod": "BestShortSideFit"
+  }
+}

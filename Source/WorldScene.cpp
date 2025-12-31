@@ -12,6 +12,7 @@ USING_NS_AX;
 
 using namespace ax::ui;
 
+// ================== LIFECYCLE ==================
 Scene* WorldScene::create()
 {
     auto scene = new (std::nothrow) WorldScene();
@@ -23,7 +24,6 @@ Scene* WorldScene::create()
     AX_SAFE_DELETE(scene);
     return nullptr;
 }
-
 bool WorldScene::init()
 {
     AXLOG("World Scene initialized");
@@ -109,42 +109,6 @@ bool WorldScene::init()
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(_touchListener, this);
     return true;
 }
-//===================== Physics Contact =======================
-bool WorldScene::onPhysicsContactBegin(const PhysicsContact& contact)
-{
-    auto a = contact.getShapeA()->getBody()->getNode();
-    auto b = contact.getShapeB()->getBody()->getNode();
-
-    if (!a || !b)
-        return false;
-
-    Enemy_Drone* enemy = nullptr;
-    Node* projectile   = nullptr;
-
-    if (isEnemy(a) && isProjectile(b))
-    {
-        enemy      = dynamic_cast<Enemy_Drone*>(a);
-        projectile = b;
-    }
-    else if (isEnemy(b) && isProjectile(a))
-    {
-        enemy      = dynamic_cast<Enemy_Drone*>(b);
-        projectile = a;
-    }
-
-    if (enemy)
-    {
-        Vec2 pos = enemy->getPosition();
-        spawnExplosion(pos);
-        enemy->onHit();
-    }
-    if (projectile)
-        queueNodeForRemoval(projectile);  // 🔴 DO NOT remove immediately
-
-    return false;
-}
-
-//===================== Update =======================
 void WorldScene::update(float dt)
 {
     // Handle paused state
@@ -296,6 +260,55 @@ void WorldScene::update(float dt)
             _fireMode = FireMode::NORMAL;
     }
 }
+
+//===================== Physics  =======================
+bool WorldScene::onPhysicsContactBegin(const PhysicsContact& contact)
+{
+    auto a = contact.getShapeA()->getBody()->getNode();
+    auto b = contact.getShapeB()->getBody()->getNode();
+
+    if (!a || !b)
+        return false;
+
+    Enemy_Drone* enemy = nullptr;
+    Node* projectile   = nullptr;
+
+    if (isEnemy(a) && isProjectile(b))
+    {
+        enemy      = dynamic_cast<Enemy_Drone*>(a);
+        projectile = b;
+    }
+    else if (isEnemy(b) && isProjectile(a))
+    {
+        enemy      = dynamic_cast<Enemy_Drone*>(b);
+        projectile = a;
+    }
+
+    if (enemy)
+    {
+        Vec2 pos = enemy->getPosition();
+        spawnExplosion(pos);
+        enemy->onHit();
+    }
+    if (projectile)
+        queueNodeForRemoval(projectile);  // 🔴 DO NOT remove immediately
+
+    return false;
+}
+bool WorldScene::isEnemy(Node* n)
+{
+    auto body = n->getPhysicsBody();
+    return body && (body->getCategoryBitmask() & ENEMY_BIT);
+}
+bool WorldScene::isProjectile(Node* n)
+{
+    auto body = n->getPhysicsBody();
+    return body && (body->getCategoryBitmask() & PROJECTILE_BIT);
+}
+
+
+// ================== INPUT ==================
+
 bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
 {
     if ((_state == GameState::RESTARTING || _state == GameState::OVER) && !_gameOverLabel)
@@ -357,255 +370,55 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
 
     return true;
 }
-void WorldScene::addUi()
+void WorldScene::onTouchMoved(const std::vector<Touch*>& touches, Event* event)
 {
-    _uiLayer = Layer::create();
-    this->addChild(_uiLayer);
-
-    auto pauseButton = Button::create();
-    pauseButton->loadTextures("pause.png", "pause.png", "", ui::Widget::TextureResType::PLIST);
-    pauseButton->setPosition(Vec2(_visibleSize.width * 0.1f, _visibleSize.height * 0.9f));
-    pauseButton->setScale(0.5f);
-    _uiLayer->addChild(pauseButton);
-
-    pauseButton->addClickEventListener([this](Object* sender) {
-        if (_state == GameState::RUNNING)
+    if (_state == GameState::RUNNING && _playerPlane)
+    {
+        for (auto touch : touches)
         {
-            _state = GameState::PAUSE;
-            // Store current enemy speed before pausing
-            _storedEnemySpeed = ENEMY_MOVE_SPEED * _enemySpeedMultiplier;
+            int id   = touch->getID();
+            Vec2 pos = touch->getLocation();
 
-            getPhysicsWorld()->setSpeed(0.0f);  // Freeze physics
-
-            auto pauseOverlay = LayerColor::create(Color4B(0, 0, 0, 128));
-            auto resumeLabel  = Label::createWithTTF("Game Paused\nTap to Resume", "fonts/Darling Coffee.ttf", 36);
-            resumeLabel->setPosition(_visibleSize / 2);
-            pauseOverlay->addChild(resumeLabel);
-            pauseOverlay->setTag(999);  // for easy removal later
-            this->addChild(pauseOverlay, 100);
-
-            auto touchListener = EventListenerTouchOneByOne::create();
-            touchListener->setSwallowTouches(true);
-            touchListener->onTouchBegan = [this, pauseOverlay](Touch* touch, Event* event) {
-                _state = GameState::RUNNING;
-                getPhysicsWorld()->setSpeed(1.0f);
-
-                // === RESTORE VELOCITIES FOR ALL ENEMIES ===
-                for (int i = 0; i < _maxEnemyCap; i++)
+            if (pos.x < _visibleSize.width / 2)
+            {
+                // Left side: move joystick
+                Vec2 basePos = _joystick->getPosition();
+                Vec2 dir     = pos - basePos;
+                float dist   = dir.length();
+                if (dist > _joystickRadius)
                 {
-                    if (_enemyPlane[i] && _enemyPlane[i]->getPhysicsBody())
-                    {
-                        _enemyPlane[i]->getPhysicsBody()->setVelocity(Vec2(-_storedEnemySpeed, 0));
-                    }
+                    dir.normalize();
+                    dir *= _joystickRadius;
                 }
-                // Restart coin spawning
 
-                pauseOverlay->removeFromParent();
-                return true;
-            };
-            _eventDispatcher->addEventListenerWithSceneGraphPriority(touchListener, pauseOverlay);
+                _joystick->getChildByName("stick")->setPosition(dir);
+                _joystickDir = dir / _joystickRadius;
+            }
+            else
+            {
+                // Right side: could implement continuous firing if desired
+                _targetPos = pos;
+                _hasTarget = true;
+            }
         }
-    });
-
-    _joystick = Layer::create();
-
-    addChild(_joystick, 10);
-    _joystick->setPosition(_visibleSize.width * 0.3, _visibleSize.height * 0.3);
-
-    auto joystick_base = Sprite::createWithSpriteFrameName("Joystick.png");
-    joystick_base->setScale(0.35f);
-    auto joystick_stick = Sprite::createWithSpriteFrameName("LargeHandleFilledGrey.png");
-    joystick_stick->setScale(0.35f);
-    joystick_stick->setName("stick");
-
-    _joystick->addChild(joystick_base);
-    _joystick->addChild(joystick_stick);
-
-    _joystick->setContentSize(joystick_base->getContentSize());
-}
-
-void WorldScene::fireProjectiles()
-{
-    if (!_playerPlane)
-        return;
-    auto torpedo = Projectiles::create();
-    torpedo->setScale(0.5f);
-    Size s = torpedo->getContentSize();
-    s.width *= 0.2f;
-    s.height *= 0.3f;  // Adjust for the offset in the sprite
-    auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-60, -60));
-    torpedo->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
-    torpedo->setPosition(_playerPlane->getPosition());
-    torpedo->getPhysicsBody()->setVelocity(Vec2(PROJECTILE_SPEED, 0));
-
-    addChild(torpedo, 10);
-    _torpedos.pushBack(torpedo);
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
-}
-
-void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
-{
-    Vec2 playerPos   = _playerPlane->getPosition();
-    float startAngle = -spreadAngle / 2.0f;
-    float angleStep  = spreadAngle / (bulletCount - 1);
-    for (int i = 0; i < bulletCount; i++)
-    {
-        float angleRad = AX_DEGREES_TO_RADIANS(startAngle + i * angleStep);
-        auto bullet    = Projectiles::create();
-        bullet->setPosition(playerPos);
-        bullet->setScale(0.5f);
-        Size s = bullet->getContentSize();
-        s.width *= 0.2f;
-        s.height *= 0.3f;
-        auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-60, -60));
-        bullet->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
-        bullet->getPhysicsBody()->setVelocity(Vec2(cos(angleRad) * PROJECTILE_SPEED, sin(angleRad) * PROJECTILE_SPEED));
-        bullet->getPhysicsBody()->setTag(PROJECTILE_TAG);
-        addChild(bullet, 10);
-        _torpedos.pushBack(bullet);
     }
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
-
-void WorldScene::spawnExplosion(const Vec2& pos)
+void WorldScene::onTouchEnded(const std::vector<Touch*>& touches, Event*)
 {
-    auto sprite = Sprite::createWithSpriteFrameName("explosion_01.png");
-    sprite->setPosition(pos);
-    addChild(sprite, 10);
-    auto animate = Animate::create(_blastAnim);
-    sprite->runAction(Sequence::create(animate, RemoveSelf::create(), nullptr));
-    showScorePopup(pos, SCORE_INCREMENT);
-}
-
-void WorldScene::activateSpreadPowerUp()
-{
-    _fireMode = FireMode::SPREAD;
-
-    _powerUpTimer = 8.0f;
-
-    auto flash  = TintTo::create(0.1f, 255, 255, 200);
-    auto normal = TintTo::create(0.2f, 255, 255, 255);
-    _playerPlane->runAction(Sequence::create(flash, normal, nullptr));
-
-    // Screen tint
-    auto overlay = LayerColor::create(Color4B(100, 255, 255, 100));
-    addChild(overlay, 50);
-    overlay->runAction(Sequence::create(FadeOut::create(0.5f), RemoveSelf::create(), nullptr));
-
-    AXLOG("SPREAD POWER-UP ACTIVATED");
-}
-
-void WorldScene::showGameOverUI()
-{
-    AXLOG("Showing Game Over UI");
-
-    int finalScore = _scoreNode->getScore();
-    int topScore   = _scoreNode->getTopScore();
-    _scoreNode->updateAndSaveTopScore();  // This saves if new high
-
-    // Clean up previous
-    if (_gameoverLayer)
-        _gameoverLayer->removeFromParent();
-
-    _gameoverLayer = Layer::create();
-    this->addChild(_gameoverLayer, 100);
-
-    // Dark semi-transparent background (always visible)
-    auto bg = LayerColor::create(Color4B(0, 0, 0, 180), _visibleSize.width, _visibleSize.height);
-    bg->setPosition(Vec2::ZERO);
-    _gameoverLayer->addChild(bg, -1);
-
-    // GAME OVER text (always)
-    auto gameOverLabel = Label::createWithTTF("GAME OVER", "fonts/Darling Coffee.ttf", 72);
-    gameOverLabel->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 + 150));
-    gameOverLabel->setColor(Color3B::RED);
-    _gameoverLayer->addChild(gameOverLabel);
-
-    // Final Score (always)
-    auto finalLabel =
-        Label::createWithTTF(StringUtils::format("Final Score: %d", finalScore), "fonts/Darling Coffee.ttf", 48);
-    finalLabel->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 + 50));
-    finalLabel->setColor(Color3B::WHITE);
-    _gameoverLayer->addChild(finalLabel);
-
-    // NEW HIGH SCORE celebration (only if beaten/tied)
-    if (finalScore >= topScore)
+    for (auto touch : touches)
     {
-        auto newHigh = Label::createWithTTF("NEW HIGH SCORE!!", "fonts/Darling Coffee.ttf", 56);
-        newHigh->setColor(Color3B::MAGENTA);
-        newHigh->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 + 100));
-        newHigh->runAction(
-            RepeatForever::create(Sequence::create(ScaleTo::create(0.4f, 1.3f), ScaleTo::create(0.4f, 1.0f), nullptr)));
-        _gameoverLayer->addChild(newHigh);
+        int id   = touch->getID();
+        Vec2 pos = touch->getLocation();
+
+        if (pos.x < _visibleSize.width / 2)
+        {
+            // Left side: reset joystick
+            _joystick->getChildByName("stick")->setPosition(Vec2::ZERO);
+            _joystickDir = Vec2::ZERO;
+        }
+
+        _activeTouches.erase(id);
     }
-
-    // Restart button (always)
-    auto restartButton = ui::Button::create();
-    restartButton->loadTextures("replay.png", "replay.png", "", ui::Widget::TextureResType::PLIST);
-    restartButton->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 - 100));
-    restartButton->setScale(1.2f);
-    _gameoverLayer->addChild(restartButton);
-
-    restartButton->addClickEventListener([this](Object* sender) {
-        this->unscheduleAllCallbacks();
-        getEventDispatcher()->removeEventListenersForTarget(this);
-        Director::getInstance()->replaceScene(TransitionFade::create(0.3f, WorldScene::create()));
-    });
-}
-
-void WorldScene::addPlayer()
-{
-    Vec2 origin  = Director::getInstance()->getVisibleOrigin();
-    _playerPlane = Player_entity::create();
-    _playerPlane->setScale(0.5f);
-    // Fix: Multiply the content size by the scale
-    Size s = _playerPlane->getContentSize();
-    s.width *= 0.5f;
-    s.height *= 0.5f;
-    auto planeshape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-75, -45));
-    _playerPlane->setPhysicsBody(
-        createBody(planeshape, false, false, PLAYER_BIT, ENEMY_BIT | COIN_BIT, ENEMY_BIT | GROUND_BIT));
-    _playerPlane->setPosition(Vec2(_visibleSize.width * 0.3f, _visibleSize.height / 2 + origin.y));
-    _playerPlane->idle();
-    addChild(_playerPlane, 10);
-}
-
-Animation* WorldScene::createBlastAnimation()
-{
-    // Create an array to hold the frames of the animation
-    Vector<SpriteFrame*> animFrames;
-    animFrames.reserve(9);
-
-    char str[100] = {0};
-    for (int i = 1; i <= 9; i++)
-    {
-        // Create the file name string for each frame of the animation and add it to the array
-        sprintf(str, "explosion_0%d.png", i);
-        auto frame = SpriteFrameCache::getInstance()->getSpriteFrameByName(str);
-        animFrames.pushBack(frame);
-    }
-    // Create a sprite
-    auto blastSprite = Sprite::createWithSpriteFrameName("explosion_01.png");
-    this->addChild(blastSprite, 1);
-    // create the animation
-    auto animation = Animation::createWithSpriteFrames(animFrames, 0.1f);
-    auto animate   = Animate::create(animation);
-    //   Layer::create();  // Create a layer to hold the animation
-    return animation;
-}
-
-void WorldScene::updateLayer(_scrollLayer& layer, float dt)
-{
-    float dx         = layer.speed * dt;
-    float layerWidth = layer.s1->getContentSize().width;
-    // Move both sprites
-    layer.s1->setPositionX(layer.s1->getPositionX() - dx);
-    layer.s2->setPositionX(layer.s2->getPositionX() - dx);
-    // Loop
-    if (layer.s1->getPositionX() <= -layerWidth)
-        layer.s1->setPositionX(layer.s1->getPositionX() + 2 * layerWidth);
-    if (layer.s2->getPositionX() <= -layerWidth)
-        layer.s2->setPositionX(layer.s2->getPositionX() + 2 * layerWidth);
 }
 void WorldScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event* event)
 {
@@ -683,6 +496,49 @@ void WorldScene::onKeyRelease(EventKeyboard::KeyCode keyCode, Event* event)
     }
 }
 
+
+// ================== COMBAT ==================
+void WorldScene::fireProjectiles()
+{
+    if (!_playerPlane)
+        return;
+    auto torpedo = Projectiles::create();
+    torpedo->setScale(0.5f);
+    Size s = torpedo->getContentSize();
+    s.width *= 0.2f;
+    s.height *= 0.3f;  // Adjust for the offset in the sprite
+    auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-60, -60));
+    torpedo->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
+    torpedo->setPosition(_playerPlane->getPosition());
+    torpedo->getPhysicsBody()->setVelocity(Vec2(PROJECTILE_SPEED, 0));
+
+    addChild(torpedo, 10);
+    _torpedos.pushBack(torpedo);
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+}
+void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
+{
+    Vec2 playerPos   = _playerPlane->getPosition();
+    float startAngle = -spreadAngle / 2.0f;
+    float angleStep  = spreadAngle / (bulletCount - 1);
+    for (int i = 0; i < bulletCount; i++)
+    {
+        float angleRad = AX_DEGREES_TO_RADIANS(startAngle + i * angleStep);
+        auto bullet    = Projectiles::create();
+        bullet->setPosition(playerPos);
+        bullet->setScale(0.5f);
+        Size s = bullet->getContentSize();
+        s.width *= 0.2f;
+        s.height *= 0.3f;
+        auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-60, -60));
+        bullet->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
+        bullet->getPhysicsBody()->setVelocity(Vec2(cos(angleRad) * PROJECTILE_SPEED, sin(angleRad) * PROJECTILE_SPEED));
+        bullet->getPhysicsBody()->setTag(PROJECTILE_TAG);
+        addChild(bullet, 10);
+        _torpedos.pushBack(bullet);
+    }
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+}
 void WorldScene::tryFire()
 {
     if (_fireTimer > 0.0f || _state != GameState::RUNNING)
@@ -695,59 +551,179 @@ void WorldScene::tryFire()
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
 
-void WorldScene::onTouchMoved(const std::vector<Touch*>& touches, Event* event)
-{
-    if (_state == GameState::RUNNING && _playerPlane)
-    {
-        for (auto touch : touches)
-        {
-            int id   = touch->getID();
-            Vec2 pos = touch->getLocation();
 
-            if (pos.x < _visibleSize.width / 2)
-            {
-                // Left side: move joystick
-                Vec2 basePos = _joystick->getPosition();
-                Vec2 dir     = pos - basePos;
-                float dist   = dir.length();
-                if (dist > _joystickRadius)
+// ================== UI ==================
+
+void WorldScene::addUi()
+{
+    _uiLayer = Layer::create();
+    this->addChild(_uiLayer);
+
+    auto pauseButton = Button::create();
+    pauseButton->loadTextures("pause.png", "pause.png", "", ui::Widget::TextureResType::PLIST);
+    pauseButton->setPosition(Vec2(_visibleSize.width * 0.1f, _visibleSize.height * 0.9f));
+    pauseButton->setScale(0.5f);
+    _uiLayer->addChild(pauseButton);
+
+    pauseButton->addClickEventListener([this](Object* sender) {
+        if (_state == GameState::RUNNING)
+        {
+            _state = GameState::PAUSE;
+            // Store current enemy speed before pausing
+            _storedEnemySpeed = ENEMY_MOVE_SPEED * _enemySpeedMultiplier;
+
+            getPhysicsWorld()->setSpeed(0.0f);  // Freeze physics
+
+            auto pauseOverlay = LayerColor::create(Color4B(0, 0, 0, 128));
+            auto resumeLabel  = Label::createWithTTF("Game Paused\nTap to Resume", "fonts/Darling Coffee.ttf", 36);
+            resumeLabel->setPosition(_visibleSize / 2);
+            pauseOverlay->addChild(resumeLabel);
+            pauseOverlay->setTag(999);  // for easy removal later
+            this->addChild(pauseOverlay, 100);
+
+            auto touchListener = EventListenerTouchOneByOne::create();
+            touchListener->setSwallowTouches(true);
+            touchListener->onTouchBegan = [this, pauseOverlay](Touch* touch, Event* event) {
+                _state = GameState::RUNNING;
+                getPhysicsWorld()->setSpeed(1.0f);
+
+                // === RESTORE VELOCITIES FOR ALL ENEMIES ===
+                for (int i = 0; i < _maxEnemyCap; i++)
                 {
-                    dir.normalize();
-                    dir *= _joystickRadius;
+                    if (_enemyPlane[i] && _enemyPlane[i]->getPhysicsBody())
+                    {
+                        _enemyPlane[i]->getPhysicsBody()->setVelocity(Vec2(-_storedEnemySpeed, 0));
+                    }
                 }
+                // Restart coin spawning
 
-                _joystick->getChildByName("stick")->setPosition(dir);
-                _joystickDir = dir / _joystickRadius;
-            }
-            else
-            {
-                // Right side: could implement continuous firing if desired
-                _targetPos = pos;
-                _hasTarget = true;
-            }
+                pauseOverlay->removeFromParent();
+                return true;
+            };
+            _eventDispatcher->addEventListenerWithSceneGraphPriority(touchListener, pauseOverlay);
         }
-    }
-}
+    });
 
-void WorldScene::onTouchEnded(const std::vector<Touch*>& touches, Event*)
+    _joystick = Layer::create();
+
+    addChild(_joystick, 10);
+    _joystick->setPosition(_visibleSize.width * 0.3, _visibleSize.height * 0.3);
+
+    auto joystick_base = Sprite::createWithSpriteFrameName("Joystick.png");
+    joystick_base->setScale(0.35f);
+    auto joystick_stick = Sprite::createWithSpriteFrameName("LargeHandleFilledGrey.png");
+    joystick_stick->setScale(0.35f);
+    joystick_stick->setName("stick");
+
+    _joystick->addChild(joystick_base);
+    _joystick->addChild(joystick_stick);
+
+    _joystick->setContentSize(joystick_base->getContentSize());
+}
+void WorldScene::showGameOverUI()
 {
-    for (auto touch : touches)
+    AXLOG("Showing Game Over UI");
+
+    int finalScore = _scoreNode->getScore();
+    int topScore   = _scoreNode->getTopScore();
+    _scoreNode->updateAndSaveTopScore();  // This saves if new high
+
+    // Clean up previous
+    if (_gameoverLayer)
+        _gameoverLayer->removeFromParent();
+
+    _gameoverLayer = Layer::create();
+    this->addChild(_gameoverLayer, 100);
+
+    // Dark semi-transparent background (always visible)
+    auto bg = LayerColor::create(Color4B(0, 0, 0, 180), _visibleSize.width, _visibleSize.height);
+    bg->setPosition(Vec2::ZERO);
+    _gameoverLayer->addChild(bg, -1);
+
+    // GAME OVER text (always)
+    auto gameOverLabel = Label::createWithTTF("GAME OVER", "fonts/Darling Coffee.ttf", 72);
+    gameOverLabel->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 + 150));
+    gameOverLabel->setColor(Color3B::RED);
+    _gameoverLayer->addChild(gameOverLabel);
+
+    // Final Score (always)
+    auto finalLabel =
+        Label::createWithTTF(StringUtils::format("Final Score: %d", finalScore), "fonts/Darling Coffee.ttf", 48);
+    finalLabel->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 + 50));
+    finalLabel->setColor(Color3B::WHITE);
+    _gameoverLayer->addChild(finalLabel);
+
+    // NEW HIGH SCORE celebration (only if beaten/tied)
+    if (finalScore >= topScore)
     {
-        int id   = touch->getID();
-        Vec2 pos = touch->getLocation();
-
-        if (pos.x < _visibleSize.width / 2)
-        {
-            // Left side: reset joystick
-            _joystick->getChildByName("stick")->setPosition(Vec2::ZERO);
-            _joystickDir = Vec2::ZERO;
-        }
-
-        _activeTouches.erase(id);
+        auto newHigh = Label::createWithTTF("NEW HIGH SCORE!!", "fonts/Darling Coffee.ttf", 56);
+        newHigh->setColor(Color3B::MAGENTA);
+        newHigh->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 + 100));
+        newHigh->runAction(
+            RepeatForever::create(Sequence::create(ScaleTo::create(0.4f, 1.3f), ScaleTo::create(0.4f, 1.0f), nullptr)));
+        _gameoverLayer->addChild(newHigh);
     }
+
+    // Restart button (always)
+    auto restartButton = ui::Button::create();
+    restartButton->loadTextures("replay.png", "replay.png", "", ui::Widget::TextureResType::PLIST);
+    restartButton->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 - 100));
+    restartButton->setScale(1.2f);
+    _gameoverLayer->addChild(restartButton);
+
+    restartButton->addClickEventListener([this](Object* sender) {
+        this->unscheduleAllCallbacks();
+        getEventDispatcher()->removeEventListenersForTarget(this);
+        Director::getInstance()->replaceScene(TransitionFade::create(0.3f, WorldScene::create()));
+    });
 }
 
-// 3. ADD THIS NEW FUNCTION to WorldScene.cpp (e.g., after showGameOverUI()):
+
+
+
+Animation* WorldScene::createBlastAnimation()
+{
+    // Create an array to hold the frames of the animation
+    Vector<SpriteFrame*> animFrames;
+    animFrames.reserve(9);
+
+    char str[100] = {0};
+    for (int i = 1; i <= 9; i++)
+    {
+        // Create the file name string for each frame of the animation and add it to the array
+        sprintf(str, "explosion_0%d.png", i);
+        auto frame = SpriteFrameCache::getInstance()->getSpriteFrameByName(str);
+        animFrames.pushBack(frame);
+    }
+    // Create a sprite
+    auto blastSprite = Sprite::createWithSpriteFrameName("explosion_01.png");
+    this->addChild(blastSprite, 1);
+    // create the animation
+    auto animation = Animation::createWithSpriteFrames(animFrames, 0.1f);
+    auto animate   = Animate::create(animation);
+    //   Layer::create();  // Create a layer to hold the animation
+    return animation;
+}
+
+
+ 
+
+// ================== LIFETIME ==================
+void WorldScene::queueNodeForRemoval(Node* n)
+{
+    _nodesToRemove.pushBack(n);
+}
+
+// ===== Effects =====
+void WorldScene::spawnExplosion(const Vec2& pos)
+{
+    auto sprite = Sprite::createWithSpriteFrameName("explosion_01.png");
+    sprite->setPosition(pos);
+    addChild(sprite, 10);
+    auto animate = Animate::create(_blastAnim);
+    sprite->runAction(Sequence::create(animate, RemoveSelf::create(), nullptr));
+    showScorePopup(pos, SCORE_INCREMENT);
+}
 void WorldScene::showScorePopup(const Vec2& position, int points)
 {
     // "+100" popup using BMFont for perfect match with your Score HUD
@@ -780,20 +756,52 @@ void WorldScene::showScorePopup(const Vec2& position, int points)
     // Score sound (add if you have one)
     AudioEngine::play2d("sfx_point.wav", false, 0.6f);
 }
-
-bool WorldScene::isEnemy(Node* n)
+void WorldScene::activateSpreadPowerUp()
 {
-    auto body = n->getPhysicsBody();
-    return body && (body->getCategoryBitmask() & ENEMY_BIT);
+    _fireMode = FireMode::SPREAD;
+
+    _powerUpTimer = 8.0f;
+
+    auto flash  = TintTo::create(0.1f, 255, 255, 200);
+    auto normal = TintTo::create(0.2f, 255, 255, 255);
+    _playerPlane->runAction(Sequence::create(flash, normal, nullptr));
+
+    // Screen tint
+    auto overlay = LayerColor::create(Color4B(100, 255, 255, 100));
+    addChild(overlay, 50);
+    overlay->runAction(Sequence::create(FadeOut::create(0.5f), RemoveSelf::create(), nullptr));
+
+    AXLOG("SPREAD POWER-UP ACTIVATED");
 }
 
-bool WorldScene::isProjectile(Node* n)
-{
-    auto body = n->getPhysicsBody();
-    return body && (body->getCategoryBitmask() & PROJECTILE_BIT);
-}
 
-void WorldScene::queueNodeForRemoval(Node* n)
+// ================== HELPERS ==================
+void WorldScene::addPlayer()
 {
-    _nodesToRemove.pushBack(n);
+    Vec2 origin  = Director::getInstance()->getVisibleOrigin();
+    _playerPlane = Player_entity::create();
+    _playerPlane->setScale(0.5f);
+    // Fix: Multiply the content size by the scale
+    Size s = _playerPlane->getContentSize();
+    s.width *= 0.5f;
+    s.height *= 0.5f;
+    auto planeshape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-75, -45));
+    _playerPlane->setPhysicsBody(
+        createBody(planeshape, false, false, PLAYER_BIT, ENEMY_BIT | COIN_BIT, ENEMY_BIT | GROUND_BIT));
+    _playerPlane->setPosition(Vec2(_visibleSize.width * 0.3f, _visibleSize.height / 2 + origin.y));
+    _playerPlane->idle();
+    addChild(_playerPlane, 10);
+}
+void WorldScene::updateLayer(_scrollLayer& layer, float dt)
+{
+    float dx         = layer.speed * dt;
+    float layerWidth = layer.s1->getContentSize().width;
+    // Move both sprites
+    layer.s1->setPositionX(layer.s1->getPositionX() - dx);
+    layer.s2->setPositionX(layer.s2->getPositionX() - dx);
+    // Loop
+    if (layer.s1->getPositionX() <= -layerWidth)
+        layer.s1->setPositionX(layer.s1->getPositionX() + 2 * layerWidth);
+    if (layer.s2->getPositionX() <= -layerWidth)
+        layer.s2->setPositionX(layer.s2->getPositionX() + 2 * layerWidth);
 }

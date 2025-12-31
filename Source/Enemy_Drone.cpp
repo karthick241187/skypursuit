@@ -1,7 +1,6 @@
 #include "Enemy_Drone.h"
 #include "WorldScene.h"
 
-
 // Enemy.cpp
 bool Enemy_Drone::init()
 {
@@ -74,12 +73,9 @@ void Enemy_Drone::die()
 
     auto pos = getPosition();
 
-   
     if (auto scene = dynamic_cast<WorldScene*>(getScene()))
     {
         scene->spawnExplosion(pos);
         scene->queueNodeForRemoval(this);  // ✅ NEW
     }
 }
-
- 

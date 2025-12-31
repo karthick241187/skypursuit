@@ -28,12 +28,7 @@ cmake_minimum_required(VERSION 3.22...4.1)
 set(APP_NAME skypursuit)
  
 project(${APP_NAME})
-# Disable all extensions by default and enable only required ones
-set(AX_EXT_HINT OFF CACHE BOOL "Disable all extensions by default" FORCE)
-set(AX_ENABLE_EXT_GUI    OFF  CACHE BOOL "Enable GUI extension" FORCE)
-set(AX_ENABLE_EXT_LUA    OFF  CACHE BOOL "Enable Lua scripting" FORCE)
-set(AX_ENABLE_EXT_SPINE  OFF CACHE BOOL "Disable Spine extension" FORCE)
-set(AX_ENABLE_EXT_IMGUI  OFF CACHE BOOL "Disable IMGUI extension" FORCE)
+
 
 if(XCODE)
   set(CMAKE_XCODE_GENERATE_TOP_LEVEL_PROJECT_ONLY TRUE)

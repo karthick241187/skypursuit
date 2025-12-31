@@ -15,7 +15,7 @@ Plane_BaseClass* Plane_BaseClass::create()
 
 bool Plane_BaseClass::init()
 {
-    if (!Node::init())
+    if (!Sprite::init())
         return false;
 
     auto visibleSize = Director::getInstance()->getVisibleSize();
@@ -34,17 +34,17 @@ bool Plane_BaseClass::init()
 
     _planeId = planeid;
 
-    // Create Plane
-    auto plane = Sprite::createWithSpriteFrameName(planeName);
- 
-    this->setContentSize(plane->getContentSize());
-   
+    // ✅ THIS sprite becomes the plane
 
-    addChild(plane, 0);
+   if (!Sprite::initWithSpriteFrameName(planeName))
+        return false;
 
-    // Flame Animation
-    Vector<SpriteFrame*> flameFrames(3);
-    for (int i = 0; i <= 2; i++)
+
+    // -------- Flame animation (child sprite) --------
+   Vector<SpriteFrame*> flameFrames;
+   flameFrames.reserve(3);
+
+     for (int i = 0; i <= 2; i++)
     {
         char frameName[32];
         sprintf(frameName, "torpedo_flame_%d.png", i);  // torpedo_flame_1.png, torpedo_flame_2.png
@@ -56,20 +56,12 @@ bool Plane_BaseClass::init()
     // Create flame sprite using the first frame
     auto flame = Sprite::createWithSpriteFrame(flameFrames.at(0));
     flame->setAnchorPoint(Vec2(0.75f, 0.0f));
-    plane->addChild(flame, -1);
+     addChild(flame, -1);
 
 
     // Create and run the flame animation
     auto flameAnim   = Animation::createWithSpriteFrames(flameFrames, 0.1f);
-    auto flameaction = Animate::create(flameAnim);
-    flame->runAction(RepeatForever::create(flameaction));
-    flameaction->retain();
-
-    //// create the swing action
-    // auto moveUp   = MoveBy::create(.3f, Vec2(0, 6));
-    // auto moveDown = MoveBy::create(.2f, Vec2(0, -6));
-    //_swing        = RepeatForever::create(Sequence::create(moveUp, moveDown, NULL));
-    //_swing->retain();
-
+     flame->runAction(RepeatForever::create(Animate::create(flameAnim)));
+  
     return true;
 }

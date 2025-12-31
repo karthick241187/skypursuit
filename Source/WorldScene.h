@@ -2,17 +2,18 @@
 // Created by oscar on 3/13/2024.
 //
 #pragma once
-#ifndef FLAPPYBIRD_WORLDSCENE_H
-#    define FLAPPYBIRD_WORLDSCENE_H
 
-#    include "axmol.h"
-#    include "Settings.h"
-#    include "Enemy_Entity.h"
-#    include "Player_entity.h"
-#    include "Projectiles.h"
-#    include "Score.h"
-//#    include "Coin.h"
+#include "axmol.h"
+#include "Settings.h"
+#include "Enemy_Entity.h"
+// #    include "Player_entity.h"
+// #    include "Projectiles.h"
+#include "Score.h"
+#include "audio/AudioEngine.h"
 
+class Formation;
+class Projectiles;
+class Player_entity;
 
 USING_NS_AX;
 
@@ -28,22 +29,17 @@ enum GameState
 
 class WorldScene : public ax::Scene
 {
-public:
+public:  // Methods
     // implement the "static create()" method manually
-    static  Scene* create();
+    static Scene* create();
     virtual bool init();
     virtual void update(float dt);
+    void spawnExplosion(const Vec2& pos);
 
 private:
     void addPlayer();
-    int getRandomPlaneYpos();
     bool onPhysicsContactBegin(const PhysicsContact& contact);
-    void spawnSpillingCoins(const Vec2& enemyPos);
 
-    // void restartGame();
-    void doShake();
-    // void addEnemies();
-    // void spawnEnemy();
     void onKeyPress(EventKeyboard::KeyCode keyCode, Event* event);
     void onKeyRelease(EventKeyboard::KeyCode keyCode, Event* event);
     struct _scrollLayer
@@ -54,24 +50,20 @@ private:
     };
     void fireProjectiles();
     Animation* createBlastAnimation();
-    void spawnExplosion(const Vec2& pos);
     void addTrees();
     void addUi();
     void addScore(int delta);
     void scrollGround();
-    // void addcoins();
-    //   void spawnCoin(float dt);
+
     void updateLayer(_scrollLayer& layer, float dt);
     void fireBulletRain(int bulletCount, float spreadAngle);
     void showGameOverUI();
     void activateSpreadPowerUp();
     float getRightmostEnemyX() const;
-    void spawnEnemyAtRandomY();
     void tryFire();
-    void addEnemies();
-    bool onTouchBegan(const std::vector<Touch*>& touches,  Event* event);
+    bool onTouchBegan(const std::vector<Touch*>& touches, Event* event);
     void onTouchMoved(const std::vector<Touch*>& touches, Event* event);
-    void onTouchEnded(const std::vector<Touch*>& touches,  Event* event);
+    void onTouchEnded(const std::vector<Touch*>& touches, Event* event);
     void showScorePopup(const Vec2& position, int points);
 
 private:
@@ -127,18 +119,16 @@ private:
         SPREAD
     };
 
- 
-    FireMode _fireMode     = FireMode::NORMAL;
-    float _powerUpTimer    = 0.0f;
-    int _coinCount         = 0;
-    float _fireCooldown    = 0.15f;
-    float _fireTimer       = 0.0f;
+    FireMode _fireMode  = FireMode::NORMAL;
+    float _powerUpTimer = 0.0f;
+    int _coinCount      = 0;
+    float _fireCooldown = 0.15f;
+    float _fireTimer    = 0.0f;
 
     Label* _gameOverLabel  = nullptr;
     Label* _restartLabel   = nullptr;
     float _enemySpawnTimer = 0.0f;
     Vec2 _visibleSize;
-    Vector<Node*> _nodesToRemove;
     Vector<Projectiles*> _projectilesToRemove;  // optional, if you want extra safety
     int _maxEnemyCap = 3;
     int _maxEnemies  = 10;
@@ -149,6 +139,15 @@ private:
     float _joystickRadius = 50.0f;  // max distance stick can move from base
     std::map<int, Vec2> _activeTouches;
     int _musicGamePlayID = -1;
-};
 
-#endif  // FLAPPYBIRD_WORLDSCENE_H
+    // Formation
+    Formation* _formation;
+
+private:  // collision func
+    bool isEnemy(Node* n);
+    bool isProjectile(Node* n);
+
+public:  //  EnemyRemoval
+    Vector<Node*> _nodesToRemove;
+    void queueNodeForRemoval(Node* n);
+};

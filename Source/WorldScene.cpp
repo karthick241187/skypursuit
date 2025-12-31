@@ -3,8 +3,10 @@
 #include "GameOver.h"
 #include "PhysicsHelper.h"
 #include "Shake.h"
-#include "audio/AudioEngine.h"
+#include "Formation.h"
 #include <cmath>
+#include "Projectiles.h"
+#include "Player_entity.h"
 
 USING_NS_AX;
 
@@ -76,7 +78,6 @@ bool WorldScene::init()
     _EnterLabel = Label::createWithTTF("Press Enter / Touch to Start", "fonts/Darling Coffee.ttf", 48);
     _EnterLabel->setPosition(Vec2(_visibleSize.width * 0.5, _visibleSize.height * 0.5));
     addChild(_EnterLabel, 10);
-  
 
     addPlayer();
     addUi();
@@ -89,7 +90,6 @@ bool WorldScene::init()
 
     _blastAnim = createBlastAnimation();
     _blastAnim->retain();
-
     scheduleUpdate();
 
     _state = GameState::INIT;
@@ -101,203 +101,47 @@ bool WorldScene::init()
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(_keyboardListener, this);
 
     // Touch listener
-    _touchListener = EventListenerTouchAllAtOnce::create();
-   // _touchOneByOneListenr->setSwallowTouches(true);
-    _touchListener->onTouchesBegan = AX_CALLBACK_2(WorldScene::onTouchBegan, this);
-
-    _touchListener->onTouchesMoved = AX_CALLBACK_2(WorldScene::onTouchMoved, this);
-
-    _touchListener->onTouchesEnded = AX_CALLBACK_2(WorldScene::onTouchEnded, this);
-
+    _touchListener                     = EventListenerTouchAllAtOnce::create();
+    _touchListener->onTouchesBegan     = AX_CALLBACK_2(WorldScene::onTouchBegan, this);
+    _touchListener->onTouchesMoved     = AX_CALLBACK_2(WorldScene::onTouchMoved, this);
+    _touchListener->onTouchesEnded     = AX_CALLBACK_2(WorldScene::onTouchEnded, this);
     _touchListener->onTouchesCancelled = AX_CALLBACK_2(WorldScene::onTouchEnded, this);
-
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(_touchListener, this);
     return true;
 }
 //===================== Physics Contact =======================
 bool WorldScene::onPhysicsContactBegin(const PhysicsContact& contact)
 {
-    auto bodyA = contact.getShapeA()->getBody();
-    auto bodyB = contact.getShapeB()->getBody();
-    if (!bodyA || !bodyB)
-        return true;
-    if (!bodyA->getNode() || !bodyB->getNode())
-        return true;
+    auto a = contact.getShapeA()->getBody()->getNode();
+    auto b = contact.getShapeB()->getBody()->getNode();
 
-    // Projectile vs Enemy
-    bool isProjectileCollision =
-        (bodyA->getCategoryBitmask() & PROJECTILE_BIT && bodyB->getCategoryBitmask() & ENEMY_BIT) ||
-        (bodyA->getCategoryBitmask() & ENEMY_BIT && bodyB->getCategoryBitmask() & PROJECTILE_BIT);
-
-    if (isProjectileCollision)  // Projectile vs Enemy
-    {
-        PhysicsBody* enemyBody      = (bodyA->getCategoryBitmask() & ENEMY_BIT) ? bodyA : bodyB;
-        PhysicsBody* projectileBody = (bodyA->getCategoryBitmask() & PROJECTILE_BIT) ? bodyA : bodyB;
-
-        auto enemyNode = enemyBody->getNode();
-        if (enemyNode)
-        {
-            for (int i = 0; i < _maxEnemyCap; i++)
-            {
-                if (_enemyPlane[i] && _enemyPlane[i] == enemyNode)
-                {
-                    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
-                    auto pos  = _enemyPlane[i]->getPosition();
-                    auto pos2 = enemyNode->getPosition();
-                    _enemyPlane[i]->removeFromParent();
-                    _enemyPlane[i] = nullptr;
-                    spawnExplosion(pos);
-                    AXLOG("EnemyPos = (%f, %f)", pos.x, pos.y);
-                    // spawnSpillingCoins(pos);
-
-                    break;
-                }
-            }
-        }
-
-        if (projectileBody->getNode())
-            projectileBody->getNode()->removeFromParent();
-
+    if (!a || !b)
         return false;
+
+    Enemy_Drone* enemy = nullptr;
+    Node* projectile   = nullptr;
+
+    if (isEnemy(a) && isProjectile(b))
+    {
+        enemy      = dynamic_cast<Enemy_Drone*>(a);
+        projectile = b;
+    }
+    else if (isEnemy(b) && isProjectile(a))
+    {
+        enemy      = dynamic_cast<Enemy_Drone*>(b);
+        projectile = a;
     }
 
-    // Player vs Coin
-    bool isPlayerCoinCollision = (bodyA->getCategoryBitmask() & PLAYER_BIT && bodyB->getCategoryBitmask() & COIN_BIT) ||
-                                 (bodyA->getCategoryBitmask() & COIN_BIT && bodyB->getCategoryBitmask() & PLAYER_BIT);
-
-    if (isPlayerCoinCollision)
+    if (enemy)
     {
-        PhysicsBody* coinBody = (bodyA->getCategoryBitmask() & COIN_BIT) ? bodyA : bodyB;
-        auto coinNode         = coinBody->getNode();
-        if (coinNode)
-        {
-            // Coin collect SFX (add your file, or use explosion/etc.)
-            AudioEngine::play2d("sfx_Coin_Collect.wav");  // Replace with your coin sound
-
-            Vec2 pos = coinNode->getPosition();
-            coinNode->removeFromParent();
-
-            //  AXLOG("EnemyPos", pos);
-            // Score on COLLECTION (tune value)
-
-            _scoreNode->addScore(SCORE_INCREMENT);
-            //   showScorePopup(pos, SCORE_INCREMENT);  // Flying score popup!
-            // spawnSpillingCoins(pos);
-        }
-
-        return false;
+        Vec2 pos = enemy->getPosition();
+        spawnExplosion(pos);
+        enemy->onHit();
     }
+    if (projectile)
+        queueNodeForRemoval(projectile);  // 🔴 DO NOT remove immediately
 
-    // Player vs Enemy
-    bool isPlayerEnemyCollision =
-        (bodyA->getCategoryBitmask() & PLAYER_BIT && bodyB->getCategoryBitmask() & ENEMY_BIT) ||
-        (bodyA->getCategoryBitmask() & ENEMY_BIT && bodyB->getCategoryBitmask() & PLAYER_BIT);
-    if (isPlayerEnemyCollision)
-    {
-        if (_state == GameState::OVER)
-            return false;
-
-        AudioEngine::play2d("sfx_explosion.wav");
-        spawnExplosion(_playerPlane->getPosition());
-        //  doShake();  // If you have this from earlier code
-
-        // Disable player physics ONCE (removed duplicate)
-        if (_playerPlane && _playerPlane->getPhysicsBody())
-        {
-            _playerPlane->getPhysicsBody()->setEnabled(false);
-            _playerPlane->getPhysicsBody()->setVelocity(Vec2::ZERO);
-        }
-
-        _state = GameState::OVER;
-
-        // Hide HUD score
-        if (_scoreNode)
-            _scoreNode->setVisible(false);
-
-        // Stop game systems
-        unscheduleUpdate();  // Stops main update loop
-
-        // Disable ALL enemies (FIX: use _maxEnemyCap, not _maxEnemies)
-        for (int i = 0; i < _maxEnemyCap; i++)  // ← FIXED LOOP LIMIT
-        {
-            if (_enemyPlane[i] && _enemyPlane[i]->getPhysicsBody())
-                _enemyPlane[i]->getPhysicsBody()->setEnabled(false);
-        }
-
-        // Show Game Over UI (this is the ONLY call - runs once)
-        showGameOverUI();
-        // FIXED: Properly stop game music
-        if (_musicGamePlayID != -1)
-        {
-            AudioEngine::stop(_musicGamePlayID);
-            _musicGamePlayID = -1;
-        }
-        // Optional: Remove listeners AFTER UI (prevents interference)
-        getEventDispatcher()->removeEventListenersForTarget(this);
-
-        // Delay player removal for dramatic effect (runs after 1s)
-        runAction(Sequence::create(DelayTime::create(1.0f), CallFunc::create([this]() {
-            if (_playerPlane)
-            {
-                _playerPlane->removeFromParent();
-                _playerPlane = nullptr;
-            }
-        }),
-                                   nullptr));
-
-        return false;
-    }
-    // if (isPlayerEnemyCollision)
-    //{
-    //     if (_state == GameState::OVER)
-    //         return false;
-    //     AudioEngine::play2d("sfx_explosion.wav");
-    //     spawnExplosion(_playerPlane->getPosition());
-
-    //    if (_playerPlane && _playerPlane->getPhysicsBody())
-    //    {
-    //        _playerPlane->getPhysicsBody()->setEnabled(false);
-    //        _playerPlane->getPhysicsBody()->setVelocity(Vec2::ZERO);
-    //    }
-
-    //    // Hide the HUD score (current + best) when game over
-    //    if (_scoreNode)
-    //    {
-    //        _scoreNode->setVisible(false);
-    //
-    //    }
-    //    // Optional: stop physics
-    //    this->unscheduleUpdate();
-    //    getEventDispatcher()->removeEventListenersForTarget(this);
-
-    //    // Disable player and enemies
-    //    if (_playerPlane && _playerPlane->getPhysicsBody())
-    //        _playerPlane->getPhysicsBody()->setEnabled(false);
-
-    //    // Freeze enemies
-    //    for (int i = 0; i < _maxEnemies; i++)
-    //    {
-    //        /*if (_enemyPlane[i] && _enemyPlane[i]->getPhysicsBody())
-    //            _enemyPlane[i]->getPhysicsBody()->setVelocity(Vec2::ZERO);*/
-    //        if (_enemyPlane[i] && _enemyPlane[i]->getPhysicsBody())
-    //            _enemyPlane[i]->getPhysicsBody()->setEnabled(false);
-    //    }
-
-    //    this->unschedule(AX_SCHEDULE_SELECTOR(WorldScene::spawnCoin));
-    //    showGameOverUI();
-
-    //    this->runAction(Sequence::create(DelayTime::create(1.0f), CallFunc::create([this]() {
-    //        if (_playerPlane)
-    //        {
-    //            _playerPlane->removeFromParent();
-    //            _playerPlane = nullptr;
-    //        }
-    //    }),
-    //                                     nullptr));
-    //    return false;
-    //}
-
-    return true;
+    return false;
 }
 
 //===================== Update =======================
@@ -314,6 +158,17 @@ void WorldScene::update(float dt)
         AXLOG("Game is pausd  or over or restarting, skipping update");
         return;
     }
+    // ==================== CLEANUP REMOVED NODES ====================
+    // Remove nodes queued during physics contacts (enemies, projectiles, etc.)
+    for (auto n : _nodesToRemove)
+    {
+        AXLOG("nodes to remove");
+        if (n && n->getParent())
+            n->removeFromParent();
+    }
+    _nodesToRemove.clear();
+
+    // ==============================================================
     // Difficulty
     _difficultyTimer += dt;
     if (_difficultyTimer >= 5.0f)
@@ -375,32 +230,37 @@ void WorldScene::update(float dt)
     // 1. Recycle existing enemies that flew off-screen
     if (_state == GameState::RUNNING)
     {
-        int activeEnemyCount        = 0;
-        const float FIXED_SPAWN_GAP = 200.0f;
+        for (auto n : _nodesToRemove)
+            n->removeFromParent();
 
-        for (int i = 0; i < _maxEnemyCap; i++)
-        {
-            if (!_enemyPlane[i])
-                continue;  // Skip empty slots
+        _nodesToRemove.clear();
 
-            activeEnemyCount++;  // Count this as an active enemy
+        // int activeEnemyCount        = 0;
+        // const float FIXED_SPAWN_GAP = 200.0f;
 
-            auto enemy = _enemyPlane[i];
-            if (enemy->getPositionX() < -enemy->getContentSize().width - 30)
-            {
-                float rightmostX = getRightmostEnemyX();
-                float newX       = std::max(_visibleSize.width + 100.0f, rightmostX + FIXED_SPAWN_GAP);
-                float newY       = getRandomPlaneYpos();
-                enemy->setPosition(Vec2(newX, newY));
-                enemy->getPhysicsBody()->setVelocity(Vec2(-ENEMY_MOVE_SPEED * _enemySpeedMultiplier, 0));
-            }
-        }
+        // for (int i = 0; i < _maxEnemyCap; i++)
+        //{
+        //     if (!_enemyPlane[i])
+        //         continue;  // Skip empty slots
 
-        // 2. Replace enemies that were destroyed (shot)
-        if (activeEnemyCount < _maxEnemies)
-        {
-            spawnEnemyAtRandomY();
-        }
+        //    activeEnemyCount++;  // Count this as an active enemy
+
+        //    auto enemy = _enemyPlane[i];
+        //    if (enemy->getPositionX() < -enemy->getContentSize().width - 30)
+        //    {
+        //        float rightmostX = getRightmostEnemyX();
+        //        float newX       = std::max(_visibleSize.width + 100.0f, rightmostX + FIXED_SPAWN_GAP);
+        //        float newY       = getRandomPlaneYpos();
+        //        enemy->setPosition(Vec2(newX, newY));
+        //        enemy->getPhysicsBody()->setVelocity(Vec2(-ENEMY_MOVE_SPEED * _enemySpeedMultiplier, 0));
+        //    }
+        //}
+
+        //// 2. Replace enemies that were destroyed (shot)
+        // if (activeEnemyCount < _maxEnemies)
+        //{
+        //     //  spawnEnemyAtRandomY();
+        // }
     }
 
     // Player movement
@@ -436,10 +296,8 @@ void WorldScene::update(float dt)
             _fireMode = FireMode::NORMAL;
     }
 }
-bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches,  Event* event)
+bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
 {
-    
-
     if ((_state == GameState::RESTARTING || _state == GameState::OVER) && !_gameOverLabel)
         return true;
 
@@ -451,7 +309,6 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches,  Event* event)
 
     if (_state == GameState::INIT && _playerPlane)
     {
- 
         _state = GameState::RUNNING;
 
         if (_playerPlane)
@@ -463,13 +320,17 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches,  Event* event)
         if (_EnterLabel)
             _EnterLabel->setVisible(false);
 
-        addEnemies();
+        _formation            = Formation::create(this, FormationPattern::GRID);
+        _formation->_useStopX = false;
+        _formation->setAnchorPosition(Vec2(800.0f, 400.0f));
+
+        // addEnemies();
     }
 
     if (_state != GameState::RUNNING || !_playerPlane)
         return false;
 
-  for (auto touch : touches)
+    for (auto touch : touches)
     {
         int id   = touch->getID();
         Vec2 pos = touch->getLocation();
@@ -488,12 +349,11 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches,  Event* event)
             fireProjectiles();  // or fireBulletRain if needed
         }
     }
- 
 
-  /*  if (_fireMode == FireMode::SPREAD)
-        fireBulletRain(5, 60.0f);
-    else
-        fireProjectiles();*/
+    /*  if (_fireMode == FireMode::SPREAD)
+          fireBulletRain(5, 60.0f);
+      else
+          fireProjectiles();*/
 
     return true;
 }
@@ -562,23 +422,6 @@ void WorldScene::addUi()
     _joystick->addChild(joystick_stick);
 
     _joystick->setContentSize(joystick_base->getContentSize());
-}
-
-//===================== Additional Functions =======================
-int WorldScene::getRandomPlaneYpos()
-{
-    return ax::RandomHelper::random_real(_visibleSize.height * 0.1f, _visibleSize.height * 0.8f);
-}
-
-float WorldScene::getRightmostEnemyX() const
-{
-    float rightmostX = 0;
-    for (int i = 0; i < _maxEnemyCap; i++)  // ← Change _maxEnemies to _maxEnemyCap
-    {
-        if (_enemyPlane[i])
-            rightmostX = std::max(rightmostX, _enemyPlane[i]->getPositionX());
-    }
-    return rightmostX;
 }
 
 void WorldScene::fireProjectiles()
@@ -652,12 +495,6 @@ void WorldScene::activateSpreadPowerUp()
     AXLOG("SPREAD POWER-UP ACTIVATED");
 }
 
-void WorldScene::doShake()
-{
-    stopAllActions();
-    //  _gameNode->runAction(Shake::create(0.2f, Vec2(3, 3)));
-}
-
 void WorldScene::showGameOverUI()
 {
     AXLOG("Showing Game Over UI");
@@ -715,15 +552,7 @@ void WorldScene::showGameOverUI()
         Director::getInstance()->replaceScene(TransitionFade::create(0.3f, WorldScene::create()));
     });
 }
-// void WorldScene::restartGame()
-//
-//{
-//     /*static bool restarting = false;
-//     if (restarting)
-//         return;
-//     restarting = true;*/
-//     Director::getInstance()->replaceScene(TransitionFade::create(0.15f, WorldScene::create()));
-// }
+
 void WorldScene::addPlayer()
 {
     Vec2 origin  = Director::getInstance()->getVisibleOrigin();
@@ -764,44 +593,7 @@ Animation* WorldScene::createBlastAnimation()
     //   Layer::create();  // Create a layer to hold the animation
     return animation;
 }
-void WorldScene::addEnemies()
-{
-    const float INITIAL_GAP = 200.0f;                            // Fixed horizontal gap between enemies
-    float x                 = _visibleSize.width + INITIAL_GAP;  // Start position for first enemy
-    for (int i = 0; i < _maxEnemies; i++)
-    {
-        if (_enemyPlane[i])
-            continue;
-        _enemyPlane[i] = Enemy_Entity::create();
-        _enemyPlane[i]->setScaleX(-0.5f);  // Flip and scale
-        _enemyPlane[i]->setScaleY(0.5f);
-        // Fix: Multiply the content size by the scale
-        Size s = _enemyPlane[i]->getContentSize();
-        s.width *= 0.6f;
-        s.height *= 0.6f;
-        float randomY = getRandomPlaneYpos();
-        _enemyPlane[i]->setPosition(Vec2(x, randomY));
-        auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-75, -45));
-        _enemyPlane[i]->setPhysicsBody(
-            createBody(shape, false, false, ENEMY_BIT, PLAYER_BIT | PROJECTILE_BIT, PLAYER_BIT | PROJECTILE_BIT));
-        auto enemyBody = _enemyPlane[i]->getPhysicsBody();
-        enemyBody->setVelocity(Vec2(-ENEMY_MOVE_SPEED * _enemySpeedMultiplier, 0));
-        enemyBody->setTag(i);
-        addChild(_enemyPlane[i]);
-        // CORRECT: Add the width of the enemy + fixed gap
-        x += INITIAL_GAP + ax::RandomHelper::random_int(0, 300);
-    }
-    AXLOG("Added %d enemies", _maxEnemies);
-}
 
-// void WorldScene::spawnCoin(float dt)
-//{
-//     if (_state != GameState::RUNNING)
-//         return;
-//     addcoins();
-//     float nextSpawn = RandomHelper::random_real(1.8f, 3.5f);
-//     this->scheduleOnce(AX_SCHEDULE_SELECTOR(WorldScene::spawnCoin), nextSpawn);
-// }
 void WorldScene::updateLayer(_scrollLayer& layer, float dt)
 {
     float dx         = layer.speed * dt;
@@ -853,7 +645,7 @@ void WorldScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event* event)
             {
                 _EnterLabel->setVisible(false);  // or _EnterLabel->removeFromParent();
             }
-            addEnemies();
+            //  addEnemies();
         }
 
         // else if (_state == GameState::OVER)
@@ -890,21 +682,7 @@ void WorldScene::onKeyRelease(EventKeyboard::KeyCode keyCode, Event* event)
         break;
     }
 }
-// void WorldScene::addcoins()
-//{
-//     auto coin = Coin::create();
-//
-//     int x      = _visibleSize.width + SPAWN_HORIZONTAL_OFFSET;
-//     auto shape = PhysicsShapeBox::create(coin->getContentSize()*0.6f, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2::ZERO   );
-//
-//     coin->setPhysicsBody(createBody(shape, false, false, COIN_BIT, PLAYER_BIT, PLAYER_BIT));
-//     auto CoinBody = coin->getPhysicsBody();
-//     CoinBody->setVelocity(Vec2(-ENEMY_MOVE_SPEED, 0));  // initial velocity to move left
-//     coin->setPosition(Vec2(x, getRandomPlaneYpos()));
-//
-//     // set tag to identify plane in collision
-//     addChild(coin);
-// }
+
 void WorldScene::tryFire()
 {
     if (_fireTimer > 0.0f || _state != GameState::RUNNING)
@@ -915,33 +693,6 @@ void WorldScene::tryFire()
     else
         fireProjectiles();
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
-}
-void WorldScene::spawnEnemyAtRandomY()
-{
-    // Find a free slot in _enemyPlane
-    for (int i = 0; i < _maxEnemyCap; i++)
-    {
-        if (_enemyPlane[i] == nullptr)
-        {
-            // Create new enemy
-            _enemyPlane[i] = Enemy_Entity::create();
-            _enemyPlane[i]->setScaleX(-0.5f);
-            _enemyPlane[i]->setScaleY(0.5f);
-            float rightmostX = getRightmostEnemyX();
-            float newX       = std::max(Director::getInstance()->getWinSize().width + 100.0f, rightmostX + 200.0f);
-            float newY       = getRandomPlaneYpos();
-            _enemyPlane[i]->setPosition(Vec2(newX, newY));
-            Size s = _enemyPlane[i]->getContentSize();
-            s.width *= 0.6f;
-            s.height *= 0.6f;
-            auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-75, -45));
-            _enemyPlane[i]->setPhysicsBody(
-                createBody(shape, false, false, ENEMY_BIT, PLAYER_BIT | PROJECTILE_BIT, PLAYER_BIT | PROJECTILE_BIT));
-            _enemyPlane[i]->getPhysicsBody()->setVelocity(Vec2(-ENEMY_MOVE_SPEED * _enemySpeedMultiplier, 0));
-            addChild(_enemyPlane[i]);
-            break;  // Spawn only one per call             
-        }
-    }
 }
 
 void WorldScene::onTouchMoved(const std::vector<Touch*>& touches, Event* event)
@@ -1028,4 +779,21 @@ void WorldScene::showScorePopup(const Vec2& position, int points)
     popupLabel->runAction(Sequence::create(popIn, DelayTime::create(0.1f), floatAway, RemoveSelf::create(), nullptr));
     // Score sound (add if you have one)
     AudioEngine::play2d("sfx_point.wav", false, 0.6f);
+}
+
+bool WorldScene::isEnemy(Node* n)
+{
+    auto body = n->getPhysicsBody();
+    return body && (body->getCategoryBitmask() & ENEMY_BIT);
+}
+
+bool WorldScene::isProjectile(Node* n)
+{
+    auto body = n->getPhysicsBody();
+    return body && (body->getCategoryBitmask() & PROJECTILE_BIT);
+}
+
+void WorldScene::queueNodeForRemoval(Node* n)
+{
+    _nodesToRemove.pushBack(n);
 }

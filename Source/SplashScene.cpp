@@ -16,7 +16,7 @@ bool SplashScene::init()
     splashscreen->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
  
     addChild(splashscreen);
-    this->scheduleOnce(AX_SCHEDULE_SELECTOR(SplashScene::goToWelcomeScene), 3.0f);
+    this->scheduleOnce(AX_SCHEDULE_SELECTOR(SplashScene::goToWelcomeScene), 1.0f);
 
     return true;
 }

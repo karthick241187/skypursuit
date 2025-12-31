@@ -2,7 +2,7 @@
   "meta": {
     "version": "0.6.7"
   },
-  "savePath": "D:\\dev\\projects\\flapptytest\\Content",
+  "savePath": "D:\\dev\\projects\\skypursuit\\Content",
   "images": [
     {
       "name": "01.png",
@@ -105,11 +105,6 @@
       "folder": ""
     },
     {
-      "name": "D2.png",
-      "path": "D:/dev/Drone/Drone/D2.png",
-      "folder": ""
-    },
-    {
       "name": "D2_00.png",
       "path": "D:/dev/D2_00/D2_00.png",
       "folder": ""
@@ -187,11 +182,6 @@
     {
       "name": "D2_15.png",
       "path": "D:/dev/D2_00/D2_15.png",
-      "folder": ""
-    },
-    {
-      "name": "D3.png",
-      "path": "D:/dev/Drone/Drone/D3.png",
       "folder": ""
     },
     {
@@ -673,7 +663,7 @@
     "filter": "none",
     "exporter": "cocos2d",
     "fileName": "pack-result",
-    "savePath": "D:\\dev\\projects\\flapptytest\\Content",
+    "savePath": "D:\\dev\\projects\\skypursuit\\Content",
     "width": 2048,
     "height": 2048,
     "fixedSize": true,

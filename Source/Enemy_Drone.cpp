@@ -63,19 +63,12 @@ void Enemy_Drone::onHit()
     _isDying = true;
     if (auto body = getPhysicsBody())
         body->setEnabled(false);  // 🔑 stop further contacts
-    removeFromParent();           // detach safely
+    if (auto scene = dynamic_cast<WorldScene*>(getScene()))
+    {
+        AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+        scene->spawnExplosion(getPosition());  // 🔥 HERE
+    }
+    removeFromParent();  // detach safely
 };
 
 void Enemy_Drone::update(float dt) {};
-void Enemy_Drone::die()
-{
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
-
-    auto pos = getPosition();
-
-    if (auto scene = dynamic_cast<WorldScene*>(getScene()))
-    {
-        scene->spawnExplosion(pos);
-        scene->queueNodeForRemoval(this);  // ✅ NEW
-    }
-}

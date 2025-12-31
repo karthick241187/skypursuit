@@ -111,156 +111,20 @@ bool WorldScene::init()
 }
 void WorldScene::update(float dt)
 {
-    // Handle paused state
-    if (_state == GameState::PAUSE)
-    {
-        return;  // Skip all update logic while paused
-    }
-
-    if (_state == GameState::OVER || _state == GameState::RESTARTING)
-    {
-        AXLOG("Game is pausd  or over or restarting, skipping update");
+    if (_state != GameState::RUNNING)
         return;
-    }
-    // ==================== CLEANUP REMOVED NODES ====================
-    // Remove nodes queued during physics contacts (enemies, projectiles, etc.)
-    for (auto n : _nodesToRemove)
-    {
-        AXLOG("nodes to remove");
-        if (n && n->getParent())
-            n->removeFromParent();
-    }
-    _nodesToRemove.clear();
-
-    // ==============================================================
-    // Difficulty
-    _difficultyTimer += dt;
-    if (_difficultyTimer >= 5.0f)
-    {
-        _difficultyTimer = 0.0f;
-        _difficultyLevel++;
-        _enemySpeedMultiplier = 1.0f + _difficultyLevel * 0.25f;
-        for (int i = 0; i < _maxEnemyCap; i++)
-        {
-            if (_enemyPlane[i])
-                _enemyPlane[i]->getPhysicsBody()->setVelocity(Vec2(-ENEMY_MOVE_SPEED * _enemySpeedMultiplier, 0));
-        }
-    }
-
-    if (_difficultyLevel % 2 == 0 && _difficultyLevel != _lastDifficultyIncreased && _maxEnemies < _maxEnemyCap)
-    {
-        _lastDifficultyIncreased = _difficultyLevel;
-        _maxEnemies++;
-        // addEnemies();
-    }
-
-    // Fire cooldown
-    if (_fireTimer > 0.0f)
-        _fireTimer -= dt;
-
-    // Remove off-screen projectiles
-
-    for (int i = (int)_torpedos.size() - 1; i >= 0; --i)
-    {
-        auto torpedo = _torpedos.at(i);
-        if (!torpedo || !torpedo->getParent())
-        {
-            _torpedos.erase(i);
-            continue;
-        }
-        Vec2 pos = torpedo->getPosition();
-        if (pos.x > _visibleSize.width + torpedo->getContentSize().width)
-        {
-            torpedo->removeFromParent();
-            _torpedos.erase(i);
-        }
-    }
-
-    // Parallax
-    float speedFactor = 0.0f;
-    if (_playerPlane)
-        speedFactor = clampf(_playerPlane->getPhysicsBody()->getVelocity().length() / 800.0f, 0.0f, 1.0f);
-
-    _cloud.speed        = 50 + speedFactor * 40;
-    _farMountain.speed  = 100 + speedFactor * 80;
-    _midMountain.speed  = 180 + speedFactor * 150;
-    _foreMountain.speed = 300 + speedFactor * 200;
-
-    updateLayer(_cloud, dt);
-    updateLayer(_farMountain, dt);
-    updateLayer(_midMountain, dt);
-    updateLayer(_foreMountain, dt);
-
-    // 1. Recycle existing enemies that flew off-screen
-    if (_state == GameState::RUNNING)
-    {
-        for (auto n : _nodesToRemove)
-            n->removeFromParent();
-
-        _nodesToRemove.clear();
-
-        // int activeEnemyCount        = 0;
-        // const float FIXED_SPAWN_GAP = 200.0f;
-
-        // for (int i = 0; i < _maxEnemyCap; i++)
-        //{
-        //     if (!_enemyPlane[i])
-        //         continue;  // Skip empty slots
-
-        //    activeEnemyCount++;  // Count this as an active enemy
-
-        //    auto enemy = _enemyPlane[i];
-        //    if (enemy->getPositionX() < -enemy->getContentSize().width - 30)
-        //    {
-        //        float rightmostX = getRightmostEnemyX();
-        //        float newX       = std::max(_visibleSize.width + 100.0f, rightmostX + FIXED_SPAWN_GAP);
-        //        float newY       = getRandomPlaneYpos();
-        //        enemy->setPosition(Vec2(newX, newY));
-        //        enemy->getPhysicsBody()->setVelocity(Vec2(-ENEMY_MOVE_SPEED * _enemySpeedMultiplier, 0));
-        //    }
-        //}
-
-        //// 2. Replace enemies that were destroyed (shot)
-        // if (activeEnemyCount < _maxEnemies)
-        //{
-        //     //  spawnEnemyAtRandomY();
-        // }
-    }
-
-    // Player movement
-    if (_state == GameState::RUNNING && _playerPlane)
-    {
-        Vec2 pos = _playerPlane->getPosition();
-        // Move player based on joystick direction
-        pos += _joystickDir * _planeMoveSpeed * dt;
-
-        float keySpeed = 200.0f * dt;
-        if (keyUp)
-            pos.y += keySpeed;
-        if (keyDown)
-            pos.y -= keySpeed;
-        if (keyLeft)
-            pos.x -= keySpeed;
-        if (keyRight)
-            pos.x += keySpeed;
-
-        pos.x = clampf(pos.x, 80, _visibleSize.width - 80);
-        pos.y = clampf(pos.y, 80, _visibleSize.height - 80);
-        _playerPlane->setPosition(pos);
-    }
-
+ 
+ 
     if (keyEscape)
         Director::getInstance()->end();
 
-    // Power-up
-    if (_fireMode == FireMode::SPREAD)
-    {
-        _powerUpTimer -= dt;
-        if (_powerUpTimer <= 0.0f)
-            _fireMode = FireMode::NORMAL;
-    }
+    updateCleanup();
+    updateDifficulty(dt);
+    updateProjectiles();
+    updateParallax(dt);
+    updatePlayer(dt);
+    updatePowerUps(dt);
 }
-
 //===================== Physics  =======================
 bool WorldScene::onPhysicsContactBegin(const PhysicsContact& contact)
 {
@@ -269,30 +133,7 @@ bool WorldScene::onPhysicsContactBegin(const PhysicsContact& contact)
 
     if (!a || !b)
         return false;
-
-    Enemy_Drone* enemy = nullptr;
-    Node* projectile   = nullptr;
-
-    if (isEnemy(a) && isProjectile(b))
-    {
-        enemy      = dynamic_cast<Enemy_Drone*>(a);
-        projectile = b;
-    }
-    else if (isEnemy(b) && isProjectile(a))
-    {
-        enemy      = dynamic_cast<Enemy_Drone*>(b);
-        projectile = a;
-    }
-
-    if (enemy)
-    {
-        Vec2 pos = enemy->getPosition();
-        spawnExplosion(pos);
-        enemy->onHit();
-    }
-    if (projectile)
-        queueNodeForRemoval(projectile);  // 🔴 DO NOT remove immediately
-
+    handleProjectileEnemyCollision(a, b);
     return false;
 }
 bool WorldScene::isEnemy(Node* n)
@@ -305,7 +146,6 @@ bool WorldScene::isProjectile(Node* n)
     auto body = n->getPhysicsBody();
     return body && (body->getCategoryBitmask() & PROJECTILE_BIT);
 }
-
 
 // ================== INPUT ==================
 
@@ -496,7 +336,6 @@ void WorldScene::onKeyRelease(EventKeyboard::KeyCode keyCode, Event* event)
     }
 }
 
-
 // ================== COMBAT ==================
 void WorldScene::fireProjectiles()
 {
@@ -551,9 +390,90 @@ void WorldScene::tryFire()
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
 
+// ================== EFFECTS ==================
+void WorldScene::spawnExplosion(const Vec2& pos)
+{
+    auto sprite = Sprite::createWithSpriteFrameName("explosion_01.png");
+    sprite->setPosition(pos);
+    addChild(sprite, 10);
+    auto animate = Animate::create(_blastAnim);
+    sprite->runAction(Sequence::create(animate, RemoveSelf::create(), nullptr));
+    showScorePopup(pos, SCORE_INCREMENT);
+}
+void WorldScene::showScorePopup(const Vec2& position, int points)
+{
+    // "+100" popup using BMFont for perfect match with your Score HUD
+    std::string pointsStr = StringUtils::format("+%d", points);
+    auto popupLabel       = Label::createWithBMFont("font.fnt", pointsStr);  // Matches your Score.fnt
+    if (!popupLabel)
+    {
+        // Fallback if BMFont missing
+        popupLabel = Label::createWithTTF(pointsStr, "fonts/Darling Coffee.ttf", 42);
+        if (!popupLabel)
+            return;  // Ultimate safety
+    }
+
+    popupLabel->setPosition(position);
+    popupLabel->setColor(Color3B::GREEN);  // Green for score!
+                                           // popupLabel->enableOutline(Color4B::BLACK, 3);  // Bold & visible on sky
+    popupLabel->setScale(0.1f);            // Start super tiny
+    addChild(popupLabel, 25);              // Highest z: above explosions/HUD
+
+    // 🔥 AWESOME ANIMATION SEQUENCE 🔥
+    // Pop-in (elastic bounce)
+    auto popIn = EaseElasticOut::create(ScaleTo::create(0.35f, 1.5f));
+
+    // Float up + random wobble + spin + fade
+    auto moveUp    = MoveBy::create(1.0f, Vec2(RandomHelper::random_real(-15.0f, 15.0f), 100.0f));
+    auto fadeOut   = FadeOut::create(1.0f);
+    auto spin      = RotateBy::create(1.0f, 360.0f);
+    auto floatAway = EaseSineOut::create(Spawn::create(moveUp, fadeOut, spin, nullptr));
+    popupLabel->runAction(Sequence::create(popIn, DelayTime::create(0.1f), floatAway, RemoveSelf::create(), nullptr));
+    // Score sound (add if you have one)
+    AudioEngine::play2d("sfx_point.wav", false, 0.6f);
+}
+void WorldScene::activateSpreadPowerUp()
+{
+    _fireMode = FireMode::SPREAD;
+
+    _powerUpTimer = 8.0f;
+
+    auto flash  = TintTo::create(0.1f, 255, 255, 200);
+    auto normal = TintTo::create(0.2f, 255, 255, 255);
+    _playerPlane->runAction(Sequence::create(flash, normal, nullptr));
+
+    // Screen tint
+    auto overlay = LayerColor::create(Color4B(100, 255, 255, 100));
+    addChild(overlay, 50);
+    overlay->runAction(Sequence::create(FadeOut::create(0.5f), RemoveSelf::create(), nullptr));
+
+    AXLOG("SPREAD POWER-UP ACTIVATED");
+}
+Animation* WorldScene::createBlastAnimation()
+{
+    // Create an array to hold the frames of the animation
+    Vector<SpriteFrame*> animFrames;
+    animFrames.reserve(9);
+
+    char str[100] = {0};
+    for (int i = 1; i <= 9; i++)
+    {
+        // Create the file name string for each frame of the animation and add it to the array
+        sprintf(str, "explosion_0%d.png", i);
+        auto frame = SpriteFrameCache::getInstance()->getSpriteFrameByName(str);
+        animFrames.pushBack(frame);
+    }
+    // Create a sprite
+    auto blastSprite = Sprite::createWithSpriteFrameName("explosion_01.png");
+    this->addChild(blastSprite, 1);
+    // create the animation
+    auto animation = Animation::createWithSpriteFrames(animFrames, 0.1f);
+    auto animate   = Animate::create(animation);
+    //   Layer::create();  // Create a layer to hold the animation
+    return animation;
+}
 
 // ================== UI ==================
-
 void WorldScene::addUi()
 {
     _uiLayer = Layer::create();
@@ -678,102 +598,11 @@ void WorldScene::showGameOverUI()
     });
 }
 
-
-
-
-Animation* WorldScene::createBlastAnimation()
-{
-    // Create an array to hold the frames of the animation
-    Vector<SpriteFrame*> animFrames;
-    animFrames.reserve(9);
-
-    char str[100] = {0};
-    for (int i = 1; i <= 9; i++)
-    {
-        // Create the file name string for each frame of the animation and add it to the array
-        sprintf(str, "explosion_0%d.png", i);
-        auto frame = SpriteFrameCache::getInstance()->getSpriteFrameByName(str);
-        animFrames.pushBack(frame);
-    }
-    // Create a sprite
-    auto blastSprite = Sprite::createWithSpriteFrameName("explosion_01.png");
-    this->addChild(blastSprite, 1);
-    // create the animation
-    auto animation = Animation::createWithSpriteFrames(animFrames, 0.1f);
-    auto animate   = Animate::create(animation);
-    //   Layer::create();  // Create a layer to hold the animation
-    return animation;
-}
-
-
- 
-
 // ================== LIFETIME ==================
 void WorldScene::queueNodeForRemoval(Node* n)
 {
     _nodesToRemove.pushBack(n);
 }
-
-// ===== Effects =====
-void WorldScene::spawnExplosion(const Vec2& pos)
-{
-    auto sprite = Sprite::createWithSpriteFrameName("explosion_01.png");
-    sprite->setPosition(pos);
-    addChild(sprite, 10);
-    auto animate = Animate::create(_blastAnim);
-    sprite->runAction(Sequence::create(animate, RemoveSelf::create(), nullptr));
-    showScorePopup(pos, SCORE_INCREMENT);
-}
-void WorldScene::showScorePopup(const Vec2& position, int points)
-{
-    // "+100" popup using BMFont for perfect match with your Score HUD
-    std::string pointsStr = StringUtils::format("+%d", points);
-    auto popupLabel       = Label::createWithBMFont("font.fnt", pointsStr);  // Matches your Score.fnt
-    if (!popupLabel)
-    {
-        // Fallback if BMFont missing
-        popupLabel = Label::createWithTTF(pointsStr, "fonts/Darling Coffee.ttf", 42);
-        if (!popupLabel)
-            return;  // Ultimate safety
-    }
-
-    popupLabel->setPosition(position);
-    popupLabel->setColor(Color3B::GREEN);  // Green for score!
-                                           // popupLabel->enableOutline(Color4B::BLACK, 3);  // Bold & visible on sky
-    popupLabel->setScale(0.1f);            // Start super tiny
-    addChild(popupLabel, 25);              // Highest z: above explosions/HUD
-
-    // 🔥 AWESOME ANIMATION SEQUENCE 🔥
-    // Pop-in (elastic bounce)
-    auto popIn = EaseElasticOut::create(ScaleTo::create(0.35f, 1.5f));
-
-    // Float up + random wobble + spin + fade
-    auto moveUp    = MoveBy::create(1.0f, Vec2(RandomHelper::random_real(-15.0f, 15.0f), 100.0f));
-    auto fadeOut   = FadeOut::create(1.0f);
-    auto spin      = RotateBy::create(1.0f, 360.0f);
-    auto floatAway = EaseSineOut::create(Spawn::create(moveUp, fadeOut, spin, nullptr));
-    popupLabel->runAction(Sequence::create(popIn, DelayTime::create(0.1f), floatAway, RemoveSelf::create(), nullptr));
-    // Score sound (add if you have one)
-    AudioEngine::play2d("sfx_point.wav", false, 0.6f);
-}
-void WorldScene::activateSpreadPowerUp()
-{
-    _fireMode = FireMode::SPREAD;
-
-    _powerUpTimer = 8.0f;
-
-    auto flash  = TintTo::create(0.1f, 255, 255, 200);
-    auto normal = TintTo::create(0.2f, 255, 255, 255);
-    _playerPlane->runAction(Sequence::create(flash, normal, nullptr));
-
-    // Screen tint
-    auto overlay = LayerColor::create(Color4B(100, 255, 255, 100));
-    addChild(overlay, 50);
-    overlay->runAction(Sequence::create(FadeOut::create(0.5f), RemoveSelf::create(), nullptr));
-
-    AXLOG("SPREAD POWER-UP ACTIVATED");
-}
-
 
 // ================== HELPERS ==================
 void WorldScene::addPlayer()
@@ -804,4 +633,126 @@ void WorldScene::updateLayer(_scrollLayer& layer, float dt)
         layer.s1->setPositionX(layer.s1->getPositionX() + 2 * layerWidth);
     if (layer.s2->getPositionX() <= -layerWidth)
         layer.s2->setPositionX(layer.s2->getPositionX() + 2 * layerWidth);
+}
+
+// ================== COLLISION ==================
+void WorldScene::handleProjectileEnemyCollision(Node* a, Node* b)
+{
+    Enemy_Drone* enemy = nullptr;
+    Node* projectile   = nullptr;
+
+    if (isEnemy(a) && isProjectile(b))
+    {
+        enemy      = static_cast<Enemy_Drone*>(a);
+        projectile = b;
+    }
+    else if (isEnemy(b) && isProjectile(a))
+    {
+        enemy      = static_cast<Enemy_Drone*>(b);
+        projectile = a;
+    }
+
+    if (!enemy)
+        return;
+ 
+    enemy->onHit();
+    queueNodeForRemoval(projectile);
+}
+
+// ================== UPDATE ==================
+
+void WorldScene::updateCleanup()
+{
+    // Remove nodes queued during physics contacts (enemies, projectiles, etc.)
+    for (auto n : _nodesToRemove)
+    {
+        AXLOG("nodes to remove");
+        if (n && n->getParent())
+            n->removeFromParent();
+    }
+    _nodesToRemove.clear();
+}
+
+void WorldScene::updateDifficulty(float dt) {
+
+//    // TODO: difficulty scaling (enemy speed, spawn rate)
+
+}
+
+void WorldScene::updateProjectiles()
+{  // Remove off-screen projectiles
+    for (int i = (int)_torpedos.size() - 1; i >= 0; --i)
+    {
+        auto torpedo = _torpedos.at(i);
+        if (!torpedo || !torpedo->getParent())
+        {
+            _torpedos.erase(i);
+            continue;
+        }
+        Vec2 pos = torpedo->getPosition();
+        if (pos.x > _visibleSize.width + torpedo->getContentSize().width)
+        {
+            torpedo->removeFromParent();
+            _torpedos.erase(i);
+        }
+    }
+}
+
+void WorldScene::updateParallax(float dt)
+{  // Parallax
+    float speedFactor = 0.0f;
+    if (_playerPlane)
+        speedFactor = clampf(_playerPlane->getPhysicsBody()->getVelocity().length() / 800.0f, 0.0f, 1.0f);
+
+    _cloud.speed        = 50 + speedFactor * 40;
+    _farMountain.speed  = 100 + speedFactor * 80;
+    _midMountain.speed  = 180 + speedFactor * 150;
+    _foreMountain.speed = 300 + speedFactor * 200;
+
+    updateLayer(_cloud, dt);
+    updateLayer(_farMountain, dt);
+    updateLayer(_midMountain, dt);
+    updateLayer(_foreMountain, dt);
+}
+
+void WorldScene::updatePlayer(float dt)
+{
+    // Player movement
+    if (!_playerPlane)
+        return;
+ 
+   //state check removed
+        Vec2 pos = _playerPlane->getPosition();
+        // Move player based on joystick direction
+        pos += _joystickDir * _planeMoveSpeed * dt;
+
+        float keySpeed = 200.0f * dt;
+        if (keyUp)
+            pos.y += keySpeed;
+        if (keyDown)
+            pos.y -= keySpeed;
+        if (keyLeft)
+            pos.x -= keySpeed;
+        if (keyRight)
+            pos.x += keySpeed;
+
+        pos.x = clampf(pos.x, 80, _visibleSize.width - 80);
+        pos.y = clampf(pos.y, 80, _visibleSize.height - 80);
+        _playerPlane->setPosition(pos);
+    
+}
+
+void WorldScene::updatePowerUps(float dt)
+{
+    // Fire cooldown
+    if (_fireTimer > 0.0f)
+        _fireTimer -= dt;
+
+    // Power-up
+    if (_fireMode == FireMode::SPREAD)
+    {
+        _powerUpTimer -= dt;
+        if (_powerUpTimer <= 0.0f)
+            _fireMode = FireMode::NORMAL;
+    }
 }

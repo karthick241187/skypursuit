@@ -56,6 +56,7 @@ private:
     void scrollGround();
 
     void updateLayer(_scrollLayer& layer, float dt);
+
     void fireBulletRain(int bulletCount, float spreadAngle);
     void showGameOverUI();
     void activateSpreadPowerUp();
@@ -150,4 +151,15 @@ private:  // collision func
 public:  //  EnemyRemoval
     Vector<Node*> _nodesToRemove;
     void queueNodeForRemoval(Node* n);
+
+public:  // update Helpers
+    void updateCleanup();
+    void updateDifficulty(float dt);
+    void updateProjectiles();
+    void updateParallax(float dt);
+    void updatePlayer(float dt);
+    void updatePowerUps(float dt);
+
+public:  // Collision
+    void handleProjectileEnemyCollision(Node* a, Node* b);
 };

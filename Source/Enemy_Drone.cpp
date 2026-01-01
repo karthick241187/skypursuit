@@ -1,7 +1,7 @@
 #include "Enemy_Drone.h"
 #include "WorldScene.h"
 
-// Enemy.cpp
+
 bool Enemy_Drone::init()
 {
     // Initialize THIS sprite with the first frame
@@ -53,9 +53,7 @@ bool Enemy_Drone::init()
     scheduleUpdate();
     return true;
 }
-
 void Enemy_Drone::shoot() {};
-
 void Enemy_Drone::onHit()
 {
     if (_isDying)
@@ -70,5 +68,4 @@ void Enemy_Drone::onHit()
     }
     removeFromParent();  // detach safely
 };
-
 void Enemy_Drone::update(float dt) {};

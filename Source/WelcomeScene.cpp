@@ -2,7 +2,8 @@
 #include "ui/axmol-ui.h"
 #include "audio/AudioEngine.h"
 #include "WorldScene.h"
-
+#include "Inspector/Inspector.h"
+#include "imgui/ImGuiPresenter.h"
 USING_NS_AX;
 
 // float speed     = 2.0f;
@@ -15,6 +16,11 @@ bool WelcomeScene::init()
 
     if (!Scene::init())
         return false;
+
+          
+
+
+
 
     _visibleSize = Director::getInstance()->getVisibleSize();
     Vec2 origin  = Director::getInstance()->getVisibleOrigin();
@@ -299,4 +305,16 @@ void WelcomeScene::createmenu()
     });
 
     quitBtn->addClickEventListener([](Object*) { Director::getInstance()->end(); });
-};  // <-- This semicolon was likely missing in your code!
+}
+
+
+//void WelcomeScene::onEnter() {
+//    ax::Scene::onEnter();
+//    ax::extension::Inspector::getInstance()->openForScene(this);
+//}
+//void WelcomeScene::onExit()
+//{
+//    ax::extension::Inspector::getInstance()->close();
+//    ax::Scene::onExit();
+//
+//};   

@@ -31,6 +31,9 @@ public:
 private:
     ax::Sprite* _ground[2];
 
+    public: //inspector
+   /* virtual void onEnter() override;
+    virtual void onExit() override;*/
 };
 
 

@@ -17,25 +17,37 @@ enum class FormationPattern
 class Formation : public ax::Node
 {
 public:
-    static Formation* create(ax::Node* parent, FormationPattern pattern);
+     static Formation* create(ax::Node* parent, FormationPattern pattern);
 
     virtual void update(float dt) override;
     void setPattern(FormationPattern pattern);
     void applyPattern();
     void setAnchorPosition(const Vec2& pos);
     void setMovementLimits(bool useStopX, float stopX = 0.0f);
+    void setNextPattern(FormationPattern next);  // New setter
 
 public:
     float _baseY = 0.0f;
     Vec2 _anchorPos;
     bool _useStopX = true;
+    float _rotationSpeed;  // For swirling in CIRCLE
+    float _circleRadius;   // Radius for CIRCLE pattern
+    float _stopX = 0.0f;
+    Vec2 _winSize;
 
 private:
     FormationPattern _pattern = FormationPattern::GRID;
     float _time               = 0.0f;
-    float _stopX              = 0.0f;
     bool _stopped             = false;
 
+
+
+private: //for line and circle 
+    FormationPattern _nextPattern;  // To queue the next pattern
+    bool _inTransition;             // Flag to detect when to change
+       
+
+private: //struct
     struct Slot
     {
         ax::Node* node;
@@ -43,7 +55,10 @@ private:
         ax::Vec2 pos;     // current world position
         bool inFormation = false;
         float enterDelay;
+        int index;  // ← NEW: For per-enemy wave phase
     };
+
+private: //vector
     std::vector<Slot> _slots;
 
 private:

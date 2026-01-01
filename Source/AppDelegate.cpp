@@ -34,10 +34,9 @@
 #    include "audio/AudioEngine.h"
 
 #endif
-
 USING_NS_AX;
 
-static ax::Size designResolutionSize = ax::Size(1280, 720);//default (1280,720)
+static ax::Size designResolutionSize = ax::Size(1280, 720);  // default (1280,720)
 
 AppDelegate::AppDelegate() {}
 
@@ -57,13 +56,14 @@ bool AppDelegate::applicationDidFinishLaunching()
 {
     // initialize director
     auto director = Director::getInstance();
-    auto glView   = director->getGLView();
+
+    auto glView = director->getGLView();
     if (!glView)
     {
 #if (AX_TARGET_PLATFORM == AX_PLATFORM_WIN32) || (AX_TARGET_PLATFORM == AX_PLATFORM_MAC) || \
     (AX_TARGET_PLATFORM == AX_PLATFORM_LINUX)
-        glView = GLViewImpl::createWithRect(
-            "SKY PURSUIT", ax::Rect(0, 0, designResolutionSize.width, designResolutionSize.height));
+        glView = GLViewImpl::createWithRect("SKY PURSUIT",
+                                            ax::Rect(0, 0, designResolutionSize.width, designResolutionSize.height));
 #else
         glView = GLViewImpl::create("SKY PURSUIT");
 #endif
@@ -87,9 +87,13 @@ bool AppDelegate::applicationDidFinishLaunching()
     sharedFileUtils->setSearchPaths(searchPaths);
 
     // create a scene. it's an autorelease object
-  //  auto scene = utils::createInstance<SplashScene>();
+    //  auto scene = utils::createInstance<SplashScene>();
 
-     auto scene = utils::createInstance<WelcomeScene>();
+    // Enable ImGui
+
+    // Enable Inspector
+
+    auto scene = utils::createInstance<WelcomeScene>();
 
     // run
     director->runWithScene(scene);

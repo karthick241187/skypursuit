@@ -29,6 +29,9 @@ enum GameState
 
 class WorldScene : public ax::Scene
 {
+public:
+    Vec2 _winSize;
+
 public:  // Methods
     // implement the "static create()" method manually
     static Scene* create();
@@ -60,7 +63,6 @@ private:
     void fireBulletRain(int bulletCount, float spreadAngle);
     void showGameOverUI();
     void activateSpreadPowerUp();
-    float getRightmostEnemyX() const;
     void tryFire();
     bool onTouchBegan(const std::vector<Touch*>& touches, Event* event);
     void onTouchMoved(const std::vector<Touch*>& touches, Event* event);
@@ -143,6 +145,7 @@ private:
 
     // Formation
     Formation* _formation;
+    Formation* _formation2;
 
 private:  // collision func
     bool isEnemy(Node* n);
@@ -162,4 +165,8 @@ public:  // update Helpers
 
 public:  // Collision
     void handleProjectileEnemyCollision(Node* a, Node* b);
+
+public:  // inspector
+    virtual void onEnter() override;
+    virtual void onExit() override;
 };

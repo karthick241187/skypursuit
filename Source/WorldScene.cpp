@@ -7,7 +7,8 @@
 #include <cmath>
 #include "Projectiles.h"
 #include "Player_entity.h"
-
+#include "Inspector/Inspector.h"
+#include "imgui/ImGuiPresenter.h"
 USING_NS_AX;
 
 using namespace ax::ui;
@@ -34,7 +35,8 @@ bool WorldScene::init()
     getPhysicsWorld()->setGravity(Vec2(0, -900));
     getPhysicsWorld()->setDebugDrawMask(0xffff);
 
-    _visibleSize = Director::getInstance()->getVisibleSize();
+    _visibleSize = Director::getInstance()->getVisibleSize();  // later remove tihs.
+    _winSize     = Director::getInstance()->getWinSize();
     //  auto spritecache = SpriteFrameCache::getInstance();
 
     // Physics contact listener
@@ -113,8 +115,7 @@ void WorldScene::update(float dt)
 {
     if (_state != GameState::RUNNING)
         return;
- 
- 
+
     if (keyEscape)
         Director::getInstance()->end();
 
@@ -147,8 +148,7 @@ bool WorldScene::isProjectile(Node* n)
     return body && (body->getCategoryBitmask() & PROJECTILE_BIT);
 }
 
-// ================== INPUT ==================
-
+// ================== INPUT ==================//
 bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
 {
     if ((_state == GameState::RESTARTING || _state == GameState::OVER) && !_gameOverLabel)
@@ -173,11 +173,29 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
         if (_EnterLabel)
             _EnterLabel->setVisible(false);
 
-        _formation            = Formation::create(this, FormationPattern::GRID);
-        _formation->_useStopX = false;
-        _formation->setAnchorPosition(Vec2(800.0f, 400.0f));
+        // LINE formation — wants to enter from right, move left, stop, then reform into circle
+        _formation = Formation::create(this, FormationPattern::LINE);
 
-        // addEnemies();
+        // Let it move and stop (this triggers the transition!)
+        _formation->_useStopX = true;                   // ← CHANGE TO TRUE
+    //    _formation->_stopX    = _winSize.width * 0.5f;  // Consistent stop position
+        // Start it off-screen right so it flies in
+        _formation->setAnchorPosition(Vec2(_winSize.width + 200, _winSize.height * 0.5f));
+ 
+         
+        // === Second formation: CIRCLE (spawns after delay) ===
+        float delaySeconds = 4.0f;  // ← Change this: 3.0f, 5.0f, etc.
+        this->scheduleOnce([this](float dt) {
+            auto formation2       = Formation::create(this, FormationPattern::CIRCLE);
+            formation2->_useStopX = false;
+
+            formation2->setAnchorPosition(Vec2(_winSize.width * 0.55f, _winSize.height * 0.5f));
+            formation2->_circleRadius  = _winSize.height * 0.25f;
+            formation2->_rotationSpeed = 40.0f;
+
+            // Optional: store it if you need to reference later
+            // _formationCircle = formation2;
+        }, delaySeconds, "spawn_circle_formation");
     }
 
     if (_state != GameState::RUNNING || !_playerPlane)
@@ -654,9 +672,21 @@ void WorldScene::handleProjectileEnemyCollision(Node* a, Node* b)
 
     if (!enemy)
         return;
- 
+
     enemy->onHit();
     queueNodeForRemoval(projectile);
+}
+
+// ================== Inspector ==================
+void WorldScene::onEnter()
+{
+    ax::Scene::onEnter();
+    ax::extension::Inspector::getInstance()->openForScene(this);
+}
+void WorldScene::onExit()
+{
+    ax::extension::Inspector::getInstance()->close();
+    ax::Scene::onExit();
 }
 
 // ================== UPDATE ==================
@@ -673,10 +703,9 @@ void WorldScene::updateCleanup()
     _nodesToRemove.clear();
 }
 
-void WorldScene::updateDifficulty(float dt) {
-
-//    // TODO: difficulty scaling (enemy speed, spawn rate)
-
+void WorldScene::updateDifficulty(float dt)
+{
+    //    // TODO: difficulty scaling (enemy speed, spawn rate)
 }
 
 void WorldScene::updateProjectiles()
@@ -720,26 +749,25 @@ void WorldScene::updatePlayer(float dt)
     // Player movement
     if (!_playerPlane)
         return;
- 
-   //state check removed
-        Vec2 pos = _playerPlane->getPosition();
-        // Move player based on joystick direction
-        pos += _joystickDir * _planeMoveSpeed * dt;
 
-        float keySpeed = 200.0f * dt;
-        if (keyUp)
-            pos.y += keySpeed;
-        if (keyDown)
-            pos.y -= keySpeed;
-        if (keyLeft)
-            pos.x -= keySpeed;
-        if (keyRight)
-            pos.x += keySpeed;
+    // state check removed
+    Vec2 pos = _playerPlane->getPosition();
+    // Move player based on joystick direction
+    pos += _joystickDir * _planeMoveSpeed * dt;
 
-        pos.x = clampf(pos.x, 80, _visibleSize.width - 80);
-        pos.y = clampf(pos.y, 80, _visibleSize.height - 80);
-        _playerPlane->setPosition(pos);
-    
+    float keySpeed = 200.0f * dt;
+    if (keyUp)
+        pos.y += keySpeed;
+    if (keyDown)
+        pos.y -= keySpeed;
+    if (keyLeft)
+        pos.x -= keySpeed;
+    if (keyRight)
+        pos.x += keySpeed;
+
+    pos.x = clampf(pos.x, 80, _visibleSize.width - 80);
+    pos.y = clampf(pos.y, 80, _visibleSize.height - 80);
+    _playerPlane->setPosition(pos);
 }
 
 void WorldScene::updatePowerUps(float dt)

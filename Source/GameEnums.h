@@ -6,10 +6,10 @@ USING_NS_AX;
 
 enum class PowerUpType
 {
-    SPREAD_FIRE,
-    SHIELD,
-    SPEED_BOOST,
-    EXTRA_LIFE
+    SPREAD_FIRE,    
+    TRIPLE_SHOT,
+    RAPID_FIRE,
+    DOUBLE_SHOT
 };
 
 // Also move other enums here later

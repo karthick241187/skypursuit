@@ -118,7 +118,7 @@ void Enemy_Drone::takeDamage(float damage)
     // Hit feedback
     this->runAction(
         Sequence::create(TintTo::create(0.05f, 255, 150, 150), TintTo::create(0.1f, 255, 255, 255), nullptr));
-    AudioEngine::play2d("sfx_Laser_Hit.wav");
+    AudioEngine::play2d("sfx_hit.wav");
 
     // DEATH
     if (_currentHealth <= 0)

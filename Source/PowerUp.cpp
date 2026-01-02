@@ -21,7 +21,7 @@ bool PowerUp::initWithType(PowerUpType type)
     _type = type;
 
     setupVisual();
-   
+
     startFloatingAnimation();
     setupPhysics();
     return true;
@@ -35,23 +35,25 @@ void PowerUp::setupVisual()
     case PowerUpType::SPREAD_FIRE:
         frameName = "__bronze_coin_fly_up_down_movement_014.png";  // Your sprite frame
         break;
-    case PowerUpType::SHIELD:
+    case PowerUpType::DOUBLE_SHOT:
         frameName = "__gold_coin_fly_up_down_movement_004.png";
         break;
-    case PowerUpType::SPEED_BOOST:
+    case PowerUpType::RAPID_FIRE:
         frameName = "__silver_coin_fly_up_down_movement_014.png";
         break;
-    case PowerUpType::EXTRA_LIFE:
+    case PowerUpType::TRIPLE_SHOT:
         frameName = "sun.png";
+        break;
+    default:
+        AXLOG("Invalid PowerUpType: %d", (int)_type);
+        frameName = "__default_powerup.png";  // must exist
         break;
     }
 
-    if (!initWithSpriteFrameName(frameName))
-    {
-        AXLOG("PowerUp sprite frame not found: %s", frameName.c_str());
-    }
+    AXASSERT(!frameName.empty(), "PowerUp frameName EMPTY");
+    initWithSpriteFrameName(frameName);
 
-   // setScale(1.5f);  // Make them pop!
+    // setScale(1.5f);  // Make them pop!
 }
 
 void PowerUp::setupPhysics()
@@ -62,8 +64,7 @@ void PowerUp::setupPhysics()
     _body->setCategoryBitmask(POWERUP_BIT);    // Define in your bitmask header
     _body->setCollisionBitmask(0);             // No collision
     _body->setContactTestBitmask(PLAYER_BIT);  // Only detect contact with player
-   setPhysicsBody(_body);
- 
+    setPhysicsBody(_body);
 }
 
 void PowerUp::startFloatingAnimation()
@@ -78,7 +79,6 @@ void PowerUp::startFloatingAnimation()
 
 void PowerUp::activate()
 {
-    // Called when player touches it
     auto scene = dynamic_cast<WorldScene*>(getScene());
     if (!scene)
         return;
@@ -86,31 +86,23 @@ void PowerUp::activate()
     switch (_type)
     {
     case PowerUpType::SPREAD_FIRE:
-        scene->_fireMode     = FireMode::SPREAD;
-        scene->_powerUpTimer = 10.0f;  // 10 seconds duration
-        AudioEngine::play2d("sfx_powerup_spread.wav");
+        scene->applyFireMode(FireMode::SPREAD, 10.0f);
+        AudioEngine::play2d("sfx_Laser_Normal_D");
         break;
 
-    case PowerUpType::SHIELD:
-        //    scene->activateShield();  // You'll implement this
+    case PowerUpType::TRIPLE_SHOT:
+        scene->applyFireMode(FireMode::TRIPLE, 12.0f);
         break;
 
-    case PowerUpType::SPEED_BOOST:
-        scene->_planeMoveSpeed *= 1.5f;
-        scene->scheduleOnce([](float dt) {
-            auto ws = dynamic_cast<WorldScene*>(Director::getInstance()->getRunningScene());
-            if (ws)
-                ws->_planeMoveSpeed /= 1.5f;
-        }, 8.0f, "end_speed_boost");
+    case PowerUpType::RAPID_FIRE:
+        scene->applyFireMode(FireMode::RAPID, 10.0f);
         break;
-
-    case PowerUpType::EXTRA_LIFE:
-        scene->addLife();
+    case PowerUpType::DOUBLE_SHOT:
+        scene->applyFireMode(FireMode::DOUBLE, 10.0f);
         break;
     }
 
     scene->clearCurrentPowerUp();  // ← Add this method
     // Visual feedback
     runAction(Sequence::create(ScaleTo::create(0.2f, 2.0f), FadeOut::create(0.2f), RemoveSelf::create(), nullptr));
-
 }

@@ -34,11 +34,12 @@ bool WorldScene::init()
         return false;
 
     getPhysicsWorld()->setGravity(Vec2(0, -900));
-  //  getPhysicsWorld()->setDebugDrawMask(0xffff);
+    //  getPhysicsWorld()->setDebugDrawMask(0xffff);
 
     _visibleSize = Director::getInstance()->getVisibleSize();  // later remove tihs.
     _winSize     = Director::getInstance()->getWinSize();
-    //  auto spritecache = SpriteFrameCache::getInstance();
+    auto spritecache = SpriteFrameCache::getInstance();
+    spritecache->addSpriteFramesWithFile("Plane.plist");
 
     // Physics contact listener
     auto contactListener            = EventListenerPhysicsContact::create();
@@ -120,6 +121,8 @@ void WorldScene::update(float dt)
     if (keyEscape)
         Director::getInstance()->end();
 
+    updateFiringTimer(dt);
+    tryFire();
     updateCleanup();
     updateDifficulty(dt);
     updateProjectiles();
@@ -236,6 +239,7 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
             _EnterLabel->setVisible(false);
 
         startFormation();
+  
     }
 
     if (_state != GameState::RUNNING || !_playerPlane)
@@ -381,70 +385,51 @@ void WorldScene::onKeyRelease(EventKeyboard::KeyCode keyCode, Event* event)
 }
 
 // ================== COMBAT ==================
-void WorldScene::fireProjectiles()
+void WorldScene::fireProjectiles()  // NORMAL mode
 {
     if (!_playerPlane)
         return;
-    auto torpedo = Projectiles::create();
-    torpedo->setScale(0.5f);
-    Size s = torpedo->getContentSize();
+    fireSingleBullet(_playerPlane->getPosition(), 0.0f);
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+}
+void WorldScene::fireSingleBullet(const Vec2& position, float angleRad)
+{
+    if (!_playerPlane)
+        return;
+    auto bullet = Projectiles::create();
+    bullet->setPosition(position);
+    bullet->setRotation(AX_RADIANS_TO_DEGREES(angleRad));  // Optional: rotate to face direction
+    bullet->setScale(0.5f);
+
+    Size s = bullet->getContentSize();
     s.width *= 0.2f;
     s.height *= 0.3f;  // Adjust for the offset in the sprite
     auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-60, -60));
-    torpedo->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
-    torpedo->setPosition(_playerPlane->getPosition());
-    torpedo->getPhysicsBody()->setVelocity(Vec2(PROJECTILE_SPEED, 0));
+    bullet->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
 
-    addChild(torpedo, 10);
-    _torpedos.pushBack(torpedo);
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+    float vx = cos(angleRad) * PROJECTILE_SPEED;
+    float vy = sin(angleRad) * PROJECTILE_SPEED;
+
+    bullet->getPhysicsBody()->setVelocity(Vec2(vx, vy));
+    bullet->getPhysicsBody()->setTag(PROJECTILE_TAG);
+
+    addChild(bullet, 10);
+    _torpedos.pushBack(bullet);
+    // AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
 void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
 {
     Vec2 playerPos   = _playerPlane->getPosition();
     float startAngle = -spreadAngle / 2.0f;
     float angleStep  = spreadAngle / (bulletCount - 1);
+
     for (int i = 0; i < bulletCount; i++)
     {
         float angleRad = AX_DEGREES_TO_RADIANS(startAngle + i * angleStep);
-        auto bullet    = Projectiles::create();
-        bullet->setPosition(playerPos);
-        bullet->setScale(0.5f);
-        Size s = bullet->getContentSize();
-        s.width *= 0.2f;
-        s.height *= 0.3f;
-        auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-60, -60));
-        bullet->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
-        bullet->getPhysicsBody()->setVelocity(Vec2(cos(angleRad) * PROJECTILE_SPEED, sin(angleRad) * PROJECTILE_SPEED));
-        bullet->getPhysicsBody()->setTag(PROJECTILE_TAG);
-        addChild(bullet, 10);
-        _torpedos.pushBack(bullet);
+        fireSingleBullet(playerPos, angleRad);
     }
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
-void WorldScene::tryFire()
-{
-    if (_fireTimer > 0.0f || _state != GameState::RUNNING)
-        return;
-    _fireTimer = 0.15f;
-    if (_fireMode == FireMode::SPREAD)
-        fireBulletRain(5, 60.0f);
-    else
-        fireProjectiles();
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
-}
-void WorldScene::spawnPowerUp(const Vec2& position, PowerUpType type)
-{
-    _powerUp = PowerUp::create(type);
-    if (_powerUp)
-    {
-        AXLOG("PowerUp created and positioned at: %.0f, %.0f", position.x, position.y);
-        _powerUpPos = position;
-
-        this->addChild(_powerUp, 15);
-    }
-}
-void WorldScene::addLife() {}
 void WorldScene::fireTriple()
 {
     Vec2 playerPos = _playerPlane->getPosition();
@@ -468,9 +453,73 @@ void WorldScene::fireDouble()
 
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
+void WorldScene::tryFire()
+{
+    if (_fireTimer > 0.0f || _state != GameState::RUNNING || !_playerPlane)
+        return;
+
+    float fireRate = 0.15f;  // default
+
+    if (_fireMode == FireMode::RAPID)
+        fireRate = 0.07f;  // much faster firing!
+
+    _fireTimer = fireRate;
+
+    switch (_fireMode)
+    {
+    case FireMode::NORMAL:
+        fireProjectiles();  // single straight
+        break;
+
+    case FireMode::SPREAD:
+        fireBulletRain(5, 60.0f);
+        break;
+
+    case FireMode::TRIPLE:
+        fireTriple();
+        break;
+
+    case FireMode::DOUBLE:
+        fireDouble();
+        break;
+
+    case FireMode::RAPID:
+        fireProjectiles();  // same as normal but faster rate
+        break;
+    }
+}
+void WorldScene::applyFireMode(FireMode mode, float duration)
+{
+    _fireMode     = mode;
+    _powerUpTimer = duration;
+
+    AXLOG("Fire mode changed to %d for %.1f seconds", (int)mode, duration);
+}
+
+// ================== POWERUP ==================
+void WorldScene::spawnPowerUp(const Vec2& position, PowerUpType type)
+{
+    _powerUp = PowerUp::create(type);
+    if (_powerUp)
+    {
+        AXLOG("PowerUp created and positioned at: %.0f, %.0f", position.x, position.y);
+        _powerUpPos = position;
+
+        this->addChild(_powerUp, 15);
+    }
+}
+void WorldScene::addLife() {}
+void WorldScene::resetPowerUpEffects()
+{
+    _fireMode = FireMode::NORMAL;  // Back to single shot
+
+    _powerUpTimer = 0.0f;
+
  
+}
 
 // ================== EFFECTS ==================
+
 void WorldScene::spawnExplosion(const Vec2& pos)
 {
     auto sprite = Sprite::createWithSpriteFrameName("explosion_01.png");
@@ -512,23 +561,7 @@ void WorldScene::showScorePopup(const Vec2& position, int points)
     // Score sound (add if you have one)
     AudioEngine::play2d("sfx_point.wav", false, 0.6f);
 }
-void WorldScene::activateSpreadPowerUp()
-{
-    _fireMode = FireMode::SPREAD;
-
-    _powerUpTimer = 8.0f;
-
-    auto flash  = TintTo::create(0.1f, 255, 255, 200);
-    auto normal = TintTo::create(0.2f, 255, 255, 255);
-    _playerPlane->runAction(Sequence::create(flash, normal, nullptr));
-
-    // Screen tint
-    auto overlay = LayerColor::create(Color4B(100, 255, 255, 100));
-    addChild(overlay, 50);
-    overlay->runAction(Sequence::create(FadeOut::create(0.5f), RemoveSelf::create(), nullptr));
-
-    AXLOG("SPREAD POWER-UP ACTIVATED");
-}
+ 
 Animation* WorldScene::createBlastAnimation()
 {
     // Create an array to hold the frames of the animation
@@ -807,39 +840,19 @@ void WorldScene::updatePlayer(float dt)
     _playerPlane->setPosition(pos);
 }
 void WorldScene::updatePowerUps(float dt)
-{
+{// Existing power-up position update (now safe)
     if (_powerUp)
     {
         _powerUp->setPosition(_powerUpPos);
     }
 
-    // Fire cooldown timer
-    if (_fireTimer > 0.0f)
-        _fireTimer -= dt;
-
-    // Automatic firing — fire when cooldown is ready
-    if (_fireTimer <= 0.0f)
-    {
-        if (_fireMode == FireMode::SPREAD)
-            fireBulletRain(5, 60.0f);  // Or your spread function
-        else
-            fireProjectiles();  // Normal single shot
-
-        // _fireTimer = 0.25f;  // ← Your fire rate in seconds (adjust!)
-        // 0.2f = fast, 0.4f = slower
-        // === SET FIRE RATE BASED ON MODE ===
-        float currentRate = (_fireMode == FireMode::SPREAD) ? 0.12f : 0.28f;
-        _fireTimer        = currentRate;  // ← ADD THIS HERE
-    }
-
-    // Power-up duration timer
-    if (_fireMode == FireMode::SPREAD)
+    // NEW: Decrement timer and reset effects
+    if (_powerUpTimer > 0.0f)
     {
         _powerUpTimer -= dt;
         if (_powerUpTimer <= 0.0f)
         {
-            _fireMode = FireMode::NORMAL;
-            // Optional: play sound or effect when power-up ends
+            resetPowerUpEffects();
         }
     }
 }
@@ -859,4 +872,13 @@ void WorldScene::startFormation()
     //                             18.0f);  // Wave 3 instant form
     _formationManager->spawnWave(FormationPattern::CIRCLE, FormationPattern::CIRCLE,
                                  25.0f);  // Swirling circle ambush
+}
+
+
+void WorldScene::updateFiringTimer(float dt)
+{
+ 
+
+    if (_fireTimer > 0.0f)
+        _fireTimer -= dt;
 }

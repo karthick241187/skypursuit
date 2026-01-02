@@ -11,17 +11,16 @@
 #include "Score.h"
 #include "audio/AudioEngine.h"
 #include "FormationManager.h"
- #include "GameEnums.h"
+#include "GameEnums.h"
 
 class PowerUp;
 class Player_entity;
- 
+
 class Projectiles;
 class Formation;
 
 USING_NS_AX;
- 
- 
+
 class WorldScene : public ax::Scene
 {
 public:
@@ -38,8 +37,10 @@ public:                           // firing variables / and function
     void spawnPowerUp(const Vec2& position, PowerUpType type);
     float _planeMoveSpeed = 500.0f;  // Pixels per second (tune this: 400-600 feels good)
     void addLife();
+    void resetPowerUpEffects();
     void fireTriple();
     void fireDouble();
+    void fireProjectiles();
     PowerUp* _powerUp = nullptr;
     Vec2 _powerUpPos;
 
@@ -51,7 +52,9 @@ public:  // Methods
     void spawnExplosion(const Vec2& pos);
     void startFormation();
 
-private:
+    void updateFiringTimer(float dt);
+
+public:
     void addPlayer();
     bool onPhysicsContactBegin(const PhysicsContact& contact);
 
@@ -63,7 +66,7 @@ private:
         Sprite* s2;
         float speed;
     };
-    void fireProjectiles(const Vec2& position, float angleRad);
+    void fireSingleBullet(const Vec2& position, float angleRad);
     Animation* createBlastAnimation();
     void addTrees();
     void addUi();
@@ -74,8 +77,7 @@ private:
 
     void fireBulletRain(int bulletCount, float spreadAngle);
     void showGameOverUI();
-    void activateSpreadPowerUp();
-    void tryFire();
+
     bool onTouchBegan(const std::vector<Touch*>& touches, Event* event);
     void onTouchMoved(const std::vector<Touch*>& touches, Event* event);
     void onTouchEnded(const std::vector<Touch*>& touches, Event* event);
@@ -149,7 +151,7 @@ private:
     //===================== Physics  =======================
 public:
     bool isPlayer(Node* node);
-    bool isPowerUp(Node* node); 
+    bool isPowerUp(Node* node);
     bool isEnemy(Node* n);
     bool isProjectile(Node* n);
 
@@ -169,8 +171,11 @@ public:  // update Helpers
 
 public:  // Collision
     void handleProjectileEnemyCollision(Node* a, Node* b);
-
     void handlePlayerPowerUpCollision(Node* playerNode, Node* powerupNode);
+
+public:  // Projectiles
+    void tryFire();
+    void applyFireMode(FireMode mode, float duration);
 
 public:  // inspector
     virtual void onEnter() override;

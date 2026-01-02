@@ -30,7 +30,6 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
     {
         f->_pattern     = FormationPattern::LINE;
         f->_nextPattern = FormationPattern::CIRCLE;  // LINE → CIRCLE transition
-
     }
     else
     {
@@ -49,11 +48,11 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
         slot.node = d;
         slot.node->retain();
         slot.inFormation = false;
-    
-         slot.index = i;
+
+        slot.index  = i;
         float delay = 0.0f;
 
-       if (f->_pattern == FormationPattern::LINE)
+        if (f->_pattern == FormationPattern::LINE)
         {
             slot.pos = Vec2(f->_winSize.width + 100 + i * 30, f->_winSize.height / 2);
             delay += 0.08f;
@@ -86,12 +85,10 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
             slot.inFormation = false;  // let them settle smoothly
         }
     }
- 
-     
+
     f->scheduleUpdate();
     return f;
 }
-
 void Formation::update(float dt)
 {
     _time += dt;
@@ -99,7 +96,9 @@ void Formation::update(float dt)
     // Horizontal movement
     if (_useStopX && !_stopped)
     {
-        _anchorPos.x -= 300 * dt;  // what is going on here????????????
+        float entrySpeed = 300.0f;
+
+            _anchorPos.x -= entrySpeed * dt;  // what is going on here????????????
 
         if (_anchorPos.x <= _stopX)
         {
@@ -165,12 +164,12 @@ void Formation::update(float dt)
         if (_pattern == FormationPattern::LINE)
         {
             // DYNAMIC SINE WAVE: Continuous undulation!
-            float waveSpeed   = 0.6f;            // Cycles per second (1.5-2.5)
-            float waveAmp     = 50.0f;           // _winSize.height * 0.08f;  // Up/down distance (70-120)
+            float waveSpeed       = 0.6f;   // Cycles per second (1.5-2.5)
+            float waveAmp         = 50.0f;  // _winSize.height * 0.08f;  // Up/down distance (70-120)
             float phaseMultiplier = 0.35f;
 
             float phaseOffset = s.index * phaseMultiplier;  // Ripple phase per enemy (0.5-0.9)
-            float waveY = sinf(_time * waveSpeed * M_PI * 2.0f + phaseOffset) * waveAmp;
+            float waveY       = sinf(_time * waveSpeed * M_PI * 2.0f + phaseOffset) * waveAmp;
             wavedOffset.y += waveY;
         }
 
@@ -214,7 +213,6 @@ void Formation::update(float dt)
         ++it;
     }
 }
-
 void Formation::setPattern(FormationPattern pattern)
 {
     if (_pattern == pattern)
@@ -314,7 +312,6 @@ void Formation::applyPattern()
         }
     }
 }
-
 void Formation::setAnchorPosition(const Vec2& pos)
 {
     // this is point whre formating leader is
@@ -329,7 +326,6 @@ void Formation::setMovementLimits(bool useStopX, float stopX)
     _stopX    = stopX;
     _stopped  = false;
 }
-
 void Formation::setNextPattern(FormationPattern next)
 {
     _nextPattern = next;

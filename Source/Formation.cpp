@@ -30,6 +30,7 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
     {
         f->_pattern     = FormationPattern::LINE;
         f->_nextPattern = FormationPattern::CIRCLE;  // LINE → CIRCLE transition
+
     }
     else
     {
@@ -37,7 +38,7 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
         f->_nextPattern = pattern;  // No transition needed
     }
 
-    // Create enemies
+    // Create enemies SLOTS
     float delay = 0.0f;
     for (int i = 0; i < numEnemies; i++)
     {
@@ -48,22 +49,24 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
         slot.node = d;
         slot.node->retain();
         slot.inFormation = false;
-        slot.enterDelay  = delay;
-        delay += 0.05f;
+    
+         slot.index = i;
+        float delay = 0.0f;
 
-        // Smart initial position based on starting pattern
-        if (f->_pattern == FormationPattern::LINE)
+       if (f->_pattern == FormationPattern::LINE)
         {
-            // Trail in from right as a horizontal line (dramatic entry)
             slot.pos = Vec2(f->_winSize.width + 100 + i * 30, f->_winSize.height / 2);
+            delay += 0.08f;
         }
         else
         {
-            // Start already near final position (or slightly offset for smooth appear)
-            // We'll set a temporary pos, final target comes from applyPattern()
-            slot.pos = Vec2(f->_winSize.width / 2, f->_winSize.height / 2);  // center for now
+            slot.pos = f->getPosition() + Vec2(rand_minus1_1() * 80, rand_minus1_1() * 80);
+            delay += 0.02f;  // or set to 0.0f for instant
         }
-        slot.index = i;  // ← NEW LINE
+
+        slot.enterDelay = delay;
+        slot.index      = i;
+
         f->_slots.push_back(slot);
     }
 
@@ -83,7 +86,8 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
             slot.inFormation = false;  // let them settle smoothly
         }
     }
-
+ 
+     
     f->scheduleUpdate();
     return f;
 }
@@ -224,40 +228,24 @@ void Formation::setPattern(FormationPattern pattern)
         s.inFormation = false;
     }
 }
-
 void Formation::applyPattern()
 {
     int num = _slots.size();
     if (num == 0)
         return;
 
-    float spaceX = 50;
-    float spaceY = 50;
-    int cols     = 3;  // For grid-like, but ignored in others
-    int rows     = num / cols;
-
-    Vec2 centerOffset(0, 0);  // Adjust as needed
-
-    if (_pattern == FormationPattern::GRID)
+    if (_pattern == FormationPattern::LINE)
     {
-        // ... existing GRID code ...
-    }
-    else if (_pattern == FormationPattern::STAGGERED)
-    {
-        // ... existing STAGGERED/SNAKE code ...
-    }
-    else if (_pattern == FormationPattern::LINE)
-    {
-        float spaceX       = 90.0f;   // Slightly wider for 15 total
-        float lineSpacingY = 140.0f;  // Gap between upper/lower line
-
-        int half             = num / 2;  // 7 upper, 8 lower
+        // Two parallel horizontal lines (7 + 8 enemies)
+        float spaceX         = 90.0f;
+        float lineSpacingY   = 140.0f;
+        int half             = num / 2;  // 7 on top, 8 on bottom
         float formationWidth = (half - 1) * spaceX;
         Vec2 centerOffset(-formationWidth / 2, 0);
 
         for (int i = 0; i < num; i++)
         {
-            int lineIndex    = i % half;  // Reuse indices for second line
+            int lineIndex    = i % half;
             float x          = lineIndex * spaceX;
             float y          = (i < half) ? -lineSpacingY / 2.0f : lineSpacingY / 2.0f;
             _slots[i].offset = Vec2(x, y) + centerOffset;
@@ -265,13 +253,64 @@ void Formation::applyPattern()
     }
     else if (_pattern == FormationPattern::CIRCLE)
     {
-        // Circular arrangement
         float angleStep = 360.0f / num;
         for (int i = 0; i < num; i++)
         {
-            float angle      = i * angleStep;
-            _slots[i].offset = Vec2(_circleRadius * cosf(AX_DEGREES_TO_RADIANS(angle)),
-                                    _circleRadius * sinf(AX_DEGREES_TO_RADIANS(angle)));
+            float angle  = i * angleStep;
+            float radius = _circleRadius;
+            _slots[i].offset =
+                Vec2(radius * cosf(AX_DEGREES_TO_RADIANS(angle)), radius * sinf(AX_DEGREES_TO_RADIANS(angle)));
+        }
+    }
+    else if (_pattern == FormationPattern::GRID)
+    {
+        // Classic 5×3 grid (15 enemies)
+        int cols     = 5;
+        int rows     = 3;
+        float spaceX = 80.0f;
+        float spaceY = 90.0f;
+
+        float width  = (cols - 1) * spaceX;
+        float height = (rows - 1) * spaceY;
+        Vec2 centerOffset(-width / 2, -height / 2);
+
+        int index = 0;
+        for (int r = 0; r < rows; r++)
+        {
+            for (int c = 0; c < cols; c++)
+            {
+                if (index >= num)
+                    return;
+                _slots[index].offset = Vec2(c * spaceX, r * spaceY) + centerOffset;
+                index++;
+            }
+        }
+    }
+    else if (_pattern == FormationPattern::STAGGERED)  // or SNAKE
+    {
+        // Staggered rows (like bricks or snake)
+        int cols     = 5;
+        int rows     = 3;
+        float spaceX = 80.0f;
+        float spaceY = 90.0f;
+
+        float width  = (cols - 1) * spaceX + spaceX * 0.5f;  // Extra half for stagger
+        float height = (rows - 1) * spaceY;
+        Vec2 centerOffset(-width / 2, -height / 2);
+
+        int index = 0;
+        for (int r = 0; r < rows; r++)
+        {
+            for (int c = 0; c < cols; c++)
+            {
+                if (index >= num)
+                    return;
+                float x = c * spaceX;
+                if (r % 2 == 1)  // Odd rows shifted right
+                    x += spaceX * 0.5f;
+                _slots[index].offset = Vec2(x, r * spaceY) + centerOffset;
+                index++;
+            }
         }
     }
 }

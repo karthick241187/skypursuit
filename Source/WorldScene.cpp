@@ -7,6 +7,7 @@
 #include <cmath>
 #include "Projectiles.h"
 #include "Player_entity.h"
+#include "PowerUp.h"
 #include "Inspector/Inspector.h"
 #include "imgui/ImGuiPresenter.h"
 USING_NS_AX;
@@ -33,7 +34,7 @@ bool WorldScene::init()
         return false;
 
     getPhysicsWorld()->setGravity(Vec2(0, -900));
-    getPhysicsWorld()->setDebugDrawMask(0xffff);
+  //  getPhysicsWorld()->setDebugDrawMask(0xffff);
 
     _visibleSize = Director::getInstance()->getVisibleSize();  // later remove tihs.
     _winSize     = Director::getInstance()->getWinSize();
@@ -126,6 +127,7 @@ void WorldScene::update(float dt)
     updatePlayer(dt);
     updatePowerUps(dt);
 }
+
 //===================== Physics  =======================
 bool WorldScene::onPhysicsContactBegin(const PhysicsContact& contact)
 {
@@ -135,6 +137,16 @@ bool WorldScene::onPhysicsContactBegin(const PhysicsContact& contact)
     if (!a || !b)
         return false;
     handleProjectileEnemyCollision(a, b);
+
+    // NEW: Player + PowerUp
+    if ((isPlayer(a) && isPowerUp(b)) || (isPlayer(b) && isPowerUp(a)))
+    {
+        Node* playerNode  = isPlayer(a) ? a : b;
+        Node* powerupNode = isPowerUp(a) ? a : b;
+
+        handlePlayerPowerUpCollision(playerNode, powerupNode);
+        return false;  // Consume contact
+    }
     return false;
 }
 bool WorldScene::isEnemy(Node* n)
@@ -147,11 +159,60 @@ bool WorldScene::isProjectile(Node* n)
     auto body = n->getPhysicsBody();
     return body && (body->getCategoryBitmask() & PROJECTILE_BIT);
 }
+bool WorldScene::isPlayer(Node* node)
+{
+    if (!node || !node->getPhysicsBody())
+        return false;
+    return (node->getPhysicsBody()->getCategoryBitmask() & PLAYER_BIT) == PLAYER_BIT;
+}
+bool WorldScene::isPowerUp(Node* node)
+{
+    if (!node || !node->getPhysicsBody())
+        return false;
+    return (node->getPhysicsBody()->getCategoryBitmask() & POWERUP_BIT) == POWERUP_BIT;
+}
+
+// ================== COLLISION ==================
+void WorldScene::handleProjectileEnemyCollision(Node* a, Node* b)
+{
+    Enemy_Drone* enemy = nullptr;
+    Node* projectile   = nullptr;
+
+    if (isEnemy(a) && isProjectile(b))
+    {
+        enemy      = static_cast<Enemy_Drone*>(a);
+        projectile = b;
+    }
+    else if (isEnemy(b) && isProjectile(a))
+    {
+        enemy      = static_cast<Enemy_Drone*>(b);
+        projectile = a;
+    }
+
+    if (!enemy)
+        return;
+    // Apply damage instead of instant death
+    enemy->takeDamage(25.0f);  // ← Adjust damage per bullet (20-50 common)
+                               // enemy->onHit();
+    queueNodeForRemoval(projectile);
+}
+void WorldScene::handlePlayerPowerUpCollision(Node* playerNode, Node* powerupNode)
+{
+    // We don't need the playerNode for anything right now
+    // (you could add invincibility flash or sound here later)
+
+    PowerUp* powerup = dynamic_cast<PowerUp*>(powerupNode);
+    if (!powerup)
+        return;
+
+    // This triggers the power-up effect (spread fire, etc.) and removes it
+    powerup->activate();
+}
 
 // ================== INPUT ==================//
 bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
 {
-    if ((_state == GameState::RESTARTING || _state == GameState::OVER) && !_gameOverLabel)
+    if ((_state == GameState::RESTARTING || _state == GameState::OVER))
         return true;
 
     // if (_state == GameState::OVER)
@@ -164,38 +225,17 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
     {
         _state = GameState::RUNNING;
 
+        // Enable player physics
         if (_playerPlane)
         {
             AXLOG("Enabling player physics body");
             _playerPlane->getPhysicsBody()->setEnabled(true);
         }
-
+        // Hide "Touch to Start" label
         if (_EnterLabel)
             _EnterLabel->setVisible(false);
 
-        // LINE formation — wants to enter from right, move left, stop, then reform into circle
-        _formation = Formation::create(this, FormationPattern::LINE);
-
-        // Let it move and stop (this triggers the transition!)
-        _formation->_useStopX = true;                   // ← CHANGE TO TRUE
-    //    _formation->_stopX    = _winSize.width * 0.5f;  // Consistent stop position
-        // Start it off-screen right so it flies in
-        _formation->setAnchorPosition(Vec2(_winSize.width + 200, _winSize.height * 0.5f));
- 
-         
-        // === Second formation: CIRCLE (spawns after delay) ===
-        float delaySeconds = 4.0f;  // ← Change this: 3.0f, 5.0f, etc.
-        this->scheduleOnce([this](float dt) {
-            auto formation2       = Formation::create(this, FormationPattern::CIRCLE);
-            formation2->_useStopX = false;
-
-            formation2->setAnchorPosition(Vec2(_winSize.width * 0.55f, _winSize.height * 0.5f));
-            formation2->_circleRadius  = _winSize.height * 0.25f;
-            formation2->_rotationSpeed = 40.0f;
-
-            // Optional: store it if you need to reference later
-            // _formationCircle = formation2;
-        }, delaySeconds, "spawn_circle_formation");
+        startFormation();
     }
 
     if (_state != GameState::RUNNING || !_playerPlane)
@@ -213,11 +253,6 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
             // Left side: joystick
             _joystick->setPosition(pos);
             _joystickDir = Vec2::ZERO;
-        }
-        else
-        {
-            // Right side: fire
-            fireProjectiles();  // or fireBulletRain if needed
         }
     }
 
@@ -297,15 +332,7 @@ void WorldScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event* event)
     case EventKeyboard::KeyCode::KEY_ESCAPE:
         keyEscape = true;
         break;
-    case EventKeyboard::KeyCode::KEY_SPACE:
-        if (_state == GameState::RUNNING && _playerPlane)
-        {
-            if (_fireMode == FireMode::SPREAD)
-                fireBulletRain(5, 60.0f);
-            else
-                fireProjectiles();
-        }
-        break;
+
     case EventKeyboard::KeyCode::KEY_ENTER:
         if (_state == GameState::INIT && _playerPlane)
         {
@@ -316,7 +343,6 @@ void WorldScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event* event)
             {
                 _EnterLabel->setVisible(false);  // or _EnterLabel->removeFromParent();
             }
-            //  addEnemies();
         }
 
         // else if (_state == GameState::OVER)
@@ -407,6 +433,42 @@ void WorldScene::tryFire()
         fireProjectiles();
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
+void WorldScene::spawnPowerUp(const Vec2& position, PowerUpType type)
+{
+    _powerUp = PowerUp::create(type);
+    if (_powerUp)
+    {
+        AXLOG("PowerUp created and positioned at: %.0f, %.0f", position.x, position.y);
+        _powerUpPos = position;
+
+        this->addChild(_powerUp, 15);
+    }
+}
+void WorldScene::addLife() {}
+void WorldScene::fireTriple()
+{
+    Vec2 playerPos = _playerPlane->getPosition();
+
+    // Center bullet
+    fireSingleBullet(playerPos, 0.0f);
+
+    // Two angled bullets
+    fireSingleBullet(playerPos, AX_DEGREES_TO_RADIANS(15.0f));
+    fireSingleBullet(playerPos, AX_DEGREES_TO_RADIANS(-15.0f));
+
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+}
+void WorldScene::fireDouble()
+{
+    Vec2 playerPos = _playerPlane->getPosition();
+
+    // Two parallel bullets, offset left/right
+    fireSingleBullet(playerPos + Vec2(-20, 10), 0.0f);
+    fireSingleBullet(playerPos + Vec2(20, 10), 0.0f);
+
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+}
+ 
 
 // ================== EFFECTS ==================
 void WorldScene::spawnExplosion(const Vec2& pos)
@@ -621,6 +683,10 @@ void WorldScene::queueNodeForRemoval(Node* n)
 {
     _nodesToRemove.pushBack(n);
 }
+void WorldScene::clearCurrentPowerUp()
+{
+    _powerUp = nullptr;  // Now safe to access in updatePowerUps()
+}
 
 // ================== HELPERS ==================
 void WorldScene::addPlayer()
@@ -634,7 +700,7 @@ void WorldScene::addPlayer()
     s.height *= 0.5f;
     auto planeshape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-75, -45));
     _playerPlane->setPhysicsBody(
-        createBody(planeshape, false, false, PLAYER_BIT, ENEMY_BIT | COIN_BIT, ENEMY_BIT | GROUND_BIT));
+        createBody(planeshape, false, false, PLAYER_BIT, ENEMY_BIT | POWERUP_BIT, ENEMY_BIT | GROUND_BIT));
     _playerPlane->setPosition(Vec2(_visibleSize.width * 0.3f, _visibleSize.height / 2 + origin.y));
     _playerPlane->idle();
     addChild(_playerPlane, 10);
@@ -653,30 +719,6 @@ void WorldScene::updateLayer(_scrollLayer& layer, float dt)
         layer.s2->setPositionX(layer.s2->getPositionX() + 2 * layerWidth);
 }
 
-// ================== COLLISION ==================
-void WorldScene::handleProjectileEnemyCollision(Node* a, Node* b)
-{
-    Enemy_Drone* enemy = nullptr;
-    Node* projectile   = nullptr;
-
-    if (isEnemy(a) && isProjectile(b))
-    {
-        enemy      = static_cast<Enemy_Drone*>(a);
-        projectile = b;
-    }
-    else if (isEnemy(b) && isProjectile(a))
-    {
-        enemy      = static_cast<Enemy_Drone*>(b);
-        projectile = a;
-    }
-
-    if (!enemy)
-        return;
-
-    enemy->onHit();
-    queueNodeForRemoval(projectile);
-}
-
 // ================== Inspector ==================
 void WorldScene::onEnter()
 {
@@ -690,7 +732,6 @@ void WorldScene::onExit()
 }
 
 // ================== UPDATE ==================
-
 void WorldScene::updateCleanup()
 {
     // Remove nodes queued during physics contacts (enemies, projectiles, etc.)
@@ -702,12 +743,10 @@ void WorldScene::updateCleanup()
     }
     _nodesToRemove.clear();
 }
-
 void WorldScene::updateDifficulty(float dt)
 {
     //    // TODO: difficulty scaling (enemy speed, spawn rate)
 }
-
 void WorldScene::updateProjectiles()
 {  // Remove off-screen projectiles
     for (int i = (int)_torpedos.size() - 1; i >= 0; --i)
@@ -726,7 +765,6 @@ void WorldScene::updateProjectiles()
         }
     }
 }
-
 void WorldScene::updateParallax(float dt)
 {  // Parallax
     float speedFactor = 0.0f;
@@ -743,7 +781,6 @@ void WorldScene::updateParallax(float dt)
     updateLayer(_midMountain, dt);
     updateLayer(_foreMountain, dt);
 }
-
 void WorldScene::updatePlayer(float dt)
 {
     // Player movement
@@ -769,18 +806,57 @@ void WorldScene::updatePlayer(float dt)
     pos.y = clampf(pos.y, 80, _visibleSize.height - 80);
     _playerPlane->setPosition(pos);
 }
-
 void WorldScene::updatePowerUps(float dt)
 {
-    // Fire cooldown
+    if (_powerUp)
+    {
+        _powerUp->setPosition(_powerUpPos);
+    }
+
+    // Fire cooldown timer
     if (_fireTimer > 0.0f)
         _fireTimer -= dt;
 
-    // Power-up
+    // Automatic firing — fire when cooldown is ready
+    if (_fireTimer <= 0.0f)
+    {
+        if (_fireMode == FireMode::SPREAD)
+            fireBulletRain(5, 60.0f);  // Or your spread function
+        else
+            fireProjectiles();  // Normal single shot
+
+        // _fireTimer = 0.25f;  // ← Your fire rate in seconds (adjust!)
+        // 0.2f = fast, 0.4f = slower
+        // === SET FIRE RATE BASED ON MODE ===
+        float currentRate = (_fireMode == FireMode::SPREAD) ? 0.12f : 0.28f;
+        _fireTimer        = currentRate;  // ← ADD THIS HERE
+    }
+
+    // Power-up duration timer
     if (_fireMode == FireMode::SPREAD)
     {
         _powerUpTimer -= dt;
         if (_powerUpTimer <= 0.0f)
+        {
             _fireMode = FireMode::NORMAL;
+            // Optional: play sound or effect when power-up ends
+        }
     }
+}
+void WorldScene::startFormation()
+{
+    // === START ENEMY WAVES ===
+    // Create the manager
+    _formationManager = FormationManager::create(this);  // 'this' = WorldScene
+    this->addChild(_formationManager);
+
+    // Now define your waves — super clean!
+    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 1.0f);  // Wave 1 after 2 sec
+    //   _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 12.0f);  // Wave 1 after 2 sec
+
+    //_formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 10.0f);   // Wave 2 after 10 sec
+    //_formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED,
+    //                             18.0f);  // Wave 3 instant form
+    _formationManager->spawnWave(FormationPattern::CIRCLE, FormationPattern::CIRCLE,
+                                 25.0f);  // Swirling circle ambush
 }

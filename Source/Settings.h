@@ -30,7 +30,7 @@
 #define PLAYER_BIT 1
 #define GROUND_BIT 2
 #define ENEMY_BIT  4
-#define COIN_BIT   8
+#define POWERUP_BIT   8
 #define PROJECTILE_BIT 16
 
 #endif  // FLAPPYBIRD_SETTINGS_H

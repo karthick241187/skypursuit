@@ -34,6 +34,8 @@ public:
     float _circleRadius;   // Radius for CIRCLE pattern
     float _stopX = 0.0f;
     Vec2 _winSize;
+    FormationPattern _nextPattern;  // To queue the next pattern
+    bool _inTransition;             // Flag to detect when to change
 
 private:
     FormationPattern _pattern = FormationPattern::GRID;
@@ -43,8 +45,7 @@ private:
 
 
 private: //for line and circle 
-    FormationPattern _nextPattern;  // To queue the next pattern
-    bool _inTransition;             // Flag to detect when to change
+
        
 
 private: //struct

@@ -525,6 +525,16 @@
       "folder": ""
     },
     {
+      "name": "heathBar_Base.png",
+      "path": "D:/dev/projects/skypursuit/Content/heathBar_Base.png",
+      "folder": ""
+    },
+    {
+      "name": "heathBar_Red.png",
+      "path": "D:/dev/projects/skypursuit/Content/heathBar_Red.png",
+      "folder": ""
+    },
+    {
       "name": "mid_ground_cloud_1.png",
       "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/mid_ground_cloud_1.png",
       "folder": ""

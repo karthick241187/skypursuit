@@ -10,27 +10,38 @@
 // #    include "Projectiles.h"
 #include "Score.h"
 #include "audio/AudioEngine.h"
+#include "FormationManager.h"
+ #include "GameEnums.h"
 
-class Formation;
-class Projectiles;
+class PowerUp;
 class Player_entity;
+ 
+class Projectiles;
+class Formation;
 
 USING_NS_AX;
-
-enum GameState
-{
-    INIT = 0,
-    RUNNING,
-    HIT,
-    PAUSE,
-    OVER,
-    RESTARTING
-};
-
+ 
+ 
 class WorldScene : public ax::Scene
 {
 public:
     Vec2 _winSize;
+    FormationManager* _formationManager;
+
+public:                           // firing variables / and function
+    float _fireRate     = 0.25f;  // Fire every 0.25 seconds (adjust for feel)
+    float _fireTimer    = 0.0f;   // Accumulator
+    FireMode _fireMode  = FireMode::NORMAL;
+    float _powerUpTimer = 0.0f;
+    int _coinCount      = 0;
+    float _fireCooldown = 0.15f;
+    void spawnPowerUp(const Vec2& position, PowerUpType type);
+    float _planeMoveSpeed = 500.0f;  // Pixels per second (tune this: 400-600 feels good)
+    void addLife();
+    void fireTriple();
+    void fireDouble();
+    PowerUp* _powerUp = nullptr;
+    Vec2 _powerUpPos;
 
 public:  // Methods
     // implement the "static create()" method manually
@@ -38,6 +49,7 @@ public:  // Methods
     virtual bool init();
     virtual void update(float dt);
     void spawnExplosion(const Vec2& pos);
+    void startFormation();
 
 private:
     void addPlayer();
@@ -51,7 +63,7 @@ private:
         Sprite* s2;
         float speed;
     };
-    void fireProjectiles();
+    void fireProjectiles(const Vec2& position, float angleRad);
     Animation* createBlastAnimation();
     void addTrees();
     void addUi();
@@ -108,25 +120,13 @@ private:
     _scrollLayer _trees;
     _scrollLayer _ground;
 
-    Vec2 _targetPos;                 // Where the player tapped
-    bool _hasTarget       = false;   // Is there an active target?
-    float _planeMoveSpeed = 500.0f;  // Pixels per second (tune this: 400-600 feels good)
+    Vec2 _targetPos;          // Where the player tapped
+    bool _hasTarget = false;  // Is there an active target?
 
     float _enemySpeedMultiplier  = 1.0f;
     float _difficultyTimer       = 0.0f;
     int _difficultyLevel         = 0;
     int _lastDifficultyIncreased = -1;
-    enum class FireMode
-    {
-        NORMAL,
-        SPREAD
-    };
-
-    FireMode _fireMode  = FireMode::NORMAL;
-    float _powerUpTimer = 0.0f;
-    int _coinCount      = 0;
-    float _fireCooldown = 0.15f;
-    float _fireTimer    = 0.0f;
 
     Label* _gameOverLabel  = nullptr;
     Label* _restartLabel   = nullptr;
@@ -146,14 +146,18 @@ private:
     // Formation
     Formation* _formation;
     Formation* _formation2;
-
-private:  // collision func
+    //===================== Physics  =======================
+public:
+    bool isPlayer(Node* node);
+    bool isPowerUp(Node* node); 
     bool isEnemy(Node* n);
     bool isProjectile(Node* n);
 
 public:  //  EnemyRemoval
     Vector<Node*> _nodesToRemove;
     void queueNodeForRemoval(Node* n);
+
+    void clearCurrentPowerUp();
 
 public:  // update Helpers
     void updateCleanup();
@@ -165,6 +169,8 @@ public:  // update Helpers
 
 public:  // Collision
     void handleProjectileEnemyCollision(Node* a, Node* b);
+
+    void handlePlayerPowerUpCollision(Node* playerNode, Node* powerupNode);
 
 public:  // inspector
     virtual void onEnter() override;

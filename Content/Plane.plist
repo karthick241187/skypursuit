@@ -43,6 +43,19 @@
         <key>sourceSize</key>
         <string>{150,194}</string>
       </dict>
+      <key>heathBar_Base.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{0,2033},{75,10}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{75,10}}</string>
+        <key>sourceSize</key>
+        <string>{75,10}</string>
+      </dict>
       <key>circle.png</key>
       <dict>
         <key>frame</key>
@@ -237,6 +250,19 @@
         <string>{{0,0},{23,20}}</string>
         <key>sourceSize</key>
         <string>{23,20}</string>
+      </dict>
+      <key>heathBar_Red.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{404,2026},{75,17}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{75,17}}</string>
+        <key>sourceSize</key>
+        <string>{75,17}</string>
       </dict>
       <key>plane_1_green.png</key>
       <dict>

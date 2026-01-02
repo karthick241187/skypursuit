@@ -36,15 +36,14 @@ bool Plane_BaseClass::init()
 
     // ✅ THIS sprite becomes the plane
 
-   if (!Sprite::initWithSpriteFrameName(planeName))
+    if (!Sprite::initWithSpriteFrameName(planeName))
         return false;
 
-
     // -------- Flame animation (child sprite) --------
-   Vector<SpriteFrame*> flameFrames;
-   flameFrames.reserve(3);
+    Vector<SpriteFrame*> flameFrames;
+    flameFrames.reserve(3);
 
-     for (int i = 0; i <= 2; i++)
+    for (int i = 0; i <= 2; i++)
     {
         char frameName[32];
         sprintf(frameName, "torpedo_flame_%d.png", i);  // torpedo_flame_1.png, torpedo_flame_2.png
@@ -56,12 +55,11 @@ bool Plane_BaseClass::init()
     // Create flame sprite using the first frame
     auto flame = Sprite::createWithSpriteFrame(flameFrames.at(0));
     flame->setAnchorPoint(Vec2(0.75f, 0.0f));
-     addChild(flame, -1);
-
+    addChild(flame, -1);
 
     // Create and run the flame animation
-    auto flameAnim   = Animation::createWithSpriteFrames(flameFrames, 0.1f);
-     flame->runAction(RepeatForever::create(Animate::create(flameAnim)));
-  
+    auto flameAnim = Animation::createWithSpriteFrames(flameFrames, 0.1f);
+    flame->runAction(RepeatForever::create(Animate::create(flameAnim)));
+
     return true;
 }

@@ -1,0 +1,29 @@
+#pragma once
+#include "axmol.h"
+#include "Formation.h"
+
+USING_NS_AX;
+
+class FormationManager : public Node
+{
+public:
+    static FormationManager* create(Node* parentNode);  // parentNode is usually your WorldScene or game layer
+
+    bool init() override;
+
+    // Main function to spawn a wave
+    void spawnWave(FormationPattern startPattern,
+                   FormationPattern finalPattern,  // if same as startPattern → no transition
+                   float delaySeconds = 0.0f,      // delay before this wave appears
+                   int enemyCount     = 15,        // optional: override default 15
+                   float stopXPercent = 0.8f       // where LINE waves stop (0.8 = 80% from left)
+    );
+
+    // Optional: clear all active formations (useful for game over, next level, etc.)
+    void clearAllFormations();
+
+private:
+    Node* _parentNode = nullptr;  // where Formation and enemies are added
+    Vector<Formation*> _activeFormations;
+    int _waveCounter = 0;
+};

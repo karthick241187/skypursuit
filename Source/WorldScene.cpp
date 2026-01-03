@@ -72,11 +72,13 @@ bool WorldScene::init()
         return layer;
     };
 
-    _cloud        = createScrollLayer_func("mid_ground_cloud_1.png", 50.0f, 0);
-    _farMountain  = createScrollLayer_func("farground_mountains.png", 90.0f, 1);
-    _midMountain  = createScrollLayer_func("midground_mountains.png", 150.0f, 2);
-    _foreMountain = createScrollLayer_func("foreground_mountains.png", 200.0f, 3);
-
+    _forest_sky      = createScrollLayer_func("forest_sky.png", 50.0f, 0);
+    _forest_mountain = createScrollLayer_func("forest_mountain.png", 90.0f, 1);
+    _forest_back     = createScrollLayer_func("forest_back.png", 150.0f, 2);
+    _forest_mid      = createScrollLayer_func("forest_mid.png", 200.0f, 3);
+    _forest_long     = createScrollLayer_func("forest_long.png", 200.0f, 4);
+    _forest_short    = createScrollLayer_func("forest_short.png", 200.0f, 5);
+    _forest_moon     = createScrollLayer_func("forest_moon.png", 200.0f, 6);
     // "Press Enter" label
     _EnterLabel = Label::createWithTTF("Press Enter / Touch to Start", "fonts/Darling Coffee.ttf", 48);
     _EnterLabel->setPosition(Vec2(_visibleSize.width * 0.5, _visibleSize.height * 0.5));
@@ -291,7 +293,8 @@ void WorldScene::onTouchMoved(const std::vector<Touch*>& touches, Event* event)
             }
             else
             {
-                // Right side: could implement continuous firing if desired
+                // Check the need of
+                // This!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!??????????????????????????????????????????????????????????????????
                 _targetPos = pos;
                 _hasTarget = true;
             }
@@ -398,7 +401,7 @@ void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, Projecti
 
     bullet->setPosition(position);
     bullet->setRotation(AX_RADIANS_TO_DEGREES(angleRad));  // Optional: rotate to face direction
-    bullet->setScale(0.5f);
+                                                           //  bullet->setScale(0.5f);
 
     Size s = bullet->getContentSize();
     s.width *= 0.2f;
@@ -527,7 +530,6 @@ void WorldScene::spawnPowerUp(const Vec2& position, PowerUpType type)
         _powerUpPos = position;
 
         this->addChild(_powerUp, 15);
-
     }
 }
 void WorldScene::addLife() {}
@@ -540,7 +542,6 @@ void WorldScene::resetPowerUpEffects()
 }
 
 // ================== EFFECTS ==================
-
 void WorldScene::spawnExplosion(const Vec2& pos)
 {
     auto sprite = Sprite::createWithSpriteFrameName("explosion_01.png");
@@ -582,7 +583,6 @@ void WorldScene::showScorePopup(const Vec2& position, int points)
     // Score sound (add if you have one)
     AudioEngine::play2d("sfx_point.wav", false, 0.6f);
 }
-
 Animation* WorldScene::createBlastAnimation()
 {
     // Create an array to hold the frames of the animation
@@ -624,7 +624,6 @@ void WorldScene::addUi()
         {
             _state = GameState::PAUSE;
             // Store current enemy speed before pausing
-            _storedEnemySpeed = ENEMY_MOVE_SPEED * _enemySpeedMultiplier;
 
             getPhysicsWorld()->setSpeed(0.0f);  // Freeze physics
 
@@ -641,14 +640,6 @@ void WorldScene::addUi()
                 _state = GameState::RUNNING;
                 getPhysicsWorld()->setSpeed(1.0f);
 
-                // === RESTORE VELOCITIES FOR ALL ENEMIES ===
-                for (int i = 0; i < _maxEnemyCap; i++)
-                {
-                    if (_enemyPlane[i] && _enemyPlane[i]->getPhysicsBody())
-                    {
-                        _enemyPlane[i]->getPhysicsBody()->setVelocity(Vec2(-_storedEnemySpeed, 0));
-                    }
-                }
                 // Restart coin spawning
 
                 pauseOverlay->removeFromParent();
@@ -689,7 +680,8 @@ void WorldScene::showGameOverUI()
     _gameoverLayer = Layer::create();
     this->addChild(_gameoverLayer, 100);
 
-    // Dark semi-transparent background (always visible)
+    // Dark semi-transparent back
+    // (always visible)
     auto bg = LayerColor::create(Color4B(0, 0, 0, 180), _visibleSize.width, _visibleSize.height);
     bg->setPosition(Vec2::ZERO);
     _gameoverLayer->addChild(bg, -1);
@@ -747,12 +739,12 @@ void WorldScene::addPlayer()
 {
     Vec2 origin  = Director::getInstance()->getVisibleOrigin();
     _playerPlane = Player_entity::create();
-    _playerPlane->setScale(0.5f);
+    // _playerPlane->setScale(0.5f);
     // Fix: Multiply the content size by the scale
     Size s = _playerPlane->getContentSize();
     s.width *= 0.5f;
     s.height *= 0.5f;
-    auto planeshape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-75, -45));
+    auto planeshape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT);
     _playerPlane->setPhysicsBody(
         createBody(planeshape, false, false, PLAYER_BIT, ENEMY_BIT | POWERUP_BIT, ENEMY_BIT | GROUND_BIT));
     _playerPlane->setPosition(Vec2(_visibleSize.width * 0.3f, _visibleSize.height / 2 + origin.y));
@@ -773,17 +765,24 @@ void WorldScene::updateLayer(_scrollLayer& layer, float dt)
         layer.s2->setPositionX(layer.s2->getPositionX() + 2 * layerWidth);
 }
 
-// ================== Inspector ==================
-//void WorldScene::onEnter()
-//{
-//    ax::Scene::onEnter();
-//    ax::extension::Inspector::getInstance()->openForScene(this);
-//}
-//void WorldScene::onExit()
-//{
-//    ax::extension::Inspector::getInstance()->close();
-//    ax::Scene::onExit();
-//}
+// ================== Formation ==================
+void WorldScene::startFormation()
+{
+    // === START ENEMY WAVES ===
+    // Create the manager
+    _formationManager = FormationManager::create(this);  // 'this' = WorldScene
+    this->addChild(_formationManager);
+
+    // Now define your waves — super clean!
+    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 1.0f);   // Wave 1 after 2 sec
+    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 12.0f);  // Wave 1 after 2 sec
+
+    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 10.0f);  // Wave 2 after 10 sec
+    _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED,
+                                 18.0f);  // Wave 3 instant form
+    _formationManager->spawnWave(FormationPattern::CIRCLE, FormationPattern::CIRCLE,
+                                 25.0f);  // Swirling circle ambush
+}
 
 // ================== UPDATE ==================
 void WorldScene::updateCleanup()
@@ -825,15 +824,21 @@ void WorldScene::updateParallax(float dt)
     if (_playerPlane)
         speedFactor = clampf(_playerPlane->getPhysicsBody()->getVelocity().length() / 800.0f, 0.0f, 1.0f);
 
-    _cloud.speed        = 50 + speedFactor * 40;
-    _farMountain.speed  = 100 + speedFactor * 80;
-    _midMountain.speed  = 180 + speedFactor * 150;
-    _foreMountain.speed = 300 + speedFactor * 200;
+    _forest_sky.speed      = 50 + speedFactor * 40;
+    _forest_moon.speed     = 10 + speedFactor * 1;
+    _forest_mountain.speed = 75 + speedFactor * 80;
+    _forest_back.speed     = 100 + speedFactor * 100;
+    _forest_mid.speed      = 125 + speedFactor * 100;
+    _forest_long.speed     = 150 + speedFactor * 100;
+    _forest_short.speed    = 175 + speedFactor * 10;
 
-    updateLayer(_cloud, dt);
-    updateLayer(_farMountain, dt);
-    updateLayer(_midMountain, dt);
-    updateLayer(_foreMountain, dt);
+    updateLayer(_forest_sky, dt);
+    updateLayer(_forest_moon, dt);
+    updateLayer(_forest_mountain, dt);
+    updateLayer(_forest_back, dt);
+    updateLayer(_forest_mid, dt);
+    updateLayer(_forest_long, dt);
+    updateLayer(_forest_short, dt);
 }
 void WorldScene::updatePlayer(float dt)
 {
@@ -877,26 +882,20 @@ void WorldScene::updatePowerUps(float dt)
         }
     }
 }
-void WorldScene::startFormation()
-{
-    // === START ENEMY WAVES ===
-    // Create the manager
-    _formationManager = FormationManager::create(this);  // 'this' = WorldScene
-    this->addChild(_formationManager);
-
-    // Now define your waves — super clean!
-    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 1.0f);  // Wave 1 after 2 sec
-       _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 12.0f);  // Wave 1 after 2 sec
-
-     _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 10.0f);   // Wave 2 after 10 sec
-    _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED,
-                               18.0f);  // Wave 3 instant form
-    _formationManager->spawnWave(FormationPattern::CIRCLE, FormationPattern::CIRCLE,
-                                 25.0f);  // Swirling circle ambush
-}
-
 void WorldScene::updateFiringTimer(float dt)
 {
     if (_fireTimer > 0.0f)
         _fireTimer -= dt;
 }
+
+// ================== Inspector ==================
+// void WorldScene::onEnter()
+//{
+//    ax::Scene::onEnter();
+//    ax::extension::Inspector::getInstance()->openForScene(this);
+//}
+// void WorldScene::onExit()
+//{
+//    ax::extension::Inspector::getInstance()->close();
+//    ax::Scene::onExit();
+//}

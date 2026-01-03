@@ -14,14 +14,13 @@ bool Player_entity::init()
 {
     // Call base class init first
     if (!Plane_BaseClass::init())  // <-- important
+
     return false;
+ 
+    this->setRotation(90.0f);
+    this->setScale(0.9f);
     this->getContentSize();
-    
-    // Now do player-specific setup
-    // For example, create idle/fly actions, physics, etc.
-    // _swing = ...
-    // _idle = ...
-    // create the swing action
+ 
     auto moveUp   = MoveBy::create(.3f, Vec2(0, 6));
     auto moveDown = MoveBy::create(.2f, Vec2(0, -6));
     _swing        = RepeatForever::create(Sequence::create(moveUp, moveDown, NULL));

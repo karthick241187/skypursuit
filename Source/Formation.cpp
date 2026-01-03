@@ -236,7 +236,7 @@ void Formation::applyPattern()
     {
         // Two parallel horizontal lines (7 + 8 enemies)
         float spaceX         = 90.0f;
-        float lineSpacingY   = 140.0f;
+        float lineSpacingY   = 200.0f;
         int half             = num / 2;  // 7 on top, 8 on bottom
         float formationWidth = (half - 1) * spaceX;
         Vec2 centerOffset(-formationWidth / 2, 0);

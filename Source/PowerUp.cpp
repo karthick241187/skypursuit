@@ -21,7 +21,6 @@ bool PowerUp::initWithType(PowerUpType type)
     _type = type;
 
     setupVisual();
-
     startFloatingAnimation();
     setupPhysics();
     return true;
@@ -33,20 +32,20 @@ void PowerUp::setupVisual()
     switch (_type)
     {
     case PowerUpType::SPREAD_FIRE:
-        frameName = "__bronze_coin_fly_up_down_movement_014.png";  // Your sprite frame
+        frameName = "Pickup_2_A_Small_NoLight.png";  // Your sprite frame
         break;
     case PowerUpType::DOUBLE_SHOT:
-        frameName = "__gold_coin_fly_up_down_movement_004.png";
+        frameName = "Pickup_2_B_Small_NoLight.png";
         break;
     case PowerUpType::RAPID_FIRE:
-        frameName = "__silver_coin_fly_up_down_movement_014.png";
+        frameName = "Pickup_3_A_Small_NoLight.png";
         break;
     case PowerUpType::TRIPLE_SHOT:
-        frameName = "sun.png";
+        frameName = "Pickup_3_D_Small_NoLight.png";
         break;
     default:
         AXLOG("Invalid PowerUpType: %d", (int)_type);
-        frameName = "__default_powerup.png";  // must exist
+        frameName = "Boss_1_A_Small_NoLight.png";  // must exist
         break;
     }
 

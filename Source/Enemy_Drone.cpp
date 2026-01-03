@@ -15,37 +15,28 @@ Enemy_Drone* Enemy_Drone::create()
 
 bool Enemy_Drone::init()
 {
-    // Initialize THIS sprite with the first frame
-    if (!Sprite::initWithSpriteFrameName("D2_00.png"))
-        return false;
+    auto visibleSize = Director::getInstance()->getVisibleSize();
+    Vec2 origin      = Director::getInstance()->getVisibleOrigin();
+    auto spritecache = SpriteFrameCache::getInstance();
 
-    // Sprite Properites are modified here
-    setFlippedX(true);
-    setScale(2.0f);
+    char letter = 'A' + ax::RandomHelper::random_int(0, 4);
+    char shipName[64];
+    sprintf(shipName, "Ship_1_%c_Small_NoLight.png", letter);
+ 
+
+    if (!Sprite::initWithSpriteFrameName(shipName))
+    {
+        AXLOG("Failed to load ship frame: %s", shipName);
+        return false;
+    } 
+ 
+    this->setRotation(-90.0f);
+   // setFlippedX(true);
+    this->setScale(0.5f);
 
     // ---- Build animation frames ----
     Vector<SpriteFrame*> frames;
-    frames.reserve(16);
-
-    for (int i = 0; i <= 15; i++)
-    {
-        char name[32];
-        sprintf(name, "D2_%02d.png", i);
-
-        auto frame = SpriteFrameCache::getInstance()->getSpriteFrameByName(name);
-
-        if (frame)
-            frames.pushBack(frame);
-    }
-
-    // 🔑 CREATE AND RUN ANIMATION
-    if (!frames.empty())
-    {
-        auto animation = Animation::createWithSpriteFrames(frames, 0.08f);
-        auto animate   = Animate::create(animation);
-        runAction(RepeatForever::create(animate));
-    }
-
+ 
     // ---- Physics body ----
     auto size = getContentSize();
 

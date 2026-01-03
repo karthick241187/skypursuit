@@ -58,7 +58,7 @@ bool Projectiles::initWithStyle(ProjectileStyle style)
             break;
 
         case ProjectileStyle::RAPID:
-            frameName = "24.png";
+            frameName = "13.png";
             break;
         }
 

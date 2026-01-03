@@ -22,22 +22,17 @@ bool Plane_BaseClass::init()
     Vec2 origin      = Director::getInstance()->getVisibleOrigin();
     auto spritecache = SpriteFrameCache::getInstance();
 
-    char size[100];
-    sprintf(size, "size X: %f size Y: %f", origin.x, origin.y);
-
-    const char* type[] = {"blue", "yellow", "red", "green"};
-    int color          = ax::RandomHelper::random_int(0, 3);
-
-    char planeName[50];
-    int planeid = ax::RandomHelper::random_int(1, 3);
-    sprintf(planeName, "plane_%d_%s.png", planeid, type[color]);
-
-    _planeId = planeid;
+    char letter = 'A' + ax::RandomHelper::random_int(0, 4);
+    char shipName[64];
+    sprintf(shipName, "Ship_2_%c_Small_NoLight.png", letter);
 
     // ✅ THIS sprite becomes the plane
 
-    if (!Sprite::initWithSpriteFrameName(planeName))
+    if (!Sprite::initWithSpriteFrameName(shipName))
+    {
+        AXLOG("Failed to load ship frame: %s", shipName);
         return false;
+    }
 
     // -------- Flame animation (child sprite) --------
     Vector<SpriteFrame*> flameFrames;
@@ -55,6 +50,7 @@ bool Plane_BaseClass::init()
     // Create flame sprite using the first frame
     auto flame = Sprite::createWithSpriteFrame(flameFrames.at(0));
     flame->setAnchorPoint(Vec2(0.75f, 0.0f));
+    flame->setScale(0.5f);
     addChild(flame, -1);
 
     // Create and run the flame animation

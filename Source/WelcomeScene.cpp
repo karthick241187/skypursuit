@@ -41,28 +41,28 @@ bool WelcomeScene::init()
     sky_color_top->setScale(scaleX, scaleY);
     addChild(sky_color_top);  // topmost layer
 
-    auto midground_cloud = Sprite::createWithSpriteFrameName("mid_ground_cloud_1.png");
+    auto midground_cloud = Sprite::createWithSpriteFrameName("forest_sky.png");
     midground_cloud->setAnchorPoint(Vec2(0.5f, 0));  // bottom cente
     midground_cloud->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
     addChild(midground_cloud);  // topmost layer
 
-    auto foreground_mountains = Sprite::createWithSpriteFrameName("foreground_mountains.png");
+    auto foreground_mountains = Sprite::createWithSpriteFrameName("forest_long.png");
     foreground_mountains->setAnchorPoint(Vec2(0.5f, 0));  // bottom cente
     foreground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
     addChild(foreground_mountains);  // topmost layer
     addTrees();
-    auto midground_mountains = Sprite::createWithSpriteFrameName("midground_mountains.png");
+    auto midground_mountains = Sprite::createWithSpriteFrameName("forest_mid.png");
     midground_mountains->setAnchorPoint(Vec2(0.5f, 0));
     midground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
     addChild(midground_mountains);
 
-    auto farground_mountains = Sprite::createWithSpriteFrameName("farground_mountains.png");
+    auto farground_mountains = Sprite::createWithSpriteFrameName("forest_back.png");
     farground_mountains->setAnchorPoint(Vec2(0.5f, 0));
     farground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
     addChild(farground_mountains);
 
-    _ground[0] = Sprite::createWithSpriteFrameName("foreground_mountains.png");
-    _ground[1] = Sprite::createWithSpriteFrameName("foreground_mountains.png");
+    _ground[0] = Sprite::createWithSpriteFrameName("forest_short.png");
+    _ground[1] = Sprite::createWithSpriteFrameName("forest_short.png");
 
     // auto groundSize = _ground[0]->getContentSize();
 

@@ -420,10 +420,23 @@
         <key>sourceSize</key>
         <string>{100,92}</string>
       </dict>
+      <key>24.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1520,500},{211,92}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{211,92}}</string>
+        <key>sourceSize</key>
+        <string>{211,92}</string>
+      </dict>
       <key>replay.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1520,500},{108,92}}</string>
+        <string>{{1731,500},{108,92}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -433,179 +446,10 @@
         <key>sourceSize</key>
         <string>{128,128}</string>
       </dict>
-      <key>__bronze_coin_fly_up_down_movement_005.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1628,500},{92,31}}</string>
-        <key>offset</key>
-        <string>{0,4.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{4,26},{92,31}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>Joystick.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1659,0},{300,300}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{300,300}}</string>
-        <key>sourceSize</key>
-        <string>{300,300}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_004.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,0},{89,39}}</string>
-        <key>offset</key>
-        <string>{0.5,5.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{6,21},{89,39}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_004.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,39},{89,39}}</string>
-        <key>offset</key>
-        <string>{0.5,5.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{6,21},{89,39}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_004.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,78},{89,38}}</string>
-        <key>offset</key>
-        <string>{0.5,6}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{6,21},{89,38}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>tree.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1659,300},{117,294}}</string>
-        <key>offset</key>
-        <string>{1.5,-3}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{4,6},{117,294}}</string>
-        <key>sourceSize</key>
-        <string>{122,300}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_006.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,116},{86,33}}</string>
-        <key>offset</key>
-        <string>{0,6.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{7,23},{86,33}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_006.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,149},{86,33}}</string>
-        <key>offset</key>
-        <string>{0,6.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{7,23},{86,33}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_006.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,182},{86,33}}</string>
-        <key>offset</key>
-        <string>{0,6.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{7,23},{86,33}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>D1_02.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,215},{24,85}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{24,85}}</string>
-        <key>sourceSize</key>
-        <string>{24,85}</string>
-      </dict>
-      <key>D1_01.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,239},{24,84}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{24,84}}</string>
-        <key>sourceSize</key>
-        <string>{24,84}</string>
-      </dict>
-      <key>D1_08.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,263},{24,84}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{24,84}}</string>
-        <key>sourceSize</key>
-        <string>{24,84}</string>
-      </dict>
-      <key>explosion_02.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1959,287},{83,69}}</string>
-        <key>offset</key>
-        <string>{3.5,3}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{37,27},{83,69}}</string>
-        <key>sourceSize</key>
-        <string>{150,129}</string>
-      </dict>
       <key>plane_2_green.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1776,300},{150,82}}</string>
+        <string>{{1839,0},{150,82}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -615,36 +459,36 @@
         <key>sourceSize</key>
         <string>{150,82}</string>
       </dict>
-      <key>explosion_01.png</key>
+      <key>__gold_coin_fly_up_down_movement_000.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1926,300},{36,33}}</string>
+        <string>{{1989,0},{81,57}}</string>
         <key>offset</key>
-        <string>{4,3}</string>
+        <string>{-0.5,8.5}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{61,45},{36,33}}</string>
+        <string>{{9,9},{81,57}}</string>
         <key>sourceSize</key>
-        <string>{150,129}</string>
+        <string>{100,92}</string>
       </dict>
-      <key>explosion_06.png</key>
+      <key>__silver_coin_fly_up_down_movement_000.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1926,356},{147,121}}</string>
+        <string>{{1989,81},{81,57}}</string>
         <key>offset</key>
-        <string>{-0.5,3}</string>
+        <string>{-0.5,8.5}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{1,1},{147,121}}</string>
+        <string>{{9,9},{81,57}}</string>
         <key>sourceSize</key>
-        <string>{150,129}</string>
+        <string>{100,92}</string>
       </dict>
       <key>plane_2_red.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1776,382},{150,82}}</string>
+        <string>{{1839,82},{150,82}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -657,7 +501,7 @@
       <key>plane_2_yellow.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1776,464},{150,82}}</string>
+        <string>{{1839,164},{150,82}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -667,23 +511,153 @@
         <key>sourceSize</key>
         <string>{150,82}</string>
       </dict>
-      <key>__gold_coin_fly_up_down_movement_005.png</key>
+      <key>__bronze_coin_fly_up_down_movement_009.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1926,503},{92,31}}</string>
+        <string>{{1989,162},{60,57}}</string>
         <key>offset</key>
-        <string>{0,4.5}</string>
+        <string>{-1,-4.5}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{4,26},{92,31}}</string>
+        <string>{{19,22},{60,57}}</string>
         <key>sourceSize</key>
         <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_009.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1989,222},{60,57}}</string>
+        <key>offset</key>
+        <string>{-1,-4.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{19,22},{60,57}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>torpedo.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1839,246},{150,82}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,82}}</string>
+        <key>sourceSize</key>
+        <string>{150,82}</string>
+      </dict>
+      <key>plane_3_blue.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1839,328},{150,74}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,74}}</string>
+        <key>sourceSize</key>
+        <string>{150,74}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_012.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1639,402},{98,31}}</string>
+        <key>offset</key>
+        <string>{0,2.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{1,28},{98,31}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_012.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1670,402},{98,31}}</string>
+        <key>offset</key>
+        <string>{0,2.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{1,28},{98,31}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_012.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1701,402},{98,31}}</string>
+        <key>offset</key>
+        <string>{0,2.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{1,28},{98,31}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_009.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1989,282},{60,57}}</string>
+        <key>offset</key>
+        <string>{-1,-4.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{19,22},{60,57}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>torpedo_black.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1989,342},{150,56}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,56}}</string>
+        <key>sourceSize</key>
+        <string>{150,56}</string>
+      </dict>
+      <key>plane_3_green.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1839,402},{150,74}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,74}}</string>
+        <key>sourceSize</key>
+        <string>{150,74}</string>
+      </dict>
+      <key>plane_3_red.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1839,476},{150,74}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,74}}</string>
+        <key>sourceSize</key>
+        <string>{150,74}</string>
       </dict>
       <key>torpedo_flame_0.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1776,546},{150,44}}</string>
+        <string>{{1839,550},{150,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -693,10 +667,75 @@
         <key>sourceSize</key>
         <string>{150,44}</string>
       </dict>
+      <key>__bronze_coin_fly_up_down_movement_000.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1989,492},{81,56}}</string>
+        <key>offset</key>
+        <string>{-0.5,9}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{9,9},{81,56}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>explosion_09.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1732,0},{102,102}}</string>
+        <key>offset</key>
+        <string>{-1,1.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{23,12},{102,102}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_005.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1639,0},{92,31}}</string>
+        <key>offset</key>
+        <string>{0,4.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{4,26},{92,31}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_005.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1639,31},{92,31}}</string>
+        <key>offset</key>
+        <string>{0,4.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{4,26},{92,31}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_005.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1639,62},{92,31}}</string>
+        <key>offset</key>
+        <string>{0,4.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{4,26},{92,31}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
       <key>pause.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1957,503},{78,91}}</string>
+        <string>{{1639,93},{78,91}}</string>
         <key>offset</key>
         <string>{0,-0.5}</string>
         <key>rotated</key>
@@ -706,131 +745,27 @@
         <key>sourceSize</key>
         <string>{128,128}</string>
       </dict>
-      <key>torpedo.png</key>
+      <key>explosion_07.png</key>
       <dict>
         <key>frame</key>
-        <string>{{760,733},{150,82}}</string>
+        <string>{{1732,102},{115,101}}</string>
         <key>offset</key>
-        <string>{0,0}</string>
+        <string>{-1.5,2}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{0,0},{150,82}}</string>
+        <string>{{16,12},{115,101}}</string>
         <key>sourceSize</key>
-        <string>{150,82}</string>
-      </dict>
-      <key>plane_3_blue.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{760,883},{150,74}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{150,74}}</string>
-        <key>sourceSize</key>
-        <string>{150,74}</string>
-      </dict>
-      <key>plane_3_green.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{760,1033},{150,74}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{150,74}}</string>
-        <key>sourceSize</key>
-        <string>{150,74}</string>
-      </dict>
-      <key>plane_3_red.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{760,1183},{150,74}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{150,74}}</string>
-        <key>sourceSize</key>
-        <string>{150,74}</string>
-      </dict>
-      <key>plane_3_yellow.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{760,1333},{150,74}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{150,74}}</string>
-        <key>sourceSize</key>
-        <string>{150,74}</string>
-      </dict>
-      <key>button_clicked.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{760,1483},{150,67}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{150,67}}</string>
-        <key>sourceSize</key>
-        <string>{150,67}</string>
-      </dict>
-      <key>button_normal.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{760,1633},{150,67}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{150,67}}</string>
-        <key>sourceSize</key>
-        <string>{150,67}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_005.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{760,1783},{92,31}}</string>
-        <key>offset</key>
-        <string>{0,4.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{4,26},{92,31}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>fire_ball_1.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{790,1875},{150,67}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{150,67}}</string>
-        <key>sourceSize</key>
-        <string>{150,67}</string>
+        <string>{150,129}</string>
       </dict>
       <key>__bronze_coin_fly_up_down_movement_011.png</key>
       <dict>
         <key>frame</key>
-        <string>{{791,1783},{91,37}}</string>
+        <string>{{1639,171},{91,37}}</string>
         <key>offset</key>
         <string>{-0.5,1.5}</string>
         <key>rotated</key>
-        <true/>
+        <false/>
         <key>sourceColorRect</key>
         <string>{{4,26},{91,37}}</string>
         <key>sourceSize</key>
@@ -839,15 +774,262 @@
       <key>__gold_coin_fly_up_down_movement_011.png</key>
       <dict>
         <key>frame</key>
-        <string>{{828,1783},{91,37}}</string>
+        <string>{{1639,208},{91,37}}</string>
         <key>offset</key>
         <string>{-0.5,1.5}</string>
         <key>rotated</key>
-        <true/>
+        <false/>
         <key>sourceColorRect</key>
         <string>{{4,26},{91,37}}</string>
         <key>sourceSize</key>
         <string>{100,92}</string>
+      </dict>
+      <key>plane_3_yellow.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1639,245},{150,74}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,74}}</string>
+        <key>sourceSize</key>
+        <string>{150,74}</string>
+      </dict>
+      <key>03.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1713,245},{126,123}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{126,123}}</string>
+        <key>sourceSize</key>
+        <string>{126,123}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_006.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1713,368},{86,33}}</string>
+        <key>offset</key>
+        <string>{0,6.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{7,23},{86,33}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_007.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1799,368},{75,40}}</string>
+        <key>offset</key>
+        <string>{-0.5,5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{12,21},{75,40}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_001.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1732,401},{60,66}}</string>
+        <key>offset</key>
+        <string>{0,13}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{20,0},{60,66}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_004.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1732,461},{89,39}}</string>
+        <key>offset</key>
+        <string>{0.5,5.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{6,21},{89,39}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>D1_02.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1730,217},{24,85}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{24,85}}</string>
+        <key>sourceSize</key>
+        <string>{24,85}</string>
+      </dict>
+      <key>33.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{760,733},{325,238}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{325,238}}</string>
+        <key>sourceSize</key>
+        <string>{325,238}</string>
+      </dict>
+      <key>Joystick.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{760,1058},{300,300}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{300,300}}</string>
+        <key>sourceSize</key>
+        <string>{300,300}</string>
+      </dict>
+      <key>tree.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{998,733},{117,294}}</string>
+        <key>offset</key>
+        <string>{1.5,-3}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{4,6},{117,294}}</string>
+        <key>sourceSize</key>
+        <string>{122,300}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_013.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{998,1027},{100,31}}</string>
+        <key>offset</key>
+        <string>{0,0.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,30},{100,31}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>13.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{760,1358},{251,144}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{251,144}}</string>
+        <key>sourceSize</key>
+        <string>{251,144}</string>
+      </dict>
+      <key>button_clicked.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{760,1609},{150,67}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,67}}</string>
+        <key>sourceSize</key>
+        <string>{150,67}</string>
+      </dict>
+      <key>explosion_03.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{760,1759},{133,115}}</string>
+        <key>offset</key>
+        <string>{-2.5,-2}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{6,9},{133,115}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>button_normal.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{827,1609},{150,67}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,67}}</string>
+        <key>sourceSize</key>
+        <string>{150,67}</string>
+      </dict>
+      <key>fire_ball_1.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{790,1874},{150,67}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{150,67}}</string>
+        <key>sourceSize</key>
+        <string>{150,67}</string>
+      </dict>
+      <key>D1_01.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{790,2024},{24,84}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{24,84}}</string>
+        <key>sourceSize</key>
+        <string>{24,84}</string>
+      </dict>
+      <key>D1_08.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{874,2024},{24,84}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{24,84}}</string>
+        <key>sourceSize</key>
+        <string>{24,84}</string>
+      </dict>
+      <key>D1_03.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{958,2024},{24,82}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{24,82}}</string>
+        <key>sourceSize</key>
+        <string>{24,82}</string>
       </dict>
       <key>fire_ball_blue.png</key>
       <dict>
@@ -862,413 +1044,23 @@
         <key>sourceSize</key>
         <string>{150,67}</string>
       </dict>
-      <key>D1_03.png</key>
+      <key>torpedo_flame_2.png</key>
       <dict>
         <key>frame</key>
-        <string>{{857,2024},{24,82}}</string>
+        <string>{{893,1759},{115,43}}</string>
         <key>offset</key>
-        <string>{0,0}</string>
+        <string>{17.5,0}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{0,0},{24,82}}</string>
+        <string>{{35,2},{115,43}}</string>
         <key>sourceSize</key>
-        <string>{24,82}</string>
-      </dict>
-      <key>D1_04.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{939,2024},{24,82}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{24,82}}</string>
-        <key>sourceSize</key>
-        <string>{24,82}</string>
-      </dict>
-      <key>torpedo_black.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1021,1874},{150,56}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{150,56}}</string>
-        <key>sourceSize</key>
-        <string>{150,56}</string>
-      </dict>
-      <key>D1_05.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1021,2024},{24,79}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{24,79}}</string>
-        <key>sourceSize</key>
-        <string>{24,79}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_011.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,733},{91,37}}</string>
-        <key>offset</key>
-        <string>{-0.5,1.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{4,26},{91,37}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_000.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{842,733},{81,57}}</string>
-        <key>offset</key>
-        <string>{-0.5,8.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{9,9},{81,57}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_000.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,770},{81,57}}</string>
-        <key>offset</key>
-        <string>{-0.5,8.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{9,9},{81,57}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_000.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{842,790},{81,56}}</string>
-        <key>offset</key>
-        <string>{-0.5,9}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{9,9},{81,56}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_003.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,827},{79,52}}</string>
-        <key>offset</key>
-        <string>{0.5,10}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{11,10},{79,52}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_009.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{865,846},{60,57}}</string>
-        <key>offset</key>
-        <string>{-1,-4.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{19,22},{60,57}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_013.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{834,883},{100,31}}</string>
-        <key>offset</key>
-        <string>{0,0.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,30},{100,31}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_003.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,879},{79,52}}</string>
-        <key>offset</key>
-        <string>{0.5,10}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{11,10},{79,52}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_009.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{865,906},{60,57}}</string>
-        <key>offset</key>
-        <string>{-1,-4.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{19,22},{60,57}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_003.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,931},{79,52}}</string>
-        <key>offset</key>
-        <string>{0.5,10}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{11,10},{79,52}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_009.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{865,966},{60,57}}</string>
-        <key>offset</key>
-        <string>{-1,-4.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{19,22},{60,57}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_013.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{834,983},{100,31}}</string>
-        <key>offset</key>
-        <string>{0,0.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,30},{100,31}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_010.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,983},{78,47}}</string>
-        <key>offset</key>
-        <string>{0,-1.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{11,24},{78,47}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>sky_color_top.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{865,1026},{54,54}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{54,54}}</string>
-        <key>sourceSize</key>
-        <string>{54,54}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_010.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1030},{78,47}}</string>
-        <key>offset</key>
-        <string>{0,-1.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{11,24},{78,47}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_010.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1077},{78,47}}</string>
-        <key>offset</key>
-        <string>{0,-1.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{11,24},{78,47}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_008.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{865,1080},{66,49}}</string>
-        <key>offset</key>
-        <string>{-1,0.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{16,21},{66,49}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_013.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{834,1083},{100,31}}</string>
-        <key>offset</key>
-        <string>{0,0.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,30},{100,31}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_008.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{865,1146},{66,49}}</string>
-        <key>offset</key>
-        <string>{-1,0.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{16,21},{66,49}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_012.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{834,1183},{98,31}}</string>
-        <key>offset</key>
-        <string>{0,2.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{1,28},{98,31}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_007.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1124},{75,40}}</string>
-        <key>offset</key>
-        <string>{-0.5,5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{12,21},{75,40}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_007.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1164},{75,40}}</string>
-        <key>offset</key>
-        <string>{-0.5,5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{12,21},{75,40}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_007.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1204},{75,40}}</string>
-        <key>offset</key>
-        <string>{-0.5,5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{12,21},{75,40}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_008.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{865,1212},{66,49}}</string>
-        <key>offset</key>
-        <string>{-1,0.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{16,21},{66,49}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>D1_00.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1244},{24,68}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{24,68}}</string>
-        <key>sourceSize</key>
-        <string>{24,68}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_001.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1268},{60,66}}</string>
-        <key>offset</key>
-        <string>{0,13}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{20,0},{60,66}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_012.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{990,1268},{98,31}}</string>
-        <key>offset</key>
-        <string>{0,2.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{1,28},{98,31}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
+        <string>{150,47}</string>
       </dict>
       <key>explosion_05.png</key>
       <dict>
         <key>frame</key>
-        <string>{{865,1328},{149,125}}</string>
+        <string>{{924,1874},{149,125}}</string>
         <key>offset</key>
         <string>{0.5,0}</string>
         <key>rotated</key>
@@ -1278,23 +1070,88 @@
         <key>sourceSize</key>
         <string>{150,129}</string>
       </dict>
-      <key>__silver_coin_fly_up_down_movement_012.png</key>
+      <key>D1_04.png</key>
       <dict>
         <key>frame</key>
-        <string>{{834,1328},{98,31}}</string>
+        <string>{{1040,2023},{24,82}}</string>
         <key>offset</key>
-        <string>{0,2.5}</string>
+        <string>{0,0}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{1,28},{98,31}}</string>
+        <string>{{0,0},{24,82}}</string>
+        <key>sourceSize</key>
+        <string>{24,82}</string>
+      </dict>
+      <key>explosion_06.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{894,1609},{147,121}}</string>
+        <key>offset</key>
+        <string>{-0.5,3}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{1,1},{147,121}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_013.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{936,1756},{100,31}}</string>
+        <key>offset</key>
+        <string>{0,0.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,30},{100,31}}</string>
         <key>sourceSize</key>
         <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_013.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{967,1756},{100,31}}</string>
+        <key>offset</key>
+        <string>{0,0.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,30},{100,31}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_011.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{998,1756},{91,37}}</string>
+        <key>offset</key>
+        <string>{-0.5,1.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{4,26},{91,37}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>D1_05.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{998,1847},{24,79}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{24,79}}</string>
+        <key>sourceSize</key>
+        <string>{24,79}</string>
       </dict>
       <key>torpedo_flame_1.png</key>
       <dict>
         <key>frame</key>
-        <string>{{999,1124},{143,43}}</string>
+        <string>{{1049,1871},{143,43}}</string>
         <key>offset</key>
         <string>{3.5,0}</string>
         <key>rotated</key>
@@ -1307,7 +1164,7 @@
       <key>LargeHandleFilledGrey.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1002,983},{140,140}}</string>
+        <string>{{904,1358},{140,140}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1317,10 +1174,75 @@
         <key>sourceSize</key>
         <string>{140,140}</string>
       </dict>
+      <key>__silver_coin_fly_up_down_movement_004.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{904,1498},{89,39}}</string>
+        <key>offset</key>
+        <string>{0.5,5.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{6,21},{89,39}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_004.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{943,1498},{89,38}}</string>
+        <key>offset</key>
+        <string>{0.5,6}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{6,21},{89,38}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_006.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{981,1498},{86,33}}</string>
+        <key>offset</key>
+        <string>{0,6.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{7,23},{86,33}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>D1_00.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{981,1584},{24,68}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{24,68}}</string>
+        <key>sourceSize</key>
+        <string>{24,68}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_006.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1014,1498},{86,33}}</string>
+        <key>offset</key>
+        <string>{0,6.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{7,23},{86,33}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
       <key>explosion_04.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1042,1123},{133,121}}</string>
+        <string>{{1044,1358},{133,121}}</string>
         <key>offset</key>
         <string>{-2.5,1}</string>
         <key>rotated</key>
@@ -1330,101 +1252,23 @@
         <key>sourceSize</key>
         <string>{150,129}</string>
       </dict>
-      <key>explosion_03.png</key>
+      <key>explosion_02.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1003,827},{133,115}}</string>
+        <string>{{1047,1491},{83,69}}</string>
         <key>offset</key>
-        <string>{-2.5,-2}</string>
+        <string>{3.5,3}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{6,9},{133,115}}</string>
+        <string>{{37,27},{83,69}}</string>
         <key>sourceSize</key>
         <string>{150,129}</string>
-      </dict>
-      <key>torpedo_flame_2.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1005,770},{115,43}}</string>
-        <key>offset</key>
-        <string>{17.5,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{35,2},{115,43}}</string>
-        <key>sourceSize</key>
-        <string>{150,47}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_001.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1120,733},{60,66}}</string>
-        <key>offset</key>
-        <string>{0,13}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{20,0},{60,66}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_001.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1477},{60,65}}</string>
-        <key>offset</key>
-        <string>{0,13.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{20,0},{60,65}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__bronze_coin_fly_up_down_movement_002.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{834,1477},{61,63}}</string>
-        <key>offset</key>
-        <string>{0.5,13.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{20,1},{61,63}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__gold_coin_fly_up_down_movement_002.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{827,1538},{61,63}}</string>
-        <key>offset</key>
-        <string>{0.5,13.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{20,1},{61,63}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
-      </dict>
-      <key>__silver_coin_fly_up_down_movement_002.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{924,1537},{61,63}}</string>
-        <key>offset</key>
-        <string>{0.5,13.5}</string>
-        <key>rotated</key>
-        <true/>
-        <key>sourceColorRect</key>
-        <string>{{20,1},{61,63}}</string>
-        <key>sourceSize</key>
-        <string>{100,92}</string>
       </dict>
       <key>02.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1118,813},{127,123}}</string>
+        <string>{{1015,1608},{127,123}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1433,11 +1277,24 @@
         <string>{{0,0},{127,123}}</string>
         <key>sourceSize</key>
         <string>{127,123}</string>
+      </dict>
+      <key>explosion_01.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1049,1574},{36,33}}</string>
+        <key>offset</key>
+        <string>{4,3}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{61,45},{36,33}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
       </dict>
       <key>04.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1142,940},{127,123}}</string>
+        <string>{{1077,1735},{127,123}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1447,23 +1304,23 @@
         <key>sourceSize</key>
         <string>{127,123}</string>
       </dict>
-      <key>03.png</key>
+      <key>__gold_coin_fly_up_down_movement_007.png</key>
       <dict>
         <key>frame</key>
-        <string>{{827,1599},{126,123}}</string>
+        <string>{{1035,1735},{75,40}}</string>
         <key>offset</key>
-        <string>{0,0}</string>
+        <string>{-0.5,5}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{0,0},{126,123}}</string>
+        <string>{{12,21},{75,40}}</string>
         <key>sourceSize</key>
-        <string>{126,123}</string>
+        <string>{100,92}</string>
       </dict>
       <key>01.png</key>
       <dict>
         <key>frame</key>
-        <string>{{890,1725},{126,121}}</string>
+        <string>{{1092,1862},{126,121}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1473,36 +1330,218 @@
         <key>sourceSize</key>
         <string>{126,121}</string>
       </dict>
-      <key>explosion_07.png</key>
+      <key>__silver_coin_fly_up_down_movement_001.png</key>
       <dict>
         <key>frame</key>
-        <string>{{950,1598},{115,101}}</string>
+        <string>{{1122,1988},{60,66}}</string>
         <key>offset</key>
-        <string>{-1.5,2}</string>
+        <string>{0,13}</string>
         <key>rotated</key>
         <true/>
         <key>sourceColorRect</key>
-        <string>{{16,12},{115,101}}</string>
+        <string>{{20,0},{60,66}}</string>
         <key>sourceSize</key>
-        <string>{150,129}</string>
+        <string>{100,92}</string>
       </dict>
-      <key>explosion_09.png</key>
+      <key>__bronze_coin_fly_up_down_movement_001.png</key>
       <dict>
         <key>frame</key>
-        <string>{{989,1477},{102,102}}</string>
+        <string>{{1188,1988},{60,65}}</string>
         <key>offset</key>
-        <string>{-1,1.5}</string>
+        <string>{0,13.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{20,0},{60,65}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_003.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1116,1491},{79,52}}</string>
+        <key>offset</key>
+        <string>{0.5,10}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{11,10},{79,52}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_003.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1138,1570},{79,52}}</string>
+        <key>offset</key>
+        <string>{0.5,10}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{11,10},{79,52}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_003.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1168,1491},{79,52}}</string>
+        <key>offset</key>
+        <string>{0.5,10}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{11,10},{79,52}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_010.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1220,1491},{78,47}}</string>
+        <key>offset</key>
+        <string>{0,-1.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{11,24},{78,47}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_010.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1138,1649},{78,47}}</string>
+        <key>offset</key>
+        <string>{0,-1.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{11,24},{78,47}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_010.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1185,1649},{78,47}}</string>
+        <key>offset</key>
+        <string>{0,-1.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{11,24},{78,47}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_007.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1190,1570},{75,40}}</string>
+        <key>offset</key>
+        <string>{-0.5,5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{12,21},{75,40}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_008.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1230,1569},{66,49}}</string>
+        <key>offset</key>
+        <string>{-1,0.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{16,21},{66,49}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_008.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1200,1727},{66,49}}</string>
+        <key>offset</key>
+        <string>{-1,0.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{16,21},{66,49}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_008.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1200,1793},{66,49}}</string>
+        <key>offset</key>
+        <string>{-1,0.5}</string>
+        <key>rotated</key>
+        <true/>
+        <key>sourceColorRect</key>
+        <string>{{16,21},{66,49}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__bronze_coin_fly_up_down_movement_002.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1232,1635},{61,63}}</string>
+        <key>offset</key>
+        <string>{0.5,13.5}</string>
         <key>rotated</key>
         <false/>
         <key>sourceColorRect</key>
-        <string>{{23,12},{102,102}}</string>
+        <string>{{20,1},{61,63}}</string>
         <key>sourceSize</key>
-        <string>{150,129}</string>
+        <string>{100,92}</string>
+      </dict>
+      <key>__gold_coin_fly_up_down_movement_002.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1213,1859},{61,63}}</string>
+        <key>offset</key>
+        <string>{0.5,13.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{20,1},{61,63}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>__silver_coin_fly_up_down_movement_002.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1249,1922},{61,63}}</string>
+        <key>offset</key>
+        <string>{0.5,13.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{20,1},{61,63}}</string>
+        <key>sourceSize</key>
+        <string>{100,92}</string>
+      </dict>
+      <key>sky_color_top.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1274,1985},{54,54}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{54,54}}</string>
+        <key>sourceSize</key>
+        <string>{54,54}</string>
       </dict>
       <key>D1_06.png</key>
       <dict>
         <key>frame</key>
-        <string>{{924,1244},{24,68}}</string>
+        <string>{{981,1584},{24,68}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1515,7 +1554,7 @@
       <key>D1_07.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1959,239},{24,84}}</string>
+        <string>{{790,2024},{24,84}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1528,7 +1567,7 @@
       <key>D1_12.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1959,215},{24,85}}</string>
+        <string>{{1730,217},{24,85}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1541,7 +1580,7 @@
       <key>D1_09.png</key>
       <dict>
         <key>frame</key>
-        <string>{{857,2024},{24,82}}</string>
+        <string>{{958,2024},{24,82}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1554,7 +1593,7 @@
       <key>D1_13.png</key>
       <dict>
         <key>frame</key>
-        <string>{{857,2024},{24,82}}</string>
+        <string>{{958,2024},{24,82}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1567,7 +1606,7 @@
       <key>D1_10.png</key>
       <dict>
         <key>frame</key>
-        <string>{{939,2024},{24,82}}</string>
+        <string>{{1040,2023},{24,82}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1580,7 +1619,7 @@
       <key>D1_14.png</key>
       <dict>
         <key>frame</key>
-        <string>{{939,2024},{24,82}}</string>
+        <string>{{1040,2023},{24,82}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1593,7 +1632,7 @@
       <key>D1_11.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1021,2024},{24,79}}</string>
+        <string>{{998,1847},{24,79}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1606,7 +1645,7 @@
       <key>D1_15.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1021,2024},{24,79}}</string>
+        <string>{{998,1847},{24,79}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>

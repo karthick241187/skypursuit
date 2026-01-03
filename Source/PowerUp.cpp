@@ -65,6 +65,7 @@ void PowerUp::setupPhysics()
     _body->setCollisionBitmask(0);             // No collision
     _body->setContactTestBitmask(PLAYER_BIT);  // Only detect contact with player
     setPhysicsBody(_body);
+    _body->setVelocity(Vec2(-75.0f, 0));
 }
 
 void PowerUp::startFloatingAnimation()
@@ -92,13 +93,16 @@ void PowerUp::activate()
 
     case PowerUpType::TRIPLE_SHOT:
         scene->applyFireMode(FireMode::TRIPLE, 12.0f);
+        AudioEngine::play2d("sfx_Laser_Normal_D");
         break;
 
     case PowerUpType::RAPID_FIRE:
         scene->applyFireMode(FireMode::RAPID, 10.0f);
+        AudioEngine::play2d("sfx_Laser_Normal_D");
         break;
     case PowerUpType::DOUBLE_SHOT:
         scene->applyFireMode(FireMode::DOUBLE, 10.0f);
+        AudioEngine::play2d("sfx_Laser_Normal_D");
         break;
     }
 

@@ -2,15 +2,17 @@
 
 #include "axmol.h"
 
+#include "GameEnums.h"
+
 USING_NS_AX;
 
 class Projectiles : public Sprite
 {
 public:
 
- static  Projectiles* create();
+ static Projectiles* create(ProjectileStyle style);
 
-    bool init();
+    bool initWithStyle(ProjectileStyle style);
 
 };
 

@@ -8,8 +8,7 @@
 #include "Projectiles.h"
 #include "Player_entity.h"
 #include "PowerUp.h"
-#include "Inspector/Inspector.h"
-#include "imgui/ImGuiPresenter.h"
+//+
 USING_NS_AX;
 
 using namespace ax::ui;
@@ -36,8 +35,8 @@ bool WorldScene::init()
     getPhysicsWorld()->setGravity(Vec2(0, -900));
     //  getPhysicsWorld()->setDebugDrawMask(0xffff);
 
-    _visibleSize = Director::getInstance()->getVisibleSize();  // later remove tihs.
-    _winSize     = Director::getInstance()->getWinSize();
+    _visibleSize     = Director::getInstance()->getVisibleSize();  // later remove tihs.
+    _winSize         = Director::getInstance()->getWinSize();
     auto spritecache = SpriteFrameCache::getInstance();
     spritecache->addSpriteFramesWithFile("Plane.plist");
 
@@ -239,7 +238,6 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
             _EnterLabel->setVisible(false);
 
         startFormation();
-  
     }
 
     if (_state != GameState::RUNNING || !_playerPlane)
@@ -389,14 +387,15 @@ void WorldScene::fireProjectiles()  // NORMAL mode
 {
     if (!_playerPlane)
         return;
-    fireSingleBullet(_playerPlane->getPosition(), 0.0f);
+    fireSingleBullet(_playerPlane->getPosition(), 0.0f, ProjectileStyle::NORMAL);
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
-void WorldScene::fireSingleBullet(const Vec2& position, float angleRad)
+void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, ProjectileStyle style)
 {
     if (!_playerPlane)
         return;
-    auto bullet = Projectiles::create();
+    auto bullet = Projectiles::create(style);
+
     bullet->setPosition(position);
     bullet->setRotation(AX_RADIANS_TO_DEGREES(angleRad));  // Optional: rotate to face direction
     bullet->setScale(0.5f);
@@ -426,7 +425,7 @@ void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
     for (int i = 0; i < bulletCount; i++)
     {
         float angleRad = AX_DEGREES_TO_RADIANS(startAngle + i * angleStep);
-        fireSingleBullet(playerPos, angleRad);
+        fireSingleBullet(playerPos, angleRad, ProjectileStyle::SPREAD);
     }
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
@@ -435,11 +434,11 @@ void WorldScene::fireTriple()
     Vec2 playerPos = _playerPlane->getPosition();
 
     // Center bullet
-    fireSingleBullet(playerPos, 0.0f);
+    fireSingleBullet(playerPos, 0.0f, ProjectileStyle::TRIPLE);
 
     // Two angled bullets
-    fireSingleBullet(playerPos, AX_DEGREES_TO_RADIANS(15.0f));
-    fireSingleBullet(playerPos, AX_DEGREES_TO_RADIANS(-15.0f));
+    fireSingleBullet(playerPos, AX_DEGREES_TO_RADIANS(15.0f), ProjectileStyle::TRIPLE);
+    fireSingleBullet(playerPos, AX_DEGREES_TO_RADIANS(-15.0f), ProjectileStyle::TRIPLE);
 
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
@@ -448,8 +447,8 @@ void WorldScene::fireDouble()
     Vec2 playerPos = _playerPlane->getPosition();
 
     // Two parallel bullets, offset left/right
-    fireSingleBullet(playerPos + Vec2(-20, 10), 0.0f);
-    fireSingleBullet(playerPos + Vec2(20, 10), 0.0f);
+    fireSingleBullet(playerPos + Vec2(-20, 10), 0.0f, ProjectileStyle::DOUBLE);
+    fireSingleBullet(playerPos + Vec2(20, 10), 0.0f, ProjectileStyle ::DOUBLE);
 
     AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 }
@@ -492,8 +491,30 @@ void WorldScene::applyFireMode(FireMode mode, float duration)
 {
     _fireMode     = mode;
     _powerUpTimer = duration;
+    switch (mode)
+    {
+    case FireMode::NORMAL:
+        _projectileStyle = ProjectileStyle::NORMAL;
+        break;
 
-    AXLOG("Fire mode changed to %d for %.1f seconds", (int)mode, duration);
+    case FireMode::SPREAD:
+        _projectileStyle = ProjectileStyle::SPREAD;
+        break;
+
+    case FireMode::TRIPLE:
+        _projectileStyle = ProjectileStyle::TRIPLE;
+        break;
+
+    case FireMode::DOUBLE:
+        _projectileStyle = ProjectileStyle::DOUBLE;
+        break;
+
+    case FireMode::RAPID:
+        _projectileStyle = ProjectileStyle::RAPID;
+        break;
+    }
+
+    // AXLOG("Fire mode changed to %d for %.1f seconds", (int)mode, duration);
 }
 
 // ================== POWERUP ==================
@@ -506,16 +527,16 @@ void WorldScene::spawnPowerUp(const Vec2& position, PowerUpType type)
         _powerUpPos = position;
 
         this->addChild(_powerUp, 15);
+
     }
 }
 void WorldScene::addLife() {}
 void WorldScene::resetPowerUpEffects()
 {
-    _fireMode = FireMode::NORMAL;  // Back to single shot
+    _fireMode        = FireMode::NORMAL;  // Back to single shot
+    _projectileStyle = ProjectileStyle::NORMAL;
 
     _powerUpTimer = 0.0f;
-
- 
 }
 
 // ================== EFFECTS ==================
@@ -561,7 +582,7 @@ void WorldScene::showScorePopup(const Vec2& position, int points)
     // Score sound (add if you have one)
     AudioEngine::play2d("sfx_point.wav", false, 0.6f);
 }
- 
+
 Animation* WorldScene::createBlastAnimation()
 {
     // Create an array to hold the frames of the animation
@@ -753,16 +774,16 @@ void WorldScene::updateLayer(_scrollLayer& layer, float dt)
 }
 
 // ================== Inspector ==================
-void WorldScene::onEnter()
-{
-    ax::Scene::onEnter();
-    ax::extension::Inspector::getInstance()->openForScene(this);
-}
-void WorldScene::onExit()
-{
-    ax::extension::Inspector::getInstance()->close();
-    ax::Scene::onExit();
-}
+//void WorldScene::onEnter()
+//{
+//    ax::Scene::onEnter();
+//    ax::extension::Inspector::getInstance()->openForScene(this);
+//}
+//void WorldScene::onExit()
+//{
+//    ax::extension::Inspector::getInstance()->close();
+//    ax::Scene::onExit();
+//}
 
 // ================== UPDATE ==================
 void WorldScene::updateCleanup()
@@ -840,7 +861,7 @@ void WorldScene::updatePlayer(float dt)
     _playerPlane->setPosition(pos);
 }
 void WorldScene::updatePowerUps(float dt)
-{// Existing power-up position update (now safe)
+{  // Existing power-up position update (now safe)
     if (_powerUp)
     {
         _powerUp->setPosition(_powerUpPos);
@@ -865,20 +886,17 @@ void WorldScene::startFormation()
 
     // Now define your waves — super clean!
     _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 1.0f);  // Wave 1 after 2 sec
-    //   _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 12.0f);  // Wave 1 after 2 sec
+       _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 12.0f);  // Wave 1 after 2 sec
 
-    //_formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 10.0f);   // Wave 2 after 10 sec
-    //_formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED,
-    //                             18.0f);  // Wave 3 instant form
+     _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 10.0f);   // Wave 2 after 10 sec
+    _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED,
+                               18.0f);  // Wave 3 instant form
     _formationManager->spawnWave(FormationPattern::CIRCLE, FormationPattern::CIRCLE,
                                  25.0f);  // Swirling circle ambush
 }
 
-
 void WorldScene::updateFiringTimer(float dt)
 {
- 
-
     if (_fireTimer > 0.0f)
         _fireTimer -= dt;
 }

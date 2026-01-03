@@ -46,9 +46,9 @@ void FormationManager::spawnWave(FormationPattern startPattern,
             if (startPattern != finalPattern)
             {
                 formation->setNextPattern(finalPattern);
-                formation->_useStopX = true;
+                formation->_useStopX = true; // stoping in x axis for  avoing getting close to player!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 formation->_stopX    = winSize.width * stopXPercent;
-                formation->setAnchorPosition(Vec2(winSize.width + 200, winSize.height * 0.5f));
+                formation->setAnchorPosition(Vec2(winSize.width , winSize.height * 0.5f)); //achro position for x 
             }
             else
             {

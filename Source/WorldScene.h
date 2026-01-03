@@ -44,6 +44,9 @@ public:                           // firing variables / and function
     PowerUp* _powerUp = nullptr;
     Vec2 _powerUpPos;
 
+    ProjectileStyle _projectileStyle = ProjectileStyle::NORMAL;
+
+
 public:  // Methods
     // implement the "static create()" method manually
     static Scene* create();
@@ -66,7 +69,7 @@ public:
         Sprite* s2;
         float speed;
     };
-    void fireSingleBullet(const Vec2& position, float angleRad);
+    void fireSingleBullet(const Vec2& position, float angleRad, ProjectileStyle style);
     Animation* createBlastAnimation();
     void addTrees();
     void addUi();
@@ -178,6 +181,6 @@ public:  // Projectiles
     void applyFireMode(FireMode mode, float duration);
 
 public:  // inspector
-    virtual void onEnter() override;
-    virtual void onExit() override;
+    //virtual void onEnter() override;
+    //virtual void onExit() override;
 };

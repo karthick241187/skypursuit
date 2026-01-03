@@ -31,3 +31,11 @@ enum class GameState
     OVER,
     RESTARTING
 };
+enum class ProjectileStyle
+{
+    NORMAL,
+    SPREAD,
+    TRIPLE,
+    DOUBLE,
+    RAPID
+};

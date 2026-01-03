@@ -14,10 +14,10 @@
 
 
 USING_NS_AX;
-Projectiles* Projectiles::create()
+Projectiles* Projectiles::create(ProjectileStyle style)
 {
     Projectiles* plane = new (std::nothrow) Projectiles();
-    if (plane && plane->init())
+    if (plane && plane->initWithStyle(style))
     {
         plane->autorelease();
         return plane;
@@ -28,20 +28,44 @@ Projectiles* Projectiles::create()
 
 
 
-bool Projectiles::init()
+bool Projectiles::initWithStyle(ProjectileStyle style)
 {
     if (!Node::init())
         return false;
-
-    //Scene size
+    // Scene size
     auto visibleSize = Director::getInstance()->getVisibleSize();
     Vec2 origin      = Director::getInstance()->getVisibleOrigin();
     auto spritecache = SpriteFrameCache::getInstance();
 
+        std::string frameName;
+
+         switch (style)
+        {
+        case ProjectileStyle::NORMAL:
+            frameName = "01.png";
+            break;
+
+        case ProjectileStyle::SPREAD:
+            frameName = "04.png";
+            break;
+
+        case ProjectileStyle::TRIPLE:
+            frameName = "02.png";
+            break;
+
+        case ProjectileStyle::DOUBLE:
+            frameName = "03.png";
+            break;
+
+        case ProjectileStyle::RAPID:
+            frameName = "24.png";
+            break;
+        }
+
     //Sprite Creation
-    auto torpedo = Sprite::createWithSpriteFrameName("01.png");
+    auto torpedo = Sprite::createWithSpriteFrameName(frameName);
     this->setContentSize(torpedo->getContentSize());
-    addChild(torpedo, 0);
+    addChild(torpedo, 20);
 
     return true;
 }

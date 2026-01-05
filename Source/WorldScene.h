@@ -39,15 +39,13 @@ public:  // BG Parallax
     {
         Sprite* s1;
         Sprite* s2;
+        Sprite* s3;  
         float speed;
     };
-    _scrollLayer _forest_back;
-    _scrollLayer _forest_long;
-    _scrollLayer _forest_mid;
-    _scrollLayer _forest_moon;
-    _scrollLayer _forest_sky;
-    _scrollLayer _forest_mountain;
-    _scrollLayer _forest_short;
+ 
+    _scrollLayer _Blue_Nebula;
+    _scrollLayer _StarsSmall;
+    _scrollLayer _StarsBig;
 
 public:  // ================== EFFECTS ==================
     Animation* _blastAnim;
@@ -55,12 +53,19 @@ public:  // ================== EFFECTS ==================
     Animation* createBlastAnimation();
     void showScorePopup(const Vec2& position, int points);
 
-public:  // ================== Formation ==================
+public:  // ================== Formation / Waves ==================
+
     void startFormation();
-    // Formation
+    void spawnNextWave();
+
+
+
     Formation* _formation;
     Formation* _formation2;
     FormationManager* _formationManager;
+    int _currentWave       = 0;
+    const int TOTAL_WAVES  = 4;
+    LevelPhase _levelPhase = LevelPhase::WAVES;
 
 public:  // ================== Physics ==================
     bool onPhysicsContactBegin(const PhysicsContact& contact);
@@ -167,7 +172,9 @@ public:  // ================== HELPERS ==================
     void addScore(int delta);
     void updateLayer(_scrollLayer& layer, float dt);
 
+    Vec2 getPlayerMuzzlePosition() const;
+
 public:  // ================== Inspector ==================
-         // virtual void onEnter() override;
-         // virtual void onExit() override;
+          virtual void onEnter() override;
+          virtual void onExit() override;
 };

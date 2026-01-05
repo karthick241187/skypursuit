@@ -17,11 +17,6 @@ bool WelcomeScene::init()
     if (!Scene::init())
         return false;
 
-          
-
-
-
-
     _visibleSize = Director::getInstance()->getVisibleSize();
     Vec2 origin  = Director::getInstance()->getVisibleOrigin();
 
@@ -41,36 +36,36 @@ bool WelcomeScene::init()
     sky_color_top->setScale(scaleX, scaleY);
     addChild(sky_color_top);  // topmost layer
 
-    auto midground_cloud = Sprite::createWithSpriteFrameName("forest_sky.png");
+    auto midground_cloud = Sprite::createWithSpriteFrameName("background_1.png");
     midground_cloud->setAnchorPoint(Vec2(0.5f, 0));  // bottom cente
     midground_cloud->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
     addChild(midground_cloud);  // topmost layer
 
-    auto foreground_mountains = Sprite::createWithSpriteFrameName("forest_long.png");
+    auto foreground_mountains = Sprite::createWithSpriteFrameName("background_2.png");
     foreground_mountains->setAnchorPoint(Vec2(0.5f, 0));  // bottom cente
     foreground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
     addChild(foreground_mountains);  // topmost layer
     addTrees();
-    auto midground_mountains = Sprite::createWithSpriteFrameName("forest_mid.png");
+    auto midground_mountains = Sprite::createWithSpriteFrameName("background_3.png");
     midground_mountains->setAnchorPoint(Vec2(0.5f, 0));
     midground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
     addChild(midground_mountains);
 
-    auto farground_mountains = Sprite::createWithSpriteFrameName("forest_back.png");
+    auto farground_mountains = Sprite::createWithSpriteFrameName("background_4.png");
     farground_mountains->setAnchorPoint(Vec2(0.5f, 0));
     farground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
     addChild(farground_mountains);
 
-    _ground[0] = Sprite::createWithSpriteFrameName("forest_short.png");
-    _ground[1] = Sprite::createWithSpriteFrameName("forest_short.png");
+    _ground[0] = Sprite::createWithSpriteFrameName("background_1.png");
+    _ground[1] = Sprite::createWithSpriteFrameName("background_1.png");
 
     // auto groundSize = _ground[0]->getContentSize();
 
     _ground[0]->setAnchorPoint(Point::ZERO);
     _ground[1]->setAnchorPoint(Point::ZERO);
 
-    _ground[0]->setPosition(Vec2(0, origin.y + 0));                   // on screen
-    _ground[1]->setPosition(Vec2(_visibleSize.width, origin.y + 0));  // offscreen, right side
+    _ground[0]->setPosition(Vec2(origin.x, 0));
+    _ground[1]->setPosition(Vec2(origin.x, _visibleSize.height));
 
     addChild(_ground[0], 4);
     addChild(_ground[1], 4);
@@ -99,13 +94,14 @@ bool WelcomeScene::init()
 
 void WelcomeScene::scrollGround()
 {
-    float groundWidth = _ground[0]->getContentSize().width;
+    float groundHeight = _ground[0]->getContentSize().height;
+
     for (int i = 0; i < 2; i++)
     {
-        _ground[i]->setPositionX(_ground[i]->getPositionX() - 20.0f);
+        _ground[i]->setPositionY(_ground[i]->getPositionY() - 20.0f);
 
-        if (_ground[i]->getPositionX() < -groundWidth)
-            _ground[i]->setPositionX(_ground[i]->getPositionX() + 2 * groundWidth);
+        if (_ground[i]->getPositionY() < -groundHeight)
+            _ground[i]->setPositionY(_ground[i]->getPositionY() + 2 * groundHeight);
     }
 }
 
@@ -126,8 +122,9 @@ void WelcomeScene::addTrees()
 
         // Randomize or set position
         // Random x and y positions
-        float x = 50 + RandomHelper::random_real(100.0f, 1200.0f);
-        float y = 10 + RandomHelper::random_real(10.0f, 250.0f);
+        float x = RandomHelper::random_real(50.0f, _visibleSize.width - 50.0f);
+        float y = RandomHelper::random_real(10.0f, _visibleSize.height * 0.4f);
+
         tree->setPosition(Vec2(x, y));
 
         // Set scale
@@ -189,7 +186,7 @@ void WelcomeScene::createmenu()
     // Full game background
     auto bgSky = Sprite::createWithSpriteFrameName("sky_color_top.png");
     bgSky->setAnchorPoint(Vec2(0.5f, 0));
-    bgSky->setPosition(Vec2(_visibleSize.width / 2, 0));
+
     float scaleX = _visibleSize.width / bgSky->getContentSize().width;
     float scaleY = _visibleSize.height / bgSky->getContentSize().height;
     bgSky->setScaleX(scaleX);
@@ -198,7 +195,7 @@ void WelcomeScene::createmenu()
 
     // Title
     auto titleLabel = Label::createWithTTF("Sky Pursuit", "fonts/Freedom.ttf", 90);
-    titleLabel->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height * 0.75f));
+    titleLabel->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height * 0.85f));
     titleLabel->setColor(Color3B(255, 200, 50));
     titleLabel->enableOutline(Color4B::BLACK, 5);
     titleLabel->enableShadow(Color4B(0, 0, 0, 150), Size(6, -6));
@@ -213,7 +210,7 @@ void WelcomeScene::createmenu()
     _playerPlane->setScale(0.5f);
     _playerPlane->idle();
     addChild(_playerPlane, 5);
-    _playerPlane->setPosition(Vec2(-200, _visibleSize.height * 0.48f));  // Start off-screen
+    _playerPlane->setPosition(Vec2(_visibleSize.width * 0.5f, -200));
 
     // === THEN define the button helper ===
     auto createCleanButton = [&](const std::string& text, float yPos, int fontSize = 25) -> ui::Button* {
@@ -245,22 +242,19 @@ void WelcomeScene::createmenu()
     };
 
     // === NOW create the buttons ===
-    auto playBtn    = createCleanButton("Play", _visibleSize.height * 0.48f, 25);
-    auto creditsBtn = createCleanButton("Credits", _visibleSize.height * 0.36f, 25);
-    auto quitBtn    = createCleanButton("Quit", _visibleSize.height * 0.25f, 25);
+    auto playBtn    = createCleanButton("Play", _visibleSize.height * 0.55f);
+    auto creditsBtn = createCleanButton("Credits", _visibleSize.height * 0.42f);
+    auto quitBtn    = createCleanButton("Quit", _visibleSize.height * 0.30f);
 
     // === Plane movement function ===
     auto flyPlaneToButton = [this](ui::Button* targetBtn, bool isInitial = false) {
-        float buttonLeftEdge = targetBtn->getPositionX() - targetBtn->getContentSize().width / 2;
-        float offsetX        = 50.0f;
-        Vec2 targetPos       = Vec2(buttonLeftEdge - offsetX, targetBtn->getPositionY());
-
-        float duration = isInitial ? 1.2f : 0.7f;
-
+        float buttonBottom = targetBtn->getPositionY() - targetBtn->getContentSize().height / 2;
+        float offsetY      = 60.0f;
+        Vec2 targetPos     = Vec2(targetBtn->getPositionX(), buttonBottom - offsetY);
+        float duration     = isInitial ? 1.2f : 0.7f;
         _playerPlane->stopAllActionsByTag(999);
-
         auto move   = EaseOut::create(MoveTo::create(duration, targetPos), 2.0f);
-        float angle = (targetBtn->getPositionY() > _playerPlane->getPositionY()) ? -8.0f : 8.0f;
+        float angle = (targetBtn->getPositionY() > _playerPlane->getPositionY()) ? 0.0f : 12.0f;
         auto rotate = RotateTo::create(duration * 0.8f, angle);
 
         auto arriveSeq = Sequence::create(Spawn::create(move, rotate, nullptr), ScaleTo::create(0.08f, 0.55f),
@@ -307,14 +301,13 @@ void WelcomeScene::createmenu()
     quitBtn->addClickEventListener([](Object*) { Director::getInstance()->end(); });
 }
 
-
-//void WelcomeScene::onEnter() {
-//    ax::Scene::onEnter();
-//    ax::extension::Inspector::getInstance()->openForScene(this);
-//}
-//void WelcomeScene::onExit()
+// void WelcomeScene::onEnter() {
+//     ax::Scene::onEnter();
+//     ax::extension::Inspector::getInstance()->openForScene(this);
+// }
+// void WelcomeScene::onExit()
 //{
-//    ax::extension::Inspector::getInstance()->close();
-//    ax::Scene::onExit();
+//     ax::extension::Inspector::getInstance()->close();
+//     ax::Scene::onExit();
 //
-//};   
+// };

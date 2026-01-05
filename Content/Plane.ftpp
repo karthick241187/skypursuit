@@ -120,6 +120,11 @@
       "folder": ""
     },
     {
+      "name": "Nebula Blue_720.png",
+      "path": "D:/dev/Assets/Bg Collections/Nebula Blue_720.png",
+      "folder": ""
+    },
+    {
       "name": "Pickup_1_D_Small_NoLight.png",
       "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/NoLight/Small/Pickup_1_D_Small_NoLight.png",
       "folder": ""
@@ -240,6 +245,36 @@
       "folder": ""
     },
     {
+      "name": "Stars Small_1.png",
+      "path": "D:/dev/Assets/Bg Collections/Stars Small_1.png",
+      "folder": ""
+    },
+    {
+      "name": "Stars-Big_1_1_PC.png",
+      "path": "D:/dev/Assets/Bg Collections/Stars-Big_1_1_PC.png",
+      "folder": ""
+    },
+    {
+      "name": "background_1.png",
+      "path": "D:/dev/Assets/Bg Collections/Enjl-Starry Space Background/Enjl-Starry Space Background/background_1.png",
+      "folder": ""
+    },
+    {
+      "name": "background_2.png",
+      "path": "D:/dev/Assets/Bg Collections/Enjl-Starry Space Background/Enjl-Starry Space Background/background_2.png",
+      "folder": ""
+    },
+    {
+      "name": "background_3.png",
+      "path": "D:/dev/Assets/Bg Collections/Enjl-Starry Space Background/Enjl-Starry Space Background/background_3.png",
+      "folder": ""
+    },
+    {
+      "name": "background_4.png",
+      "path": "D:/dev/Assets/Bg Collections/Enjl-Starry Space Background/Enjl-Starry Space Background/background_4.png",
+      "folder": ""
+    },
+    {
       "name": "button_clicked.png",
       "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Buttons/button_clicked.png",
       "folder": ""
@@ -315,38 +350,8 @@
       "folder": ""
     },
     {
-      "name": "forest_back.png",
-      "path": "D:/dev/Assets/Bg Collections/assetpack/parallax/forest/forest_back.png",
-      "folder": ""
-    },
-    {
-      "name": "forest_long.png",
-      "path": "D:/dev/Assets/Bg Collections/assetpack/parallax/forest/forest_long.png",
-      "folder": ""
-    },
-    {
-      "name": "forest_mid.png",
-      "path": "D:/dev/Assets/Bg Collections/assetpack/parallax/forest/forest_mid.png",
-      "folder": ""
-    },
-    {
       "name": "forest_moon.png",
       "path": "D:/dev/Assets/Bg Collections/assetpack/parallax/forest/forest_moon.png",
-      "folder": ""
-    },
-    {
-      "name": "forest_mountain.png",
-      "path": "D:/dev/Assets/Bg Collections/assetpack/parallax/forest/forest_mountain.png",
-      "folder": ""
-    },
-    {
-      "name": "forest_short.png",
-      "path": "D:/dev/Assets/Bg Collections/assetpack/parallax/forest/forest_short.png",
-      "folder": ""
-    },
-    {
-      "name": "forest_sky.png",
-      "path": "D:/dev/Assets/Bg Collections/assetpack/parallax/forest/forest_sky.png",
       "folder": ""
     },
     {
@@ -420,7 +425,7 @@
     "powerOfTwo": false,
     "padding": 0,
     "extrude": 0,
-    "allowRotation": true,
+    "allowRotation": false,
     "allowTrim": true,
     "trimMode": "trim",
     "alphaThreshold": "0",

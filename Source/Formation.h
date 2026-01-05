@@ -2,6 +2,7 @@
 #include "axmol.h"
 #include <vector>
 #include "Enemy_Drone.h"
+#include "GameEnums.h"
 
 enum class FormationPattern
 {
@@ -17,7 +18,7 @@ enum class FormationPattern
 class Formation : public ax::Node
 {
 public:
-     static Formation* create(ax::Node* parent, FormationPattern pattern);
+    static Formation* create(ax::Node* parent, FormationPattern pattern);
 
     virtual void update(float dt) override;
     void setPattern(FormationPattern pattern);
@@ -26,40 +27,43 @@ public:
     void setMovementLimits(bool useStopX, float stopX = 0.0f);
     void setNextPattern(FormationPattern next);  // New setter
 
+    Vec2 getFormationHalfSize();
+
 public:
+    EntryDirection _entryDir = EntryDirection::FROM_RIGHT;
+
     float _baseY = 0.0f;
     Vec2 _anchorPos;
     bool _useStopX = true;
     float _rotationSpeed;  // For swirling in CIRCLE
     float _circleRadius;   // Radius for CIRCLE pattern
     float _stopX = 0.0f;
+    float _stopY = 0.0f;
     Vec2 _winSize;
     FormationPattern _nextPattern;  // To queue the next pattern
     bool _inTransition;             // Flag to detect when to change
+    EntryPhase _entryPhase = EntryPhase::RUSH;
+    float _settleTimer     = 0.0f;
 
 private:
     FormationPattern _pattern = FormationPattern::GRID;
     float _time               = 0.0f;
     bool _stopped             = false;
 
-
-
-private: //for line and circle 
-
-       
-
-private: //struct
+private:  // for line and circle
+private:  // struct
     struct Slot
     {
-        ax::Node* node;
+        ax::Node* node = nullptr;
         ax::Vec2 offset;  // final position in formation
         ax::Vec2 pos;     // current world position
         bool inFormation = false;
-        float enterDelay;
-        int index;  // ← NEW: For per-enemy wave phase
+        float enterDelay = 0.0f;
+        int index = 0;  // ← NEW: For per-enemy wave phase
+        float phaseJitter = 0.0f;
     };
 
-private: //vector
+private:  // vector
     std::vector<Slot> _slots;
 
 private:

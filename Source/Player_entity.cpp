@@ -17,8 +17,7 @@ bool Player_entity::init()
 
     return false;
  
-    this->setRotation(90.0f);
-    this->setScale(0.9f);
+     this->setScale(0.9f);
     this->getContentSize();
  
     auto moveUp   = MoveBy::create(.3f, Vec2(0, 6));

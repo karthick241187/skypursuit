@@ -16,7 +16,8 @@ public:
                    FormationPattern finalPattern,  // if same as startPattern → no transition
                    float delaySeconds = 0.0f,      // delay before this wave appears
                    int enemyCount     = 15,        // optional: override default 15
-                   float stopXPercent = 0.8f       // where LINE waves stop (0.8 = 80% from left)
+                   float stopXPercent = 0.8f ,      // where LINE waves stop (0.8 = 80% from left)
+                   Vec2 customSpawnPos = Vec2::ZERO  
     );
 
     // Optional: clear all active formations (useful for game over, next level, etc.)

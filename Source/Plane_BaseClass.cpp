@@ -34,28 +34,29 @@ bool Plane_BaseClass::init()
         return false;
     }
 
-    // -------- Flame animation (child sprite) --------
-    Vector<SpriteFrame*> flameFrames;
-    flameFrames.reserve(3);
+    //// -------- Flame animation (child sprite) --------
+    //Vector<SpriteFrame*> flameFrames;
+    //flameFrames.reserve(3);
 
-    for (int i = 0; i <= 2; i++)
-    {
-        char frameName[32];
-        sprintf(frameName, "torpedo_flame_%d.png", i);  // torpedo_flame_1.png, torpedo_flame_2.png
-        auto frame = spritecache->getSpriteFrameByName(frameName);
-        if (frame)
-            flameFrames.pushBack(frame);
-    }
+    //for (int i = 0; i <= 2; i++)
+    //{
+    //    char frameName[32];
+    //    sprintf(frameName, "torpedo_flame_%d.png", i);  // torpedo_flame_1.png, torpedo_flame_2.png
+    //    auto frame = spritecache->getSpriteFrameByName(frameName);
+    //    if (frame)
+    //        flameFrames.pushBack(frame);
+    //}
 
-    // Create flame sprite using the first frame
-    auto flame = Sprite::createWithSpriteFrame(flameFrames.at(0));
-    flame->setAnchorPoint(Vec2(0.75f, 0.0f));
-    flame->setScale(0.5f);
-    addChild(flame, -1);
+    //// Create flame sprite using the first frame
+    //auto flame = Sprite::createWithSpriteFrame(flameFrames.at(0));
+    //flame->setAnchorPoint(Vec2(0.5f, 1.0f));
+    //flame->setPosition(Vec2(getContentSize().width * 0.5f, 0.0f));
+    //flame->setScale(0.5f * this->getScale());
+    //addChild(flame, -1);
 
-    // Create and run the flame animation
-    auto flameAnim = Animation::createWithSpriteFrames(flameFrames, 0.1f);
-    flame->runAction(RepeatForever::create(Animate::create(flameAnim)));
+    //// Create and run the flame animation
+    //auto flameAnim = Animation::createWithSpriteFrames(flameFrames, 0.1f);
+    //flame->runAction(RepeatForever::create(Animate::create(flameAnim)));
 
     return true;
 }

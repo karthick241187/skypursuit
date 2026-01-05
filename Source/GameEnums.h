@@ -39,3 +39,23 @@ enum class ProjectileStyle
     DOUBLE,
     RAPID
 };
+enum class EntryPhase
+{
+    RUSH,
+    SETTLE,
+    ACTIVE
+};
+enum class EntryDirection
+{
+    FROM_RIGHT,
+    FROM_LEFT,
+    FROM_TOP,
+    FROM_BOTTOM,
+    STATIC
+};
+enum class LevelPhase
+{
+    WAVES,
+    BOSS,
+    COMPLETE
+};

@@ -8,6 +8,9 @@
 #include "Projectiles.h"
 #include "Player_entity.h"
 #include "PowerUp.h"
+#include "Inspector/Inspector.h"
+#include "ImGui/imgui.h"
+
 //+
 USING_NS_AX;
 
@@ -32,8 +35,8 @@ bool WorldScene::init()
     if (!Scene::initWithPhysics())
         return false;
 
-    getPhysicsWorld()->setGravity(Vec2(0, -900));
-    //  getPhysicsWorld()->setDebugDrawMask(0xffff);
+    getPhysicsWorld()->setGravity(Vec2::ZERO);
+    getPhysicsWorld()->setDebugDrawMask(0xffff);
 
     _visibleSize     = Director::getInstance()->getVisibleSize();  // later remove tihs.
     _winSize         = Director::getInstance()->getWinSize();
@@ -49,36 +52,48 @@ bool WorldScene::init()
 
     Vec2 origin = Director::getInstance()->getVisibleOrigin();
 
-    // Background
-    auto sky = Sprite::createWithSpriteFrameName("sky_color_top.png");
-    sky->setAnchorPoint(Vec2(0.5f, 0));
-    sky->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
-    float scaleX = _visibleSize.width / sky->getContentSize().width;
-    float scaleY = _visibleSize.height / sky->getContentSize().height;
-    sky->setScale(scaleX, scaleY);
-    addChild(sky, -1);
+    auto blackBG = LayerColor::create(Color4B::BLACK, _visibleSize.width, _visibleSize.height);
+    blackBG->setPosition(Vec2::ZERO);
+    addChild(blackBG, -100);  // very back
 
     auto createScrollLayer_func = [&](const std::string& image, float speed, int z) {
         _scrollLayer layer;
         layer.s1 = Sprite::createWithSpriteFrameName(image);
         layer.s2 = Sprite::createWithSpriteFrameName(image);
+        layer.s3 = Sprite::createWithSpriteFrameName(image);
+
+        AXASSERT(layer.s1 && layer.s2, "Failed to create scroll layer sprites");
+
         layer.s1->setAnchorPoint(Vec2::ZERO);
         layer.s2->setAnchorPoint(Vec2::ZERO);
-        layer.s1->setPosition(Vec2(0, origin.y));
-        layer.s2->setPosition(Vec2(_visibleSize.width, origin.y));
+        layer.s3->setAnchorPoint(Vec2::ZERO);
+
+        // 🔑 KEEP ASPECT RATIO — scale by WIDTH only
+        float scale = _visibleSize.width / layer.s1->getContentSize().width;
+        layer.s1->setScale(scale);
+        layer.s2->setScale(scale);
+        layer.s3->setScale(scale);
+
+        // In createScrollLayer_func lambda — increase overlap for safety
+        float h = layer.s1->getContentSize().height * scale;
+
+        // Stack THREE tiles
+        layer.s1->setPosition(Vec2(0, 0));
+        layer.s2->setPosition(Vec2(0, h));
+        layer.s3->setPosition(Vec2(0, 2 * h));        
+
         layer.speed = speed;
+
         addChild(layer.s1, z);
         addChild(layer.s2, z);
+        addChild(layer.s3, z);
         return layer;
     };
 
-    _forest_sky      = createScrollLayer_func("forest_sky.png", 50.0f, 0);
-    _forest_mountain = createScrollLayer_func("forest_mountain.png", 90.0f, 1);
-    _forest_back     = createScrollLayer_func("forest_back.png", 150.0f, 2);
-    _forest_mid      = createScrollLayer_func("forest_mid.png", 200.0f, 3);
-    _forest_long     = createScrollLayer_func("forest_long.png", 200.0f, 4);
-    _forest_short    = createScrollLayer_func("forest_short.png", 200.0f, 5);
-    _forest_moon     = createScrollLayer_func("forest_moon.png", 200.0f, 6);
+    _Blue_Nebula = createScrollLayer_func("Nebula Blue_720.png", 100.0f, 0);
+    _StarsSmall  = createScrollLayer_func("Stars Small_1.png", 40.0f, 1);
+    _StarsBig    = createScrollLayer_func("Stars-Big_1_1_PC.png", 80.0f, 2);
+
     // "Press Enter" label
     _EnterLabel = Label::createWithTTF("Press Enter / Touch to Start", "fonts/Darling Coffee.ttf", 48);
     _EnterLabel->setPosition(Vec2(_visibleSize.width * 0.5, _visibleSize.height * 0.5));
@@ -252,14 +267,14 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
 
         _activeTouches[id] = pos;
 
-        if (pos.x < _visibleSize.width / 2)
-        {
-            // Left side: joystick
-            _joystick->setPosition(pos);
-            _joystickDir = Vec2::ZERO;
-        }
-    }
+        // ✅ CLAMP JOYSTICK BASE POSITION
+        Vec2 clampedPos = pos;
+        clampedPos.x    = clampf(pos.x, 50.0f, _visibleSize.width - 50.0f);
+        clampedPos.y    = clampf(pos.y, 50.0f, _visibleSize.height - 50.0f);
 
+        _joystick->setPosition(clampedPos);
+        _joystickDir = Vec2::ZERO;
+    }
     /*  if (_fireMode == FireMode::SPREAD)
           fireBulletRain(5, 60.0f);
       else
@@ -269,54 +284,38 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
 }
 void WorldScene::onTouchMoved(const std::vector<Touch*>& touches, Event* event)
 {
-    if (_state == GameState::RUNNING && _playerPlane)
+    if (_state != GameState::RUNNING || !_playerPlane)
+        return;
+
+    for (auto touch : touches)
     {
-        for (auto touch : touches)
+        Vec2 pos = touch->getLocation();
+
+        Vec2 basePos = _joystick->getPosition();
+        Vec2 dir     = pos - basePos;
+
+        float dist = dir.length();
+        if (dist > _joystickRadius)
         {
-            int id   = touch->getID();
-            Vec2 pos = touch->getLocation();
-
-            if (pos.x < _visibleSize.width / 2)
-            {
-                // Left side: move joystick
-                Vec2 basePos = _joystick->getPosition();
-                Vec2 dir     = pos - basePos;
-                float dist   = dir.length();
-                if (dist > _joystickRadius)
-                {
-                    dir.normalize();
-                    dir *= _joystickRadius;
-                }
-
-                _joystick->getChildByName("stick")->setPosition(dir);
-                _joystickDir = dir / _joystickRadius;
-            }
-            else
-            {
-                // Check the need of
-                // This!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!??????????????????????????????????????????????????????????????????
-                _targetPos = pos;
-                _hasTarget = true;
-            }
+            dir.normalize();
+            dir *= _joystickRadius;
         }
+
+        _joystick->getChildByName("stick")->setPosition(dir);
+        _joystickDir = dir / _joystickRadius;
     }
 }
+
 void WorldScene::onTouchEnded(const std::vector<Touch*>& touches, Event*)
 {
     for (auto touch : touches)
     {
-        int id   = touch->getID();
-        Vec2 pos = touch->getLocation();
-
-        if (pos.x < _visibleSize.width / 2)
-        {
-            // Left side: reset joystick
-            _joystick->getChildByName("stick")->setPosition(Vec2::ZERO);
-            _joystickDir = Vec2::ZERO;
-        }
-
+        int id = touch->getID();
         _activeTouches.erase(id);
     }
+
+    _joystick->getChildByName("stick")->setPosition(Vec2::ZERO);
+    _joystickDir = Vec2::ZERO;
 }
 void WorldScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event* event)
 {
@@ -390,70 +389,72 @@ void WorldScene::fireProjectiles()  // NORMAL mode
 {
     if (!_playerPlane)
         return;
-    fireSingleBullet(_playerPlane->getPosition(), 0.0f, ProjectileStyle::NORMAL);
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+
+    fireSingleBullet(getPlayerMuzzlePosition(), 0.0f, ProjectileStyle::NORMAL);
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, ProjectileStyle style)
 {
     if (!_playerPlane)
         return;
     auto bullet = Projectiles::create(style);
-
+   // bullet->setFlippedY(false);
     bullet->setPosition(position);
-    bullet->setRotation(AX_RADIANS_TO_DEGREES(angleRad));  // Optional: rotate to face direction
-                                                           //  bullet->setScale(0.5f);
+     bullet->setRotation(90.0f - AX_RADIANS_TO_DEGREES(angleRad));  // Optional: rotate to face direction
+                                                               
 
     Size s = bullet->getContentSize();
     s.width *= 0.2f;
     s.height *= 0.3f;  // Adjust for the offset in the sprite
-    auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2(-60, -60));
+    auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2::ZERO);
     bullet->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
 
-    float vx = cos(angleRad) * PROJECTILE_SPEED;
-    float vy = sin(angleRad) * PROJECTILE_SPEED;
+    float vx = sin(angleRad) * PROJECTILE_SPEED;
+    float vy = cos(angleRad) * PROJECTILE_SPEED;
 
     bullet->getPhysicsBody()->setVelocity(Vec2(vx, vy));
+
     bullet->getPhysicsBody()->setTag(PROJECTILE_TAG);
 
     addChild(bullet, 10);
     _torpedos.pushBack(bullet);
-    // AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
 {
-    Vec2 playerPos   = _playerPlane->getPosition();
+    Vec2 muzzlePos = getPlayerMuzzlePosition();
+
     float startAngle = -spreadAngle / 2.0f;
     float angleStep  = spreadAngle / (bulletCount - 1);
 
     for (int i = 0; i < bulletCount; i++)
     {
         float angleRad = AX_DEGREES_TO_RADIANS(startAngle + i * angleStep);
-        fireSingleBullet(playerPos, angleRad, ProjectileStyle::SPREAD);
+        fireSingleBullet(muzzlePos, angleRad, ProjectileStyle::SPREAD);
     }
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+
+AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireTriple()
 {
-    Vec2 playerPos = _playerPlane->getPosition();
+    Vec2 muzzlePos = getPlayerMuzzlePosition();
 
-    // Center bullet
-    fireSingleBullet(playerPos, 0.0f, ProjectileStyle::TRIPLE);
+    fireSingleBullet(muzzlePos, 0.0f, ProjectileStyle::TRIPLE);
+    fireSingleBullet(muzzlePos, AX_DEGREES_TO_RADIANS(15.0f), ProjectileStyle::TRIPLE);
+    fireSingleBullet(muzzlePos, AX_DEGREES_TO_RADIANS(-15.0f), ProjectileStyle::TRIPLE);
 
-    // Two angled bullets
-    fireSingleBullet(playerPos, AX_DEGREES_TO_RADIANS(15.0f), ProjectileStyle::TRIPLE);
-    fireSingleBullet(playerPos, AX_DEGREES_TO_RADIANS(-15.0f), ProjectileStyle::TRIPLE);
-
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.2f);
 }
 void WorldScene::fireDouble()
 {
-    Vec2 playerPos = _playerPlane->getPosition();
+    Vec2 muzzlePos = getPlayerMuzzlePosition();
 
-    // Two parallel bullets, offset left/right
-    fireSingleBullet(playerPos + Vec2(-20, 10), 0.0f, ProjectileStyle::DOUBLE);
-    fireSingleBullet(playerPos + Vec2(20, 10), 0.0f, ProjectileStyle ::DOUBLE);
+    float offset = 20.0f * _playerPlane->getScaleX();
 
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+    fireSingleBullet(muzzlePos + Vec2(-offset, 0), 0.0f, ProjectileStyle::DOUBLE);
+    fireSingleBullet(muzzlePos + Vec2(+offset, 0), 0.0f, ProjectileStyle::DOUBLE);
+
+AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::tryFire()
 {
@@ -652,7 +653,7 @@ void WorldScene::addUi()
     _joystick = Layer::create();
 
     addChild(_joystick, 10);
-    _joystick->setPosition(_visibleSize.width * 0.3, _visibleSize.height * 0.3);
+    _joystick->setPosition(_visibleSize.width * 0.2f, _visibleSize.height * 0.2f);
 
     auto joystick_base = Sprite::createWithSpriteFrameName("Joystick.png");
     joystick_base->setScale(0.35f);
@@ -747,41 +748,63 @@ void WorldScene::addPlayer()
     auto planeshape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT);
     _playerPlane->setPhysicsBody(
         createBody(planeshape, false, false, PLAYER_BIT, ENEMY_BIT | POWERUP_BIT, ENEMY_BIT | GROUND_BIT));
-    _playerPlane->setPosition(Vec2(_visibleSize.width * 0.3f, _visibleSize.height / 2 + origin.y));
+    _playerPlane->setPosition(Vec2(_visibleSize.width * 0.5f, _visibleSize.height * 0.15f));
     _playerPlane->idle();
     addChild(_playerPlane, 10);
 }
 void WorldScene::updateLayer(_scrollLayer& layer, float dt)
 {
-    float dx         = layer.speed * dt;
-    float layerWidth = layer.s1->getContentSize().width;
-    // Move both sprites
-    layer.s1->setPositionX(layer.s1->getPositionX() - dx);
-    layer.s2->setPositionX(layer.s2->getPositionX() - dx);
-    // Loop
-    if (layer.s1->getPositionX() <= -layerWidth)
-        layer.s1->setPositionX(layer.s1->getPositionX() + 2 * layerWidth);
-    if (layer.s2->getPositionX() <= -layerWidth)
-        layer.s2->setPositionX(layer.s2->getPositionX() + 2 * layerWidth);
+    float dy = layer.speed * dt;
+    float h  = layer.s1->getContentSize().height * layer.s1->getScaleY();
+
+    Sprite* sprites[3] = {layer.s1, layer.s2, layer.s3};
+
+    // Move all down
+    for (auto s : sprites)
+    {
+        s->setPositionY(s->getPositionY() - dy);
+    }
+
+    // Recycle any sprite that goes fully below screen
+    for (auto s : sprites)
+    {
+        if (s->getPositionY() <= -h)
+        {
+            // Find the current highest sprite
+            float maxY = sprites[0]->getPositionY();
+            for (auto other : sprites)
+                maxY = std::max(maxY, other->getPositionY());
+
+            s->setPositionY(maxY + h);
+        }
+    }
+}
+
+Vec2 WorldScene::getPlayerMuzzlePosition() const
+{
+    Vec2 pos = _playerPlane->getPosition();
+
+    pos.x -= _playerPlane->getContentSize().width * _playerPlane->getScaleX() * 0.5f;
+
+    pos.y += _playerPlane->getContentSize().height * _playerPlane->getScaleY() * 0.5f;
+
+    return pos;
 }
 
 // ================== Formation ==================
 void WorldScene::startFormation()
 {
-    // === START ENEMY WAVES ===
-    // Create the manager
-    _formationManager = FormationManager::create(this);  // 'this' = WorldScene
+    _formationManager = FormationManager::create(this);
     this->addChild(_formationManager);
 
-    // Now define your waves — super clean!
-    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 1.0f);   // Wave 1 after 2 sec
-    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 12.0f);  // Wave 1 after 2 sec
+    auto winSize = Director::getInstance()->getWinSize();
 
-    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 10.0f);  // Wave 2 after 10 sec
-    _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED,
-                                 18.0f);  // Wave 3 instant form
-    _formationManager->spawnWave(FormationPattern::CIRCLE, FormationPattern::CIRCLE,
-                                 25.0f);  // Swirling circle ambush
+    // Right side normal wave
+    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 2.0f);
+
+    // Top middle drop
+    Vec2 topMiddle = Vec2(winSize.width * 0.5f, winSize.height + 200);
+    _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED, 18.0f, 15, 0.6f, topMiddle);
 }
 
 // ================== UPDATE ==================
@@ -811,7 +834,7 @@ void WorldScene::updateProjectiles()
             continue;
         }
         Vec2 pos = torpedo->getPosition();
-        if (pos.x > _visibleSize.width + torpedo->getContentSize().width)
+        if (pos.x > _visibleSize.height + torpedo->getContentSize().height)
         {
             torpedo->removeFromParent();
             _torpedos.erase(i);
@@ -824,21 +847,12 @@ void WorldScene::updateParallax(float dt)
     if (_playerPlane)
         speedFactor = clampf(_playerPlane->getPhysicsBody()->getVelocity().length() / 800.0f, 0.0f, 1.0f);
 
-    _forest_sky.speed      = 50 + speedFactor * 40;
-    _forest_moon.speed     = 10 + speedFactor * 1;
-    _forest_mountain.speed = 75 + speedFactor * 80;
-    _forest_back.speed     = 100 + speedFactor * 100;
-    _forest_mid.speed      = 125 + speedFactor * 100;
-    _forest_long.speed     = 150 + speedFactor * 100;
-    _forest_short.speed    = 175 + speedFactor * 10;
-
-    updateLayer(_forest_sky, dt);
-    updateLayer(_forest_moon, dt);
-    updateLayer(_forest_mountain, dt);
-    updateLayer(_forest_back, dt);
-    updateLayer(_forest_mid, dt);
-    updateLayer(_forest_long, dt);
-    updateLayer(_forest_short, dt);
+    _Blue_Nebula.speed = 210 + speedFactor * 1;
+    _StarsSmall.speed  = 40 + speedFactor * 5;
+    _StarsBig.speed    = 80 + speedFactor * 8;
+    updateLayer(_Blue_Nebula, dt);
+    updateLayer(_StarsSmall, dt);
+    updateLayer(_StarsBig, dt);
 }
 void WorldScene::updatePlayer(float dt)
 {
@@ -889,13 +903,13 @@ void WorldScene::updateFiringTimer(float dt)
 }
 
 // ================== Inspector ==================
-// void WorldScene::onEnter()
-//{
-//    ax::Scene::onEnter();
-//    ax::extension::Inspector::getInstance()->openForScene(this);
-//}
-// void WorldScene::onExit()
-//{
-//    ax::extension::Inspector::getInstance()->close();
-//    ax::Scene::onExit();
-//}
+void WorldScene::onEnter()
+{
+    ax::Scene::onEnter();
+    ax::extension::Inspector::getInstance()->openForScene(this);
+}
+void WorldScene::onExit()
+{
+    ax::extension::Inspector::getInstance()->close();
+    ax::Scene::onExit();
+}

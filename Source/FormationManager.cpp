@@ -1,4 +1,3 @@
- 
 #include "FormationManager.h"
 
 FormationManager* FormationManager::create(Node* parentNode)
@@ -29,37 +28,53 @@ void FormationManager::spawnWave(FormationPattern startPattern,
                                  FormationPattern finalPattern,
                                  float delaySeconds,
                                  int enemyCount,
-                                 float stopXPercent)
+                                 float stopXPercent,
+                                 Vec2 customSpawnPos)
 {
     // Use a unique key for each scheduled wave
     std::string key = "wave_" + std::to_string(_waveCounter++);
 
-    this->scheduleOnce([this, startPattern, finalPattern, enemyCount, stopXPercent](float dt) {
+    this->scheduleOnce([this, startPattern, finalPattern, enemyCount, stopXPercent, customSpawnPos](float dt) {
         auto winSize = Director::getInstance()->getWinSize();
 
         // Create the formation with the START pattern
         auto formation = Formation::create(_parentNode, startPattern);
-
         if (formation)
         {
-            // If we want a transition (e.g. LINE → CIRCLE or LINE → GRID)
+            Vec2 spawnPos = customSpawnPos;
+
             if (startPattern != finalPattern)
             {
                 formation->setNextPattern(finalPattern);
-                formation->_useStopX = true; // stoping in x axis for  avoing getting close to player!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                formation->_stopX    = winSize.width * stopXPercent;
-                formation->setAnchorPosition(Vec2(winSize.width , winSize.height * 0.5f)); //achro position for x 
+
+                  formation->_stopY    = winSize.height * stopXPercent;
+                formation->_useStopX = false;
+
+                if (spawnPos == Vec2::ZERO)
+                    spawnPos = Vec2(winSize.width * 0.5f, winSize.height + 200);
             }
             else
             {
-                // No movement/transition needed — already in final form
                 formation->_useStopX = false;
-                // Place it nicely on screen
-                formation->setAnchorPosition(Vec2(winSize.width * 0.65f, winSize.height * 0.5f));
+
+                if (spawnPos == Vec2::ZERO)
+                    spawnPos = Vec2(winSize.width * 0.5f, winSize.height * 0.7f);
             }
 
-            // Optional: override enemy count if needed (you'd need to modify Formation::create to accept it)
-            // Currently fixed at 15 — easy to add later if you want variable sizes
+            formation->setAnchorPosition(spawnPos);
+
+            // ✅ ENTRY DIRECTION — MUST BE HERE
+            if (spawnPos.y > winSize.height)
+                formation->_entryDir = EntryDirection::FROM_TOP;
+            else if (spawnPos.y < 0)
+                formation->_entryDir = EntryDirection::FROM_BOTTOM;
+            else if (spawnPos.x > winSize.width)
+                formation->_entryDir = EntryDirection::FROM_RIGHT;
+            else if (spawnPos.x < 0)
+                formation->_entryDir = EntryDirection::FROM_LEFT;
+            else
+                formation->_entryDir = EntryDirection::STATIC;
+
 
             _activeFormations.pushBack(formation);
         }

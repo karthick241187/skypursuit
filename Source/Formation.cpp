@@ -21,8 +21,11 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
     // Default values
     int numEnemies    = 15;
     f->_rotationSpeed = 30.0f;
-    f->_circleRadius  = f->_winSize.height * 0.25f;
+    f->_circleRadius  = std::min(f->_winSize.width, f->_winSize.height) * 0.35f;
+
     f->_stopX         = f->_winSize.width * 0.65f;
+    f->_stopY         = f->_winSize.height * 0.7f;
+
     f->_inTransition  = false;
 
     // Decide starting pattern and next pattern
@@ -48,19 +51,20 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
         slot.node = d;
         slot.node->retain();
         slot.inFormation = false;
-
-        slot.index  = i;
-        float delay = 0.0f;
+        slot.index       = i;
+        slot.phaseJitter = rand_minus1_1() * 0.2f;  // ✅ ONCE
 
         if (f->_pattern == FormationPattern::LINE)
         {
-            slot.pos = Vec2(f->_winSize.width + 100 + i * 30, f->_winSize.height / 2);
-            delay += 0.08f;
+            // MOB: Spaced trail with chaos
+            slot.pos = Vec2(f->_winSize.width + 100 + i * 70, f->_winSize.height / 2 + rand_minus1_1() * 40);
+            delay +=
+                0.15f;  // One by one                                    // ← Longer stagger = clear "one by one" feel
         }
         else
         {
             slot.pos = f->getPosition() + Vec2(rand_minus1_1() * 80, rand_minus1_1() * 80);
-            delay += 0.02f;  // or set to 0.0f for instant
+            delay += 0.02f;
         }
 
         slot.enterDelay = delay;
@@ -68,12 +72,6 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
 
         f->_slots.push_back(slot);
     }
-
-    // Set initial anchor position (can be overridden later)
-    f->setAnchorPosition(Vec2(f->_winSize.width + 200, f->_winSize.height / 2));
-
-    // Apply the correct offsets based on current pattern
-    f->applyPattern();
 
     // For non-LINE patterns: start enemies close to their final positions
     if (f->_pattern != FormationPattern::LINE)
@@ -85,7 +83,10 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
             slot.inFormation = false;  // let them settle smoothly
         }
     }
-
+    // Set initial anchor position (can be overridden later)
+    f->setAnchorPosition(Vec2(f->_winSize.width * 0.5f, f->_winSize.height + 200));
+    // Apply the correct offsets based on current pattern
+    f->applyPattern();
     f->scheduleUpdate();
     return f;
 }
@@ -94,22 +95,59 @@ void Formation::update(float dt)
     _time += dt;
 
     // Horizontal movement
-    if (_useStopX && !_stopped)
     {
-        float entrySpeed = 300.0f;
+        float speed = 300.0f;
 
-            _anchorPos.x -= entrySpeed * dt;  // what is going on here????????????
-
-        if (_anchorPos.x <= _stopX)
+        switch (_entryDir)
         {
-            _anchorPos.x = _stopX;
-            _stopped     = true;
+        case EntryDirection::FROM_RIGHT:
+            _anchorPos.x -= speed * dt;
+            if (_anchorPos.x <= _stopX)
+                _stopped = true;
+            break;
+
+        case EntryDirection::FROM_LEFT:
+            _anchorPos.x += speed * dt;
+            if (_anchorPos.x >= _stopX)
+                _stopped = true;
+            break;
+
+        case EntryDirection::FROM_TOP:
+            _anchorPos.y -= speed * dt;
+            if (_anchorPos.y <= _stopY)
+                _stopped = true;
+            break;
+
+        case EntryDirection::FROM_BOTTOM:
+            _anchorPos.y += speed * dt;
+            if (_anchorPos.y >= _stopY)
+                _stopped = true;
+            break;
+
+        case EntryDirection::STATIC:
+            _stopped = true;
+            break;
+        }
+
+        if (_stopped)
+        {
+            if (_entryDir == EntryDirection::FROM_RIGHT || _entryDir == EntryDirection::FROM_LEFT)
+                _anchorPos.x = _stopX;
+
+            if (_entryDir == EntryDirection::FROM_TOP || _entryDir == EntryDirection::FROM_BOTTOM)
+                _anchorPos.y = _stopY;
+
+            // 3️⃣ CLAMP AFTER STOP
+            auto winSize  = Director::getInstance()->getWinSize();
+            Vec2 halfSize = getFormationHalfSize();
+
+            _anchorPos.x = clampf(_anchorPos.x, halfSize.x, winSize.width - halfSize.x);
+
+            _anchorPos.y = clampf(_anchorPos.y, halfSize.y, winSize.height - halfSize.y);
         }
     }
 
-    // Vertical oscillation (NO DRIFT)
-    float y = _baseY + std::sin(_time * _floatFrequency) * _floatAmplitude;
-    setPosition(Vec2(_anchorPos.x, y));
+setPosition(_anchorPos);
 
     // Check for transition: if stopped and all in formation, switch pattern
     if (_stopped && !_inTransition)
@@ -123,10 +161,11 @@ void Formation::update(float dt)
                 break;
             }
         }
+
         if (allInFormation)
         {
-            _inTransition = true;      // Prevent repeated triggers
-            setPattern(_nextPattern);  // Triggers re-formation
+            _inTransition = true;
+            setPattern(_nextPattern);
         }
     }
 
@@ -161,19 +200,7 @@ void Formation::update(float dt)
         Vec2 rotatedOffset = s.offset;
         Vec2 wavedOffset   = s.offset;  // Start with base
 
-        if (_pattern == FormationPattern::LINE)
-        {
-            // DYNAMIC SINE WAVE: Continuous undulation!
-            float waveSpeed       = 0.6f;   // Cycles per second (1.5-2.5)
-            float waveAmp         = 50.0f;  // _winSize.height * 0.08f;  // Up/down distance (70-120)
-            float phaseMultiplier = 0.35f;
-
-            float phaseOffset = s.index * phaseMultiplier;  // Ripple phase per enemy (0.5-0.9)
-            float waveY       = sinf(_time * waveSpeed * M_PI * 2.0f + phaseOffset) * waveAmp;
-            wavedOffset.y += waveY;
-        }
-
-        else if (_pattern == FormationPattern::CIRCLE)
+        if (_pattern == FormationPattern::CIRCLE)
         {
             // Your existing rotation...
             float angleRad = AX_DEGREES_TO_RADIANS(_time * _rotationSpeed);
@@ -183,6 +210,8 @@ void Formation::update(float dt)
             float pulseSpeed = 1.2f;
             float pulseAmp   = 0.25f;
             float pulse      = 1.0f + pulseAmp * sinf(_time * pulseSpeed);
+            //    float angle      = i * angleStep + sinf(_time * 0.8f + i) * 10.0f;
+
             wavedOffset *= pulse;
         }
 
@@ -193,7 +222,7 @@ void Formation::update(float dt)
                              // for more curve)
         {
             Vec2 dir = target - s.pos;
-            if (dir.length() < 5.0f)
+            if (dir.length() < 10.0f)
             {
                 s.inFormation = true;
                 s.pos         = target;
@@ -201,7 +230,7 @@ void Formation::update(float dt)
             else
             {
                 dir.normalize();
-                s.pos += dir * 150 * dt;  // Speed / slow up for dynamic feel
+                s.pos += dir * 400 * dt;  // Speed / slow up for dynamic feel
             }
         }
         else
@@ -235,17 +264,17 @@ void Formation::applyPattern()
     if (_pattern == FormationPattern::LINE)
     {
         // Two parallel horizontal lines (7 + 8 enemies)
-        float spaceX         = 90.0f;
-        float lineSpacingY   = 200.0f;
+        float spaceY         = 90.0f;
+        float lineSpacingX   = 120.0f;
         int half             = num / 2;  // 7 on top, 8 on bottom
-        float formationWidth = (half - 1) * spaceX;
+        float formationWidth = (half - 1) * spaceY;
         Vec2 centerOffset(-formationWidth / 2, 0);
 
         for (int i = 0; i < num; i++)
         {
             int lineIndex    = i % half;
-            float x          = lineIndex * spaceX;
-            float y          = (i < half) ? -lineSpacingY / 2.0f : lineSpacingY / 2.0f;
+            float x          = lineIndex * spaceY;
+            float y          = (i < half) ? -lineSpacingX / 2.0f : lineSpacingX / 2.0f;
             _slots[i].offset = Vec2(x, y) + centerOffset;
         }
     }
@@ -262,11 +291,11 @@ void Formation::applyPattern()
     }
     else if (_pattern == FormationPattern::GRID)
     {
-        // Classic 5×3 grid (15 enemies)
-        int cols     = 5;
-        int rows     = 3;
-        float spaceX = 80.0f;
-        float spaceY = 90.0f;
+        // Classic 5 columns × 3 rows = 15 enemies — tight block
+        int cols     = 10;
+        int rows     = 8;
+        float spaceX = 35.0f;   // Horizontal spacing — tight but clear
+        float spaceY = 100.0f;  // Vertical spacing — good height
 
         float width  = (cols - 1) * spaceX;
         float height = (rows - 1) * spaceY;
@@ -278,22 +307,23 @@ void Formation::applyPattern()
             for (int c = 0; c < cols; c++)
             {
                 if (index >= num)
-                    return;
+                    break;
                 _slots[index].offset = Vec2(c * spaceX, r * spaceY) + centerOffset;
                 index++;
             }
         }
     }
-    else if (_pattern == FormationPattern::STAGGERED)  // or SNAKE
+    else if (_pattern == FormationPattern::STAGGERED)
     {
-        // Staggered rows (like bricks or snake)
+        //Rule of thumb:More rows than columns in portrait
         int cols     = 5;
-        int rows     = 3;
-        float spaceX = 80.0f;
+        int rows     = 10;
+        float spaceX =60.0f;
         float spaceY = 90.0f;
 
-        float width  = (cols - 1) * spaceX + spaceX * 0.5f;  // Extra half for stagger
-        float height = (rows - 1) * spaceY;
+        float staggerOffset = spaceX * 0.5f;
+        float width         = (cols - 1) * spaceX + staggerOffset;
+        float height        = (rows - 1) * spaceY;
         Vec2 centerOffset(-width / 2, -height / 2);
 
         int index = 0;
@@ -302,10 +332,11 @@ void Formation::applyPattern()
             for (int c = 0; c < cols; c++)
             {
                 if (index >= num)
-                    return;
+                    break;
                 float x = c * spaceX;
-                if (r % 2 == 1)  // Odd rows shifted right
-                    x += spaceX * 0.5f;
+                if (r % 2 == 1)  // Odd rows shifted
+                    x += staggerOffset;
+
                 _slots[index].offset = Vec2(x, r * spaceY) + centerOffset;
                 index++;
             }
@@ -329,4 +360,14 @@ void Formation::setMovementLimits(bool useStopX, float stopX)
 void Formation::setNextPattern(FormationPattern next)
 {
     _nextPattern = next;
+}
+Vec2 Formation::getFormationHalfSize()
+{
+    float maxX = 0, maxY = 0;
+    for (auto& s : _slots)
+    {
+        maxX = std::max(maxX, std::abs(s.offset.x));
+        maxY = std::max(maxY, std::abs(s.offset.y));
+    }
+    return Vec2(maxX, maxY);
 }

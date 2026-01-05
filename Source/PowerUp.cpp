@@ -52,6 +52,11 @@ void PowerUp::setupVisual()
     AXASSERT(!frameName.empty(), "PowerUp frameName EMPTY");
     initWithSpriteFrameName(frameName);
 
+
+    auto winSize = Director::getInstance()->getWinSize();
+    float scale  = winSize.width / 720.0f;  // assuming 720 design width
+    setScale(1.2f * scale);
+
     // setScale(1.5f);  // Make them pop!
 }
 
@@ -64,17 +69,19 @@ void PowerUp::setupPhysics()
     _body->setCollisionBitmask(0);             // No collision
     _body->setContactTestBitmask(PLAYER_BIT);  // Only detect contact with player
     setPhysicsBody(_body);
-    _body->setVelocity(Vec2(-75.0f, 0));
+    _body->setVelocity(Vec2(0, -120.0f));
 }
 
 void PowerUp::startFloatingAnimation()
 {
     // Gentle up/down float + slow spin
-    auto move = MoveBy::create(1.5f, Vec2(0, 20));
+    auto move = MoveBy::create(1.2f, Vec2(0, 30));
+
     auto seq  = Sequence::create(move, move->reverse(), nullptr);
     runAction(RepeatForever::create(seq));
 
-    runAction(RepeatForever::create(RotateBy::create(4.0f, 360)));
+ auto tilt = Sequence::create(RotateTo::create(0.6f, -5), RotateTo::create(0.6f, 5), nullptr);
+    runAction(RepeatForever::create(tilt));
 }
 
 void PowerUp::activate()

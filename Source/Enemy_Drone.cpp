@@ -30,7 +30,7 @@ bool Enemy_Drone::init()
         return false;
     } 
  
-    this->setRotation(-90.0f);
+   
    // setFlippedX(true);
     this->setScale(0.5f);
 
@@ -53,9 +53,12 @@ bool Enemy_Drone::init()
     setPhysicsBody(body);
 
     // create healkthbar
+
+    float offsetY = this->getContentSize().height * 0.6f;
+
     _healthBarBase = Sprite::createWithSpriteFrameName("heathBar_Red.png");
     _healthBarBase->setScale(0.3f);
-    _healthBarBase->setPosition(Vec2(0, this->getContentSize().height / 2 + 15));  // Above drone head
+    _healthBarBase->setPosition(Vec2(0, offsetY));
 
     addChild(this->_healthBarBase, 10);  // High z-order  heathBar_Red.png
 

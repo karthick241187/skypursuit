@@ -23,7 +23,7 @@ android {
         applicationId packageName
         minSdkVersion 21
         targetSdkVersion targetSdk
-        versionCode 8
+        versionCode 9
         versionName "1.0"
 
         externalNativeBuild {

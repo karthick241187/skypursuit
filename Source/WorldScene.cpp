@@ -36,7 +36,7 @@ bool WorldScene::init()
         return false;
 
     getPhysicsWorld()->setGravity(Vec2::ZERO);
- //   getPhysicsWorld()->setDebugDrawMask(0xffff);
+   // getPhysicsWorld()->setDebugDrawMask(0xffff);
 
     _visibleSize     = Director::getInstance()->getVisibleSize();  // later remove tihs.
     _winSize         = Director::getInstance()->getWinSize();
@@ -99,6 +99,10 @@ bool WorldScene::init()
     _EnterLabel->setPosition(Vec2(_visibleSize.width * 0.5, _visibleSize.height * 0.5));
     addChild(_EnterLabel, 10);
 
+    // Touch Input
+    _inputController = InputController::create();
+    addChild(_inputController);
+
     addPlayer();
     addUi();
     // Create and add the Score node
@@ -114,28 +118,20 @@ bool WorldScene::init()
 
     _state = GameState::INIT;
 
-    // Keyboard listener
-    _keyboardListener                = EventListenerKeyboard::create();
-    _keyboardListener->onKeyPressed  = AX_CALLBACK_2(WorldScene::onKeyPress, this);
-    _keyboardListener->onKeyReleased = AX_CALLBACK_2(WorldScene::onKeyRelease, this);
-    getEventDispatcher()->addEventListenerWithSceneGraphPriority(_keyboardListener, this);
-
-    // Touch listener
-    _touchListener                     = EventListenerTouchAllAtOnce::create();
-    _touchListener->onTouchesBegan     = AX_CALLBACK_2(WorldScene::onTouchBegan, this);
-    _touchListener->onTouchesMoved     = AX_CALLBACK_2(WorldScene::onTouchMoved, this);
-    _touchListener->onTouchesEnded     = AX_CALLBACK_2(WorldScene::onTouchEnded, this);
-    _touchListener->onTouchesCancelled = AX_CALLBACK_2(WorldScene::onTouchEnded, this);
-    getEventDispatcher()->addEventListenerWithSceneGraphPriority(_touchListener, this);
     return true;
 }
 void WorldScene::update(float dt)
 {
+    // 🔑 ALWAYS process input first
+    updateTouch(dt);
+
+    // Exit can also work in any state
+    if (_inputController->isExitRequested())
+        Director::getInstance()->end();
+
+    // 🔒 Only gameplay updates require RUNNING
     if (_state != GameState::RUNNING)
         return;
-
-    if (keyEscape)
-        Director::getInstance()->end();
 
     updateFiringTimer(dt);
     tryFire();
@@ -228,143 +224,14 @@ void WorldScene::handlePlayerPowerUpCollision(Node* playerNode, Node* powerupNod
     powerup->activate();
 }
 
-// ================== INPUT ==================//
-bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
-{
-    if ((_state == GameState::RESTARTING || _state == GameState::OVER))
-        return true;
-
-    // if (_state == GameState::OVER)
-    //{
-    //  //   restartGame();
-    //     return true;
-    // }
-
-    if (_state == GameState::INIT && _playerPlane)
-    {
-        _state = GameState::RUNNING;
-
-        // Enable player physics
-        if (_playerPlane)
-        {
-            AXLOG("Enabling player physics body");
-            _playerPlane->getPhysicsBody()->setEnabled(true);
-        }
-        // Hide "Touch to Start" label
-        if (_EnterLabel)
-            _EnterLabel->setVisible(false);
-
-        startFormation();
-    }
-
-    if (_state != GameState::RUNNING || !_playerPlane)
-        return false;
-
-    _touchActive  = true;
-    _lastTouchPos = touches[0]->getLocation();
- 
-
-    return true;
-}
-void WorldScene::onTouchMoved(const std::vector<Touch*>& touches, Event* event)
-{
-     
-    if (!_touchActive || !_playerPlane)
-        return;
-    float interia   = 0.9f;
-    Vec2 currentPos = touches[0]->getLocation();
-    Vec2 delta      = currentPos - _lastTouchPos;
-
-    Vec2 playerPos = _playerPlane->getPosition();
-    playerPos += delta * interia;
-
-    // Clamp inside screen
-    playerPos.x = clampf(playerPos.x, 80, _visibleSize.width - 80);
-    playerPos.y = clampf(playerPos.y, 80, _visibleSize.height - 80);
-
-    _playerPlane->setPosition(playerPos);
-
-    _lastTouchPos = currentPos;  // 🔑 IMPORTANT
-}
-
-void WorldScene::onTouchEnded(const std::vector<Touch*>& touches, Event*)
-{
-    _touchActive = false;
-}
-void WorldScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event* event)
-{
-    switch (keyCode)
-    {
-    case EventKeyboard::KeyCode::KEY_UP_ARROW:
-        keyUp = true;
-        break;
-    case EventKeyboard::KeyCode::KEY_DOWN_ARROW:
-        keyDown = true;
-        break;
-    case EventKeyboard::KeyCode::KEY_LEFT_ARROW:
-        keyLeft = true;
-        break;
-    case EventKeyboard::KeyCode::KEY_RIGHT_ARROW:
-        keyRight = true;
-        break;
-    case EventKeyboard::KeyCode::KEY_ESCAPE:
-        keyEscape = true;
-        break;
-
-    case EventKeyboard::KeyCode::KEY_ENTER:
-        if (_state == GameState::INIT && _playerPlane)
-        {
-            _state = GameState::RUNNING;
-            _playerPlane->getPhysicsBody()->setEnabled(true);
-            // Hide or remove the label
-            if (_EnterLabel)
-            {
-                _EnterLabel->setVisible(false);  // or _EnterLabel->removeFromParent();
-            }
-        }
-
-        // else if (_state == GameState::OVER)
-        //{  // ← ADD THIS
-        //     restartGame();
-        // }
-        break;
-        /* if (_state == GameState::OVER)
-           {
-               return;
-           }*/
-    default:
-        break;
-    }
-}
-void WorldScene::onKeyRelease(EventKeyboard::KeyCode keyCode, Event* event)
-{
-    switch (keyCode)
-    {
-    case EventKeyboard::KeyCode::KEY_UP_ARROW:
-        keyUp = false;
-        break;
-    case EventKeyboard::KeyCode::KEY_DOWN_ARROW:
-        keyDown = false;
-        break;
-    case EventKeyboard::KeyCode::KEY_LEFT_ARROW:
-        keyLeft = false;
-        break;
-    case EventKeyboard::KeyCode::KEY_RIGHT_ARROW:
-        keyRight = false;
-        break;
-    case EventKeyboard::KeyCode::KEY_ESCAPE:
-        keyEscape = false;
-        break;
-    }
-}
-
 // ================== COMBAT ==================
 void WorldScene::fireProjectiles()  // NORMAL mode
 {
     if (!_playerPlane)
         return;
 
-    fireSingleBullet(getPlayerMuzzlePosition(), 0.0f, ProjectileStyle::NORMAL);
+    fireSingleBullet(_playerPlane->getPosition(), 0.0f, ProjectileStyle::NORMAL);
+    //  drawcircle(getPlayerMuzzlePosition(), Color4F::RED);
     AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, ProjectileStyle style)
@@ -372,30 +239,19 @@ void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, Projecti
     if (!_playerPlane)
         return;
     auto bullet = Projectiles::create(style);
-    // bullet->setFlippedY(false);
-    bullet->setPosition(position);
-  //  bullet->setRotation(90.0f - AX_RADIANS_TO_DEGREES(angleRad));  // Optional: rotate to face direction
-
-    Size s = bullet->getContentSize();
-    s.width *= 0.2f;
-    s.height *= 0.3f;  // Adjust for the offset in the sprite
-    auto shape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT, Vec2::ZERO);
-    bullet->setPhysicsBody(createBody(shape, false, false, PROJECTILE_BIT, ENEMY_BIT | GROUND_BIT, ENEMY_BIT));
-
+    bullet->setPosition(position); 
+ 
     float vx = sin(angleRad) * PROJECTILE_SPEED;
     float vy = cos(angleRad) * PROJECTILE_SPEED;
 
     bullet->getPhysicsBody()->setVelocity(Vec2(vx, vy));
-
     bullet->getPhysicsBody()->setTag(PROJECTILE_TAG);
-
     addChild(bullet, 10);
     _torpedos.pushBack(bullet);
     AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
 {
-    Vec2 muzzlePos = getPlayerMuzzlePosition();
 
     float startAngle = -spreadAngle / 2.0f;
     float angleStep  = spreadAngle / (bulletCount - 1);
@@ -403,29 +259,29 @@ void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
     for (int i = 0; i < bulletCount; i++)
     {
         float angleRad = AX_DEGREES_TO_RADIANS(startAngle + i * angleStep);
-        fireSingleBullet(muzzlePos, angleRad, ProjectileStyle::SPREAD);
+        fireSingleBullet(_playerPlane->getPosition(), angleRad, ProjectileStyle::SPREAD);
     }
 
     AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireTriple()
 {
-    Vec2 muzzlePos = getPlayerMuzzlePosition();
+    Vec2 pos = _playerPlane->getPosition();
 
-    fireSingleBullet(muzzlePos, 0.0f, ProjectileStyle::TRIPLE);
-    fireSingleBullet(muzzlePos, AX_DEGREES_TO_RADIANS(15.0f), ProjectileStyle::TRIPLE);
-    fireSingleBullet(muzzlePos, AX_DEGREES_TO_RADIANS(-15.0f), ProjectileStyle::TRIPLE);
+    fireSingleBullet(pos, 0.0f, ProjectileStyle::TRIPLE);
+    fireSingleBullet(pos, AX_DEGREES_TO_RADIANS(15.0f), ProjectileStyle::TRIPLE);
+    fireSingleBullet(pos, AX_DEGREES_TO_RADIANS(-15.0f), ProjectileStyle::TRIPLE);
 
     AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.2f);
 }
 void WorldScene::fireDouble()
 {
-    Vec2 muzzlePos = getPlayerMuzzlePosition();
+    Vec2 pos = _playerPlane->getPosition();
 
     float offset = 20.0f * _playerPlane->getScaleX();
 
-    fireSingleBullet(muzzlePos + Vec2(-offset, 0), 0.0f, ProjectileStyle::DOUBLE);
-    fireSingleBullet(muzzlePos + Vec2(+offset, 0), 0.0f, ProjectileStyle::DOUBLE);
+    fireSingleBullet(pos + Vec2(-offset, 0), 0.0f, ProjectileStyle::DOUBLE);
+    fireSingleBullet(pos + Vec2(+offset, 0), 0.0f, ProjectileStyle::DOUBLE);
 
     AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
@@ -500,7 +356,7 @@ void WorldScene::spawnPowerUp(const Vec2& position, PowerUpType type)
     _powerUp = PowerUp::create(type);
     if (_powerUp)
     {
-       // AXLOG("PowerUp created and positioned at: %.0f, %.0f", position.x, position.y);
+        // AXLOG("PowerUp created and positioned at: %.0f, %.0f", position.x, position.y);
         _powerUpPos = position;
 
         this->addChild(_powerUp, 15);
@@ -623,21 +479,21 @@ void WorldScene::addUi()
         }
     });
 
-   /* _joystick = Layer::create();
+    /* _joystick = Layer::create();
 
-    addChild(_joystick, 10);
-    _joystick->setPosition(_visibleSize.width * 0.2f, _visibleSize.height * 0.2f);
+     addChild(_joystick, 10);
+     _joystick->setPosition(_visibleSize.width * 0.2f, _visibleSize.height * 0.2f);
 
-    auto joystick_base = Sprite::createWithSpriteFrameName("Joystick.png");
-    joystick_base->setScale(0.35f);
-    auto joystick_stick = Sprite::createWithSpriteFrameName("LargeHandleFilledGrey.png");
-    joystick_stick->setScale(0.35f);
-    joystick_stick->setName("stick");
+     auto joystick_base = Sprite::createWithSpriteFrameName("Joystick.png");
+     joystick_base->setScale(0.35f);
+     auto joystick_stick = Sprite::createWithSpriteFrameName("LargeHandleFilledGrey.png");
+     joystick_stick->setScale(0.35f);
+     joystick_stick->setName("stick");
 
-    _joystick->addChild(joystick_base);
-    _joystick->addChild(joystick_stick);
+     _joystick->addChild(joystick_base);
+     _joystick->addChild(joystick_stick);
 
-    _joystick->setContentSize(joystick_base->getContentSize());*/
+     _joystick->setContentSize(joystick_base->getContentSize());*/
 }
 void WorldScene::showGameOverUI()
 {
@@ -752,16 +608,7 @@ void WorldScene::updateLayer(_scrollLayer& layer, float dt)
         }
     }
 }
-Vec2 WorldScene::getPlayerMuzzlePosition() const
-{
-    Vec2 pos = _playerPlane->getPosition();
 
-    pos.x -= _playerPlane->getContentSize().width * _playerPlane->getScaleX() * 0.5f;
-
-    pos.y += _playerPlane->getContentSize().height * _playerPlane->getScaleY() * 0.5f;
-
-    return pos;
-}
 
 // ================== Formation ==================
 
@@ -778,7 +625,6 @@ void WorldScene::startFormation()
     _currentWave                     = 0;
     spawnNextWave();
 }
-
 void WorldScene::spawnNextWave()
 {
     _currentWave++;
@@ -799,39 +645,38 @@ void WorldScene::spawnNextWave()
 
     switch (_currentWave)
     {
-        case 1:
-        {
-            // Wave 1 — simple horizontal entry
-            _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE, 0.0f);
-            break;
-        }
+    case 1:
+    {
+        // Wave 1 — simple horizontal entry
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE, 0.0f);
+        break;
+    }
 
-        case 2:
-        {
-            // Wave 2 — line → circle transition
-            _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 0.0f);
-            break;
-        }
+    case 2:
+    {
+        // Wave 2 — line → circle transition
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 0.0f);
+        break;
+    }
 
-        case 3:
-        {
-            // Wave 3 — staggered drop from top
-            Vec2 topMiddle(winSize.width * 0.5f, winSize.height + 200);
+    case 3:
+    {
+        // Wave 3 — staggered drop from top
+        Vec2 topMiddle(winSize.width * 0.5f, winSize.height + 200);
 
-            _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED, 0.0f, 15, 0.6f,
-                                         topMiddle);
-            break;
-        }
+        _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED, 0.0f, 15, 0.6f,
+                                     topMiddle);
+        break;
+    }
 
-        case 4:
-        {
-            // Wave 4 — grid formation
-            _formationManager->spawnWave(FormationPattern::GRID, FormationPattern::GRID, 0.0f);
-            break;
-        }
+    case 4:
+    {
+        // Wave 4 — grid formation
+        _formationManager->spawnWave(FormationPattern::GRID, FormationPattern::GRID, 0.0f);
+        break;
+    }
     }
 }
-
 void WorldScene::createWaveLabel()
 {
     _waveLabel = Label::createWithSystemFont("Wave: 0", "Arial", 24);
@@ -847,7 +692,7 @@ void WorldScene::updateCleanup()
     // Remove nodes queued during physics contacts (enemies, projectiles, etc.)
     for (auto n : _nodesToRemove)
     {
-       // AXLOG("nodes to remove");
+        // AXLOG("nodes to remove");
         if (n && n->getParent())
             n->removeFromParent();
     }
@@ -893,20 +738,12 @@ void WorldScene::updatePlayer(float dt)
     // Player movement
     if (!_playerPlane)
         return;
+    float moveSpeed = 600.0f;  // tweak this
 
-    // state check removed
     Vec2 pos = _playerPlane->getPosition();
- 
 
-    float keySpeed = 200.0f * dt;
-    if (keyUp)
-        pos.y += keySpeed;
-    if (keyDown)
-        pos.y -= keySpeed;
-    if (keyLeft)
-        pos.x -= keySpeed;
-    if (keyRight)
-        pos.x += keySpeed;
+    Vec2 input = _inputController->getMoveDelta();
+    pos += input * moveSpeed * dt;
 
     pos.x = clampf(pos.x, 80, _visibleSize.width - 80);
     pos.y = clampf(pos.y, 80, _visibleSize.height - 80);
@@ -934,6 +771,26 @@ void WorldScene::updateFiringTimer(float dt)
     if (_fireTimer > 0.0f)
         _fireTimer -= dt;
 }
+void WorldScene::updateTouch(float dt)
+{  // 🔑 START GAME HANDLING
+    if (_state == GameState::INIT && _inputController->isStartRequested())
+    {
+        _inputController->consumeStartRequest();
+
+        _state = GameState::RUNNING;
+
+        if (_playerPlane)
+            _playerPlane->getPhysicsBody()->setEnabled(true);
+
+        if (_EnterLabel)
+            _EnterLabel->setVisible(false);
+
+        startFormation();
+    }
+
+    if (_state != GameState::RUNNING)
+        return;
+}
 
 // ================== Inspector ==================
 void WorldScene::onEnter()
@@ -945,4 +802,13 @@ void WorldScene::onExit()
 {
     ax::extension::Inspector::getInstance()->close();
     ax::Scene::onExit();
+}
+
+void WorldScene::drawcircle(Vec2 pos, Color4F color)
+{
+    auto circle = DrawNode::create();
+
+    circle->drawSolidCircle(pos, 20.0f, 90.0f, 15, color);
+
+    addChild(circle, 10);
 }

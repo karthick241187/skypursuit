@@ -15,11 +15,11 @@ bool Player_entity::init()
     // Call base class init first
     if (!Plane_BaseClass::init())  // <-- important
 
-    return false;
- 
-     this->setScale(0.9f);
+        return false;
+
+    this->setScale(0.9f);
     this->getContentSize();
- 
+
     auto moveUp   = MoveBy::create(.3f, Vec2(0, 6));
     auto moveDown = MoveBy::create(.2f, Vec2(0, -6));
     _swing        = RepeatForever::create(Sequence::create(moveUp, moveDown, NULL));
@@ -27,11 +27,9 @@ bool Player_entity::init()
     return true;
 }
 
-
-void Player_entity::idle() {
-
+void Player_entity::idle()
+{
     runAction(_swing);
-
 }
 
 void Player_entity::stop() {}

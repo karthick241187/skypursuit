@@ -12,6 +12,7 @@
 #include "audio/AudioEngine.h"
 #include "FormationManager.h"
 #include "GameEnums.h"
+#include "InputController.h"
 
 class PowerUp;
 class Player_entity;
@@ -39,10 +40,10 @@ public:  // BG Parallax
     {
         Sprite* s1;
         Sprite* s2;
-        Sprite* s3;  
+        Sprite* s3;
         float speed;
     };
- 
+
     _scrollLayer _Blue_Nebula;
     _scrollLayer _StarsSmall;
     _scrollLayer _StarsBig;
@@ -54,15 +55,12 @@ public:  // ================== EFFECTS ==================
     void showScorePopup(const Vec2& position, int points);
 
 public:  // ================== Formation / Waves ==================
-
     ax::Label* _waveLabel = nullptr;
     void createWaveLabel();
-
     void startFormation();
     void spawnNextWave();
 
-
-
+public:
     Formation* _formation;
     Formation* _formation2;
     FormationManager* _formationManager;
@@ -77,29 +75,10 @@ public:  // ================== Physics ==================
     bool isEnemy(Node* n);
     bool isProjectile(Node* n);
 
-public:  // ================== INPUT ==================//
-    EventListenerTouchAllAtOnce* _touchListener;
-    EventListenerKeyboard* _keyboardListener;
-
-public:  // keyboard
-    bool keyUp     = false;
-    bool keyDown   = false;
-    bool keyLeft   = false;
-    bool keyRight  = false;
-    bool keyEscape = false;
-
-public:  // Joystick
-    Vec2 _lastTouchPos;
-    bool _touchActive = false;
+   // ================== INPUT ==================//
+public:  //Touch
+    InputController* _inputController = nullptr;
  
-    Vec2 _targetPos;          // Where the player tapped
-    bool _hasTarget = false;  // Is there an active target?
-public:
-    bool onTouchBegan(const std::vector<Touch*>& touches, Event* event);
-    void onTouchMoved(const std::vector<Touch*>& touches, Event* event);
-    void onTouchEnded(const std::vector<Touch*>& touches, Event* event);
-    void onKeyPress(EventKeyboard::KeyCode keyCode, Event* event);
-    void onKeyRelease(EventKeyboard::KeyCode keyCode, Event* event);
 
 public:  // ================== UPDATE ==================
     void updateCleanup();
@@ -109,6 +88,8 @@ public:  // ================== UPDATE ==================
     void updatePlayer(float dt);
     void updatePowerUps(float dt);
     void updateFiringTimer(float dt);
+
+    void updateTouch(float dt);
 
 public:  // ================== Collision ==================
     void handleProjectileEnemyCollision(Node* a, Node* b);
@@ -173,10 +154,11 @@ public:  // ================== HELPERS ==================
     void addTrees();
     void addScore(int delta);
     void updateLayer(_scrollLayer& layer, float dt);
+    void drawcircle(Vec2 pos, Color4F color);
 
     Vec2 getPlayerMuzzlePosition() const;
 
 public:  // ================== Inspector ==================
-          virtual void onEnter() override;
-          virtual void onExit() override;
+    virtual void onEnter() override;
+    virtual void onExit() override;
 };

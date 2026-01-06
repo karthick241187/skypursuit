@@ -49,9 +49,21 @@ bool Projectiles::initWithStyle(ProjectileStyle style)
 
     // Sprite Creation
     auto bullet = Sprite::createWithSpriteFrameName(frameName);
-    bullet->setAnchorPoint(Vec2(0.5f, 0.5f));
-    bullet->setPosition(bullet->getContentSize() * 0.5f);
-    this->setContentSize(bullet->getContentSize());
+
+    this->setContentSize(bullet->getContentSize() / 2);
+    this->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
+    bullet->setPosition(this->getContentSize() / 2);
+    auto body = PhysicsBody::createBox(this->getContentSize()/2);
+
+    body->setCategoryBitmask(PROJECTILE_BIT);
+    body->setCollisionBitmask(ENEMY_BIT);
+    body->setContactTestBitmask(ENEMY_BIT);
+
+
+    this->setPhysicsBody(body);
+
     addChild(bullet, 20);
+ 
+
     return true;
 }

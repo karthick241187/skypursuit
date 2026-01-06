@@ -3,6 +3,7 @@
 #include "axmol.h"
 
 #include "GameEnums.h"
+#include "Settings.h"
 
 USING_NS_AX;
 

@@ -4,6 +4,8 @@
 #include "WorldScene.h"
 #include "Inspector/Inspector.h"
 #include "imgui/ImGuiPresenter.h"
+#include "AdManager.h"
+
 USING_NS_AX;
 
 // float speed     = 2.0f;
@@ -17,6 +19,8 @@ bool WelcomeScene::init()
     if (!Scene::init())
         return false;
 
+ 
+    AdManager::showBanner();
     _visibleSize = Director::getInstance()->getVisibleSize();
     Vec2 origin  = Director::getInstance()->getVisibleOrigin();
 

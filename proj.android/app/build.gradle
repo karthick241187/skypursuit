@@ -117,6 +117,8 @@ android.applicationVariants.configureEach { variant ->
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(':libaxmol')
+    implementation 'com.google.android.gms:play-services-ads:23.0.0'
+
 }
 
 project.afterEvaluate {

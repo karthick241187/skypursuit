@@ -4,22 +4,16 @@
 #include "Enemy_Drone.h"
 #include "GameEnums.h"
 
-enum class FormationPattern
-{
-    GRID,
-    SNAKE,
-    STAGGERED,
-    LINE,
-    V,
-    CIRCLE,
-    WAVE
-};
+class FormationManager;
 
 class Formation : public ax::Node
 {
 public:
-    static Formation* create(ax::Node* parent, FormationPattern pattern);
+    static Formation* create(ax::Node* parent, FormationPattern pattern, FormationManager* manager, int waveId);
+    FormationManager* manager = nullptr;
+    int getEnemyCount() const { return (int)_slots.size(); }
 
+    int waveId = -1;
     virtual void update(float dt) override;
     void setPattern(FormationPattern pattern);
     void applyPattern();
@@ -57,9 +51,9 @@ private:  // struct
         ax::Node* node = nullptr;
         ax::Vec2 offset;  // final position in formation
         ax::Vec2 pos;     // current world position
-        bool inFormation = false;
-        float enterDelay = 0.0f;
-        int index = 0;  // ← NEW: For per-enemy wave phase
+        bool inFormation  = false;
+        float enterDelay  = 0.0f;
+        int index         = 0;  // ← NEW: For per-enemy wave phase
         float phaseJitter = 0.0f;
     };
 

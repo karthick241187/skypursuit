@@ -1,8 +1,9 @@
 #include "Formation.h"
 #include <cmath>
+#include "FormationManager.h"
 
 USING_NS_AX;
-Formation* Formation::create(Node* parent, FormationPattern pattern)
+Formation* Formation::create(Node* parent, FormationPattern pattern, FormationManager* manager, int waveId)
 {
     AXLOG("CREATE() pattern = %d", (int)pattern);
 
@@ -12,6 +13,8 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
         delete f;
         return nullptr;
     }
+    f->manager = manager;  // ✅ SET FIRST
+    f->waveId  = waveId;   // 🔑 SET BEFORE ENEMIES
 
     f->autorelease();
     parent->addChild(f);
@@ -23,10 +26,10 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
     f->_rotationSpeed = 30.0f;
     f->_circleRadius  = std::min(f->_winSize.width, f->_winSize.height) * 0.35f;
 
-    f->_stopX         = f->_winSize.width * 0.65f;
-    f->_stopY         = f->_winSize.height * 0.7f;
+    f->_stopX = f->_winSize.width * 0.65f;
+    f->_stopY = f->_winSize.height * 0.7f;
 
-    f->_inTransition  = false;
+    f->_inTransition = false;
 
     // Decide starting pattern and next pattern
     if (pattern == FormationPattern::LINE)
@@ -44,7 +47,10 @@ Formation* Formation::create(Node* parent, FormationPattern pattern)
     float delay = 0.0f;
     for (int i = 0; i < numEnemies; i++)
     {
-        auto d = Enemy_Drone::create();
+        auto d              = Enemy_Drone::create();
+        d->formationManager = f->manager;  // 🔑 hook enemy → manager
+        d->waveId           = f->waveId;   // 🔑 TAG ENEMY
+
         parent->addChild(d, 15);
 
         Slot slot;
@@ -147,7 +153,7 @@ void Formation::update(float dt)
         }
     }
 
-setPosition(_anchorPos);
+    setPosition(_anchorPos);
 
     // Check for transition: if stopped and all in formation, switch pattern
     if (_stopped && !_inTransition)
@@ -315,10 +321,10 @@ void Formation::applyPattern()
     }
     else if (_pattern == FormationPattern::STAGGERED)
     {
-        //Rule of thumb:More rows than columns in portrait
+        // Rule of thumb:More rows than columns in portrait
         int cols     = 5;
         int rows     = 10;
-        float spaceX =60.0f;
+        float spaceX = 60.0f;
         float spaceY = 90.0f;
 
         float staggerOffset = spaceX * 0.5f;

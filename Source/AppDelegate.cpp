@@ -1,7 +1,7 @@
 #include "AppDelegate.h"
 #include "SplashScene.h"
 #include "WelcomeScene.h"
-#include "GameScene.h"
+ 
 
 #define USE_AUDIO_ENGINE 1
 

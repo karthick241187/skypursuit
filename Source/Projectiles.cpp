@@ -31,19 +31,19 @@ bool Projectiles::initWithStyle(ProjectileStyle style)
         break;
 
     case ProjectileStyle::SPREAD:
-        frameName = "04.png";
-        break;
-
-    case ProjectileStyle::TRIPLE:
         frameName = "02.png";
         break;
 
-    case ProjectileStyle::DOUBLE:
+    case ProjectileStyle::TRIPLE:
         frameName = "03.png";
         break;
 
+    case ProjectileStyle::DOUBLE:
+        frameName = "05.png";
+        break;
+
     case ProjectileStyle::RAPID:
-        frameName = "13.png";
+        frameName = "08.png";
         break;
     }
 

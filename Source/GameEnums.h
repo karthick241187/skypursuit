@@ -59,3 +59,13 @@ enum class LevelPhase
     BOSS,
     COMPLETE
 };
+enum class FormationPattern
+{
+    GRID,
+    SNAKE,
+    STAGGERED,
+    LINE,
+    V,
+    CIRCLE,
+    WAVE
+};

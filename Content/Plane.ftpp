@@ -6,32 +6,92 @@
   "images": [
     {
       "name": "01.png",
-      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/01.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/01.png",
       "folder": ""
     },
     {
       "name": "02.png",
-      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/02.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/02.png",
       "folder": ""
     },
     {
       "name": "03.png",
-      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/03.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/03.png",
       "folder": ""
     },
     {
       "name": "04.png",
-      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/04.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/04.png",
+      "folder": ""
+    },
+    {
+      "name": "05.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/05.png",
+      "folder": ""
+    },
+    {
+      "name": "06.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/06.png",
+      "folder": ""
+    },
+    {
+      "name": "07.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/07.png",
+      "folder": ""
+    },
+    {
+      "name": "08.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/08.png",
+      "folder": ""
+    },
+    {
+      "name": "09.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/09.png",
+      "folder": ""
+    },
+    {
+      "name": "10.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/10.png",
+      "folder": ""
+    },
+    {
+      "name": "11.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/11.png",
+      "folder": ""
+    },
+    {
+      "name": "12.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/12.png",
       "folder": ""
     },
     {
       "name": "13.png",
-      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/13.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/13.png",
+      "folder": ""
+    },
+    {
+      "name": "14.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/14.png",
+      "folder": ""
+    },
+    {
+      "name": "21.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/21.png",
+      "folder": ""
+    },
+    {
+      "name": "21_2.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/21_2.png",
       "folder": ""
     },
     {
       "name": "33.png",
-      "path": "D:/dev/sprites_-_lasers_bullets_1_66v2.5/Laser Sprites/33.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/33.png",
+      "folder": ""
+    },
+    {
+      "name": "33_2.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/33_2.png",
       "folder": ""
     },
     {
@@ -105,21 +165,6 @@
       "folder": ""
     },
     {
-      "name": "Joystick.png",
-      "path": "D:/dev/Assets/GUI Collectins/VirtualJoystickPack/Joystick.png",
-      "folder": ""
-    },
-    {
-      "name": "LargeHandleFilledGrey.png",
-      "path": "D:/dev/Assets/GUI Collectins/VirtualJoystickPack/LargeHandleFilledGrey.png",
-      "folder": ""
-    },
-    {
-      "name": "Menu.png",
-      "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Banner/Menu.png",
-      "folder": ""
-    },
-    {
       "name": "Nebula Blue_720.png",
       "path": "D:/dev/Assets/Bg Collections/Nebula Blue_720.png",
       "folder": ""
@@ -185,28 +230,28 @@
       "folder": ""
     },
     {
-      "name": "Ship_1_A_Small_NoLight.png",
-      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/NoLight/Small/Ship_1_A_Small_NoLight.png",
+      "name": "Ship_1_A_Small.png",
+      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/Base/Small/Ship_1_A_Small.png",
       "folder": ""
     },
     {
-      "name": "Ship_1_B_Small_NoLight.png",
-      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/NoLight/Small/Ship_1_B_Small_NoLight.png",
+      "name": "Ship_1_B_Small.png",
+      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/Base/Small/Ship_1_B_Small.png",
       "folder": ""
     },
     {
-      "name": "Ship_1_C_Small_NoLight.png",
-      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/NoLight/Small/Ship_1_C_Small_NoLight.png",
+      "name": "Ship_1_C_Small.png",
+      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/Base/Small/Ship_1_C_Small.png",
       "folder": ""
     },
     {
-      "name": "Ship_1_D_Small_NoLight.png",
-      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/NoLight/Small/Ship_1_D_Small_NoLight.png",
+      "name": "Ship_1_D_Small.png",
+      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/Base/Small/Ship_1_D_Small.png",
       "folder": ""
     },
     {
-      "name": "Ship_1_E_Small_NoLight.png",
-      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/NoLight/Small/Ship_1_E_Small_NoLight.png",
+      "name": "Ship_1_E_Small.png",
+      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/Base/Small/Ship_1_E_Small.png",
       "folder": ""
     },
     {
@@ -255,26 +300,6 @@
       "folder": ""
     },
     {
-      "name": "background_1.png",
-      "path": "D:/dev/Assets/Bg Collections/Enjl-Starry Space Background/Enjl-Starry Space Background/background_1.png",
-      "folder": ""
-    },
-    {
-      "name": "background_2.png",
-      "path": "D:/dev/Assets/Bg Collections/Enjl-Starry Space Background/Enjl-Starry Space Background/background_2.png",
-      "folder": ""
-    },
-    {
-      "name": "background_3.png",
-      "path": "D:/dev/Assets/Bg Collections/Enjl-Starry Space Background/Enjl-Starry Space Background/background_3.png",
-      "folder": ""
-    },
-    {
-      "name": "background_4.png",
-      "path": "D:/dev/Assets/Bg Collections/Enjl-Starry Space Background/Enjl-Starry Space Background/background_4.png",
-      "folder": ""
-    },
-    {
       "name": "button_clicked.png",
       "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Buttons/button_clicked.png",
       "folder": ""
@@ -282,11 +307,6 @@
     {
       "name": "button_normal.png",
       "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Buttons/button_normal.png",
-      "folder": ""
-    },
-    {
-      "name": "circle.png",
-      "path": "D:/dev/plane_pack (1)/GUI/button/circle.png",
       "folder": ""
     },
     {
@@ -335,11 +355,6 @@
       "folder": ""
     },
     {
-      "name": "fire_ball_1.png",
-      "path": "D:/dev/plane_pack (1)/planes/torpedo/fire_ball_1.png",
-      "folder": ""
-    },
-    {
       "name": "fire_ball_blue.png",
       "path": "D:/dev/plane_pack (1)/planes/torpedo/fire_ball_blue.png",
       "folder": ""
@@ -372,11 +387,6 @@
     {
       "name": "replay.png",
       "path": "D:/dev/plane_pack (1)/GUI/icons_set/icons_128/replay.png",
-      "folder": ""
-    },
-    {
-      "name": "sky_color_top.png",
-      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/sky_color_top.png",
       "folder": ""
     },
     {

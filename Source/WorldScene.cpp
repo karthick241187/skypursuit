@@ -36,7 +36,7 @@ bool WorldScene::init()
         return false;
 
     getPhysicsWorld()->setGravity(Vec2::ZERO);
-    getPhysicsWorld()->setDebugDrawMask(0xffff);
+ //   getPhysicsWorld()->setDebugDrawMask(0xffff);
 
     _visibleSize     = Director::getInstance()->getVisibleSize();  // later remove tihs.
     _winSize         = Director::getInstance()->getWinSize();
@@ -80,7 +80,7 @@ bool WorldScene::init()
         // Stack THREE tiles
         layer.s1->setPosition(Vec2(0, 0));
         layer.s2->setPosition(Vec2(0, h));
-        layer.s3->setPosition(Vec2(0, 2 * h));        
+        layer.s3->setPosition(Vec2(0, 2 * h));
 
         layer.speed = speed;
 
@@ -260,62 +260,36 @@ bool WorldScene::onTouchBegan(const std::vector<Touch*>& touches, Event* event)
     if (_state != GameState::RUNNING || !_playerPlane)
         return false;
 
-    for (auto touch : touches)
-    {
-        int id   = touch->getID();
-        Vec2 pos = touch->getLocation();
-
-        _activeTouches[id] = pos;
-
-        // ✅ CLAMP JOYSTICK BASE POSITION
-        Vec2 clampedPos = pos;
-        clampedPos.x    = clampf(pos.x, 50.0f, _visibleSize.width - 50.0f);
-        clampedPos.y    = clampf(pos.y, 50.0f, _visibleSize.height - 50.0f);
-
-        _joystick->setPosition(clampedPos);
-        _joystickDir = Vec2::ZERO;
-    }
-    /*  if (_fireMode == FireMode::SPREAD)
-          fireBulletRain(5, 60.0f);
-      else
-          fireProjectiles();*/
+    _touchActive  = true;
+    _lastTouchPos = touches[0]->getLocation();
+ 
 
     return true;
 }
 void WorldScene::onTouchMoved(const std::vector<Touch*>& touches, Event* event)
 {
-    if (_state != GameState::RUNNING || !_playerPlane)
+     
+    if (!_touchActive || !_playerPlane)
         return;
+    float interia   = 0.9f;
+    Vec2 currentPos = touches[0]->getLocation();
+    Vec2 delta      = currentPos - _lastTouchPos;
 
-    for (auto touch : touches)
-    {
-        Vec2 pos = touch->getLocation();
+    Vec2 playerPos = _playerPlane->getPosition();
+    playerPos += delta * interia;
 
-        Vec2 basePos = _joystick->getPosition();
-        Vec2 dir     = pos - basePos;
+    // Clamp inside screen
+    playerPos.x = clampf(playerPos.x, 80, _visibleSize.width - 80);
+    playerPos.y = clampf(playerPos.y, 80, _visibleSize.height - 80);
 
-        float dist = dir.length();
-        if (dist > _joystickRadius)
-        {
-            dir.normalize();
-            dir *= _joystickRadius;
-        }
+    _playerPlane->setPosition(playerPos);
 
-        _joystick->getChildByName("stick")->setPosition(dir);
-        _joystickDir = dir / _joystickRadius;
-    }
+    _lastTouchPos = currentPos;  // 🔑 IMPORTANT
 }
 
 void WorldScene::onTouchEnded(const std::vector<Touch*>& touches, Event*)
 {
-    for (auto touch : touches)
-    {
-        int id = touch->getID();
-        _activeTouches.erase(id);
-    }
-
-    _joystick->getChildByName("stick")->setPosition(Vec2::ZERO);
-    _joystickDir = Vec2::ZERO;
+    _touchActive = false;
 }
 void WorldScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event* event)
 {
@@ -398,10 +372,9 @@ void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, Projecti
     if (!_playerPlane)
         return;
     auto bullet = Projectiles::create(style);
-   // bullet->setFlippedY(false);
+    // bullet->setFlippedY(false);
     bullet->setPosition(position);
-     bullet->setRotation(90.0f - AX_RADIANS_TO_DEGREES(angleRad));  // Optional: rotate to face direction
-                                                               
+  //  bullet->setRotation(90.0f - AX_RADIANS_TO_DEGREES(angleRad));  // Optional: rotate to face direction
 
     Size s = bullet->getContentSize();
     s.width *= 0.2f;
@@ -433,7 +406,7 @@ void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
         fireSingleBullet(muzzlePos, angleRad, ProjectileStyle::SPREAD);
     }
 
-AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireTriple()
 {
@@ -443,7 +416,7 @@ void WorldScene::fireTriple()
     fireSingleBullet(muzzlePos, AX_DEGREES_TO_RADIANS(15.0f), ProjectileStyle::TRIPLE);
     fireSingleBullet(muzzlePos, AX_DEGREES_TO_RADIANS(-15.0f), ProjectileStyle::TRIPLE);
 
-AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.2f);
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.2f);
 }
 void WorldScene::fireDouble()
 {
@@ -454,7 +427,7 @@ void WorldScene::fireDouble()
     fireSingleBullet(muzzlePos + Vec2(-offset, 0), 0.0f, ProjectileStyle::DOUBLE);
     fireSingleBullet(muzzlePos + Vec2(+offset, 0), 0.0f, ProjectileStyle::DOUBLE);
 
-AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
+    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::tryFire()
 {
@@ -527,7 +500,7 @@ void WorldScene::spawnPowerUp(const Vec2& position, PowerUpType type)
     _powerUp = PowerUp::create(type);
     if (_powerUp)
     {
-        AXLOG("PowerUp created and positioned at: %.0f, %.0f", position.x, position.y);
+       // AXLOG("PowerUp created and positioned at: %.0f, %.0f", position.x, position.y);
         _powerUpPos = position;
 
         this->addChild(_powerUp, 15);
@@ -555,7 +528,7 @@ void WorldScene::spawnExplosion(const Vec2& pos)
 void WorldScene::showScorePopup(const Vec2& position, int points)
 {
     // "+100" popup using BMFont for perfect match with your Score HUD
-    std::string pointsStr = StringUtils::format("+%d", points);
+    std::string pointsStr = StringUtils::format("%d", points);
     auto popupLabel       = Label::createWithBMFont("font.fnt", pointsStr);  // Matches your Score.fnt
     if (!popupLabel)
     {
@@ -650,7 +623,7 @@ void WorldScene::addUi()
         }
     });
 
-    _joystick = Layer::create();
+   /* _joystick = Layer::create();
 
     addChild(_joystick, 10);
     _joystick->setPosition(_visibleSize.width * 0.2f, _visibleSize.height * 0.2f);
@@ -664,7 +637,7 @@ void WorldScene::addUi()
     _joystick->addChild(joystick_base);
     _joystick->addChild(joystick_stick);
 
-    _joystick->setContentSize(joystick_base->getContentSize());
+    _joystick->setContentSize(joystick_base->getContentSize());*/
 }
 void WorldScene::showGameOverUI()
 {
@@ -779,7 +752,6 @@ void WorldScene::updateLayer(_scrollLayer& layer, float dt)
         }
     }
 }
-
 Vec2 WorldScene::getPlayerMuzzlePosition() const
 {
     Vec2 pos = _playerPlane->getPosition();
@@ -792,19 +764,81 @@ Vec2 WorldScene::getPlayerMuzzlePosition() const
 }
 
 // ================== Formation ==================
+
 void WorldScene::startFormation()
 {
     _formationManager = FormationManager::create(this);
     this->addChild(_formationManager);
 
+    // 🔑 CREATE LABEL FIRST
+    createWaveLabel();
+
+    // 🔑 IMPLEMENTATION OF onWaveCleared
+    _formationManager->onWaveCleared = [this]() { this->spawnNextWave(); };
+    _currentWave                     = 0;
+    spawnNextWave();
+}
+
+void WorldScene::spawnNextWave()
+{
+    _currentWave++;
+
+    if (_waveLabel)
+        _waveLabel->setString("Wave: " + std::to_string(_currentWave));
+
+    AXLOG("=== Spawning Wave %d ===", _currentWave);
+    AXLOG(">>> spawnNextWave CALLED, wave = %d", _currentWave);
+
+    if (_currentWave > TOTAL_WAVES)
+    {
+        //  spawnBoss();
+        return;
+    }
+
     auto winSize = Director::getInstance()->getWinSize();
 
-    // Right side normal wave
-    _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 2.0f);
+    switch (_currentWave)
+    {
+        case 1:
+        {
+            // Wave 1 — simple horizontal entry
+            _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE, 0.0f);
+            break;
+        }
 
-    // Top middle drop
-    Vec2 topMiddle = Vec2(winSize.width * 0.5f, winSize.height + 200);
-    _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED, 18.0f, 15, 0.6f, topMiddle);
+        case 2:
+        {
+            // Wave 2 — line → circle transition
+            _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 0.0f);
+            break;
+        }
+
+        case 3:
+        {
+            // Wave 3 — staggered drop from top
+            Vec2 topMiddle(winSize.width * 0.5f, winSize.height + 200);
+
+            _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED, 0.0f, 15, 0.6f,
+                                         topMiddle);
+            break;
+        }
+
+        case 4:
+        {
+            // Wave 4 — grid formation
+            _formationManager->spawnWave(FormationPattern::GRID, FormationPattern::GRID, 0.0f);
+            break;
+        }
+    }
+}
+
+void WorldScene::createWaveLabel()
+{
+    _waveLabel = Label::createWithSystemFont("Wave: 0", "Arial", 24);
+    _waveLabel->setPosition(Vec2(100, Director::getInstance()->getWinSize().height - 40));
+    _waveLabel->setAnchorPoint(Vec2(0, 1));
+    _waveLabel->setColor(Color3B::YELLOW);
+    this->addChild(_waveLabel, 100);
 }
 
 // ================== UPDATE ==================
@@ -813,7 +847,7 @@ void WorldScene::updateCleanup()
     // Remove nodes queued during physics contacts (enemies, projectiles, etc.)
     for (auto n : _nodesToRemove)
     {
-        AXLOG("nodes to remove");
+       // AXLOG("nodes to remove");
         if (n && n->getParent())
             n->removeFromParent();
     }
@@ -862,8 +896,7 @@ void WorldScene::updatePlayer(float dt)
 
     // state check removed
     Vec2 pos = _playerPlane->getPosition();
-    // Move player based on joystick direction
-    pos += _joystickDir * _planeMoveSpeed * dt;
+ 
 
     float keySpeed = 200.0f * dt;
     if (keyUp)

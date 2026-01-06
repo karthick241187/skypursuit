@@ -29,7 +29,7 @@ public:
     Player_entity* _playerPlane;
     //keyboard interface
 private:
-    ax::Sprite* _ground[2];
+    ax::Sprite* _ground[3];
 
     public: //inspector
    /* virtual void onEnter() override;

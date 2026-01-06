@@ -21,7 +21,7 @@ bool Enemy_Drone::init()
 
     char letter = 'A' + ax::RandomHelper::random_int(0, 4);
     char shipName[64];
-    sprintf(shipName, "Ship_1_%c_Small_NoLight.png", letter);
+    sprintf(shipName, "Ship_1_%c_Small.png", letter);
  
 
     if (!Sprite::initWithSpriteFrameName(shipName))
@@ -79,7 +79,9 @@ bool Enemy_Drone::init()
     scheduleUpdate();
     return true;
 }
+
 void Enemy_Drone::shoot() {};
+
 void Enemy_Drone::onHit() {
     //// Optional: flash white on hit
     // this->runAction(TintTo::create(0.05f, 255, 100, 100));
@@ -88,7 +90,9 @@ void Enemy_Drone::onHit() {
     //// Play hit sound
     // AudioEngine::play2d("sfx_Laser_Hit.wav");
 };
+
 void Enemy_Drone::update(float dt) {};
+
 void Enemy_Drone::takeDamage(float damage)
 {
     if (_isDying)
@@ -123,6 +127,13 @@ void Enemy_Drone::takeDamage(float damage)
         if (auto body = getPhysicsBody())
             body->setEnabled(false);
 
+            // 🔑 REPORT DEATH EXACTLY ONCE
+        if (!_reportedDeath && formationManager)
+        {
+            _reportedDeath = true;
+            formationManager->onEnemyDestroyed(waveId);
+        }
+
         // Play explosion sound
         AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 
@@ -130,8 +141,8 @@ void Enemy_Drone::takeDamage(float damage)
         if (auto scene = dynamic_cast<WorldScene*>(getScene()))
         {
             scene->spawnExplosion(getPosition());
-            // === POWER-UP DROP (20% chance) ===
-            float dropChance = 0.2f;  // 20% chance — adjust as needed!
+            // === POWER-UP DROP (10% chance) ===
+            float dropChance = 0.25f;  // 20% chance — adjust as needed!
             if (rand_0_1() < dropChance)
             {
                 // Random power-up type
@@ -140,6 +151,16 @@ void Enemy_Drone::takeDamage(float damage)
 
                 scene->spawnPowerUp(getPosition(), type);
             }
+        }
+        if (formationManager)
+        {
+          //  AXLOG("Enemy_Drone died, reporting to FormationManager (waveId=%d)", waveId);
+
+            formationManager->onEnemyDestroyed(waveId);
+        }
+        else
+        {
+            AXLOG("ERROR: formationManager is NULL");
         }
         // DEATH ANIMATION — CORRECT WAY
         this->runAction(Sequence::create(

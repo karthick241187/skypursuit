@@ -55,6 +55,9 @@ public:  // ================== EFFECTS ==================
 
 public:  // ================== Formation / Waves ==================
 
+    ax::Label* _waveLabel = nullptr;
+    void createWaveLabel();
+
     void startFormation();
     void spawnNextWave();
 
@@ -86,10 +89,9 @@ public:  // keyboard
     bool keyEscape = false;
 
 public:  // Joystick
-    Layer* _joystick = nullptr;
-    Vec2 _joystickDir;              // normalized direction
-    float _joystickRadius = 50.0f;  // max distance stick can move from base
-    std::map<int, Vec2> _activeTouches;
+    Vec2 _lastTouchPos;
+    bool _touchActive = false;
+ 
     Vec2 _targetPos;          // Where the player tapped
     bool _hasTarget = false;  // Is there an active target?
 public:

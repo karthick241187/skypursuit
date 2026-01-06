@@ -94,21 +94,21 @@ void PowerUp::activate()
     {
     case PowerUpType::SPREAD_FIRE:
         scene->applyFireMode(FireMode::SPREAD, 10.0f);
-        AudioEngine::play2d("sfx_Laser_Normal_D");
+        //AudioEngine::play2d(" ");
         break;
 
     case PowerUpType::TRIPLE_SHOT:
         scene->applyFireMode(FireMode::TRIPLE, 12.0f);
-        AudioEngine::play2d("sfx_Laser_Normal_D");
+      //  AudioEngine::play2d("sfx_Laser_Normal_D");
         break;
 
     case PowerUpType::RAPID_FIRE:
         scene->applyFireMode(FireMode::RAPID, 10.0f);
-        AudioEngine::play2d("sfx_Laser_Normal_D");
+      //  AudioEngine::play2d("sfx_Laser_Normal_D");
         break;
     case PowerUpType::DOUBLE_SHOT:
         scene->applyFireMode(FireMode::DOUBLE, 10.0f);
-        AudioEngine::play2d("sfx_Laser_Normal_D");
+     //   AudioEngine::play2d("sfx_Laser_Normal_D");
         break;
     }
 

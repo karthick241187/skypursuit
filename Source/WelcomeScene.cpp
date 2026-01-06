@@ -25,51 +25,32 @@ bool WelcomeScene::init()
     _MenuMusicID = AudioEngine::play2d("WelcomeScreen_Theme.mp3", true);  // true = loop
     AudioEngine::setVolume(_MenuMusicID, 0.5f);
 
-    // Add background
+    _ground[0] = Sprite::createWithSpriteFrameName("Nebula Blue_720.png");
+    _ground[1] = Sprite::createWithSpriteFrameName("Nebula Blue_720.png");
+    _ground[2] = Sprite::createWithSpriteFrameName("Nebula Blue_720.png");
 
-    auto sky_color_top = Sprite::createWithSpriteFrameName("sky_color_top.png");
-    sky_color_top->setAnchorPoint(Vec2(0.5f, 0));  // bottom cente
-    sky_color_top->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
-    // Calculate scale to fill width and height
-    float scaleX = _visibleSize.width / sky_color_top->getContentSize().width;
-    float scaleY = _visibleSize.height / sky_color_top->getContentSize().height;
-    sky_color_top->setScale(scaleX, scaleY);
-    addChild(sky_color_top);  // topmost layer
+    float scale = _visibleSize.width / _ground[0]->getContentSize().width;
 
-    auto midground_cloud = Sprite::createWithSpriteFrameName("background_1.png");
-    midground_cloud->setAnchorPoint(Vec2(0.5f, 0));  // bottom cente
-    midground_cloud->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
-    addChild(midground_cloud);  // topmost layer
+    for (int i = 0; i < 3; i++)
+    {
+        _ground[i]->setScale(scale);
+    }
 
-    auto foreground_mountains = Sprite::createWithSpriteFrameName("background_2.png");
-    foreground_mountains->setAnchorPoint(Vec2(0.5f, 0));  // bottom cente
-    foreground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
-    addChild(foreground_mountains);  // topmost layer
-    addTrees();
-    auto midground_mountains = Sprite::createWithSpriteFrameName("background_3.png");
-    midground_mountains->setAnchorPoint(Vec2(0.5f, 0));
-    midground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
-    addChild(midground_mountains);
 
-    auto farground_mountains = Sprite::createWithSpriteFrameName("background_4.png");
-    farground_mountains->setAnchorPoint(Vec2(0.5f, 0));
-    farground_mountains->setPosition(Vec2(_visibleSize.width / 2 + origin.x, origin.y));
-    addChild(farground_mountains);
+  float h = _ground[0]->getContentSize().height;
 
-    _ground[0] = Sprite::createWithSpriteFrameName("background_1.png");
-    _ground[1] = Sprite::createWithSpriteFrameName("background_1.png");
+    _ground[0]->setAnchorPoint(Vec2::ZERO);
+    _ground[1]->setAnchorPoint(Vec2::ZERO);
+    _ground[2]->setAnchorPoint(Vec2::ZERO);
 
-    // auto groundSize = _ground[0]->getContentSize();
+    _ground[0]->setPosition(Vec2(0, 0));
+    _ground[1]->setPosition(Vec2(0, h));
+    _ground[2]->setPosition(Vec2(0, 2 * h));
 
-    _ground[0]->setAnchorPoint(Point::ZERO);
-    _ground[1]->setAnchorPoint(Point::ZERO);
 
-    _ground[0]->setPosition(Vec2(origin.x, 0));
-    _ground[1]->setPosition(Vec2(origin.x, _visibleSize.height));
-
-    addChild(_ground[0], 4);
-    addChild(_ground[1], 4);
-
+    addChild(_ground[0], 0);
+    addChild(_ground[1], 1);
+    addChild(_ground[2], 2);
     // Create play button
 
     keylistener();
@@ -94,16 +75,20 @@ bool WelcomeScene::init()
 
 void WelcomeScene::scrollGround()
 {
-    float groundHeight = _ground[0]->getContentSize().height;
+    float h     = _ground[0]->getContentSize().height;
+    float speed = 20.0f;
 
-    for (int i = 0; i < 2; i++)
+    for (int i = 0; i < 3; i++)
     {
-        _ground[i]->setPositionY(_ground[i]->getPositionY() - 20.0f);
+        _ground[i]->setPositionY(_ground[i]->getPositionY() - speed);
 
-        if (_ground[i]->getPositionY() < -groundHeight)
-            _ground[i]->setPositionY(_ground[i]->getPositionY() + 2 * groundHeight);
+        if (_ground[i]->getPositionY() <= -h)
+        {
+            _ground[i]->setPositionY(_ground[i]->getPositionY() + 3 * h);
+        }
     }
 }
+
 
 void WelcomeScene::update(float delta)
 {
@@ -183,15 +168,7 @@ void WelcomeScene::keypressEvents(bool keyEscape)
 
 void WelcomeScene::createmenu()
 {
-    // Full game background
-    auto bgSky = Sprite::createWithSpriteFrameName("sky_color_top.png");
-    bgSky->setAnchorPoint(Vec2(0.5f, 0));
-
-    float scaleX = _visibleSize.width / bgSky->getContentSize().width;
-    float scaleY = _visibleSize.height / bgSky->getContentSize().height;
-    bgSky->setScaleX(scaleX);
-    bgSky->setScaleY(scaleY);
-    addChild(bgSky, -10);
+    
 
     // Title
     auto titleLabel = Label::createWithTTF("Sky Pursuit", "fonts/Freedom.ttf", 90);

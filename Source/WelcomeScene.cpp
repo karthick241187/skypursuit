@@ -21,6 +21,8 @@ bool WelcomeScene::init()
 
  
     AdManager::showBanner();
+    AdManager::loadInterstitial();
+
     _visibleSize = Director::getInstance()->getVisibleSize();
     Vec2 origin  = Director::getInstance()->getVisibleOrigin();
 
@@ -271,6 +273,11 @@ void WelcomeScene::createmenu()
 
     // Click callbacks
     playBtn->addClickEventListener([this](Object*) {
+        if (AdManager::isInterstitialLoaded())
+        {
+            AdManager::showInterstitial();
+        }
+
         AudioEngine::stop(_MenuMusicID);
         Director::getInstance()->replaceScene(TransitionFade::create(0.75f, WorldScene::create()));
     });

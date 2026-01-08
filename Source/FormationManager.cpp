@@ -30,53 +30,53 @@ void FormationManager::spawnWave(FormationPattern startPattern,
                                  float delaySeconds,
                                  int enemyCount,
                                  float stopXPercent,
+                                 float stopYPercent,  // where LINE waves stop (0.8 = 80% from left)
                                  Vec2 customSpawnPos)
 {
+    // 🔑 GUARD: Don't spawn if a wave is already active
+    if (_isWaveActive)
+    {
+        AXLOG("⚠️ Wave already active, ignoring spawn request");
+        return;
+    }
+    _isWaveActive = true;
+
     this->unscheduleAllCallbacks();
     // 🔑 RESET STATE
-    _currentWaveId++;   // 🔑 NEW WAVE ID
-    _aliveEnemies = 0;  // 🔑 RESET FOR NEW WAVE
-    _waveCleared  = false;
-
+    _currentWaveId++;  // 🔑 NEW WAVE ID
+    _waveCleared = false;
 
     // Use a unique key for each scheduled wave
     std::string key = "wave_" + std::to_string(_waveCounter++);
 
-    this->scheduleOnce([this, startPattern, finalPattern, enemyCount, stopXPercent, customSpawnPos](float dt) {
+    this->scheduleOnce(
+        [this, startPattern, finalPattern, enemyCount, stopXPercent, stopYPercent, customSpawnPos](float dt) {
         auto winSize = Director::getInstance()->getWinSize();
 
         // Create the formation with the START pattern
-        auto formation = Formation::create(_parentNode, startPattern, this,_currentWaveId);
+        auto formation = Formation::create(_parentNode, startPattern, this, _currentWaveId);
         if (!formation)
             return;
- 
-        // 🔑 SET ALIVE COUNT ONCE
+
         _aliveEnemies = formation->getEnemyCount();
-      //  AXLOG("Wave spawned with %d enemies", _aliveEnemies);
-
-        // 🔑 PUSH ONLY ONCE
         _activeFormations.pushBack(formation);
-        Vec2 spawnPos = customSpawnPos;
 
+        Vec2 spawnPos = customSpawnPos;
         if (startPattern != finalPattern)
         {
             formation->setNextPattern(finalPattern);
-            formation->_stopY    = winSize.height * stopXPercent;
-            formation->_useStopX = false;
-
+            formation->_stopFormationPosY  = winSize.height * stopXPercent;
+            formation->_useHorizontalStopX = false;
             if (spawnPos == Vec2::ZERO)
                 spawnPos = Vec2(winSize.width * 0.5f, winSize.height + 200);
         }
         else
         {
-            formation->_useStopX = false;
-
+            formation->_useHorizontalStopX = false;
             if (spawnPos == Vec2::ZERO)
                 spawnPos = Vec2(winSize.width * 0.5f, winSize.height * 0.7f);
         }
-        formation->setAnchorPosition(spawnPos);
 
-        // ✅ ENTRY DIRECTION — MUST BE HERE
         if (spawnPos.y > winSize.height)
             formation->_entryDir = EntryDirection::FROM_TOP;
         else if (spawnPos.y < 0)
@@ -88,7 +88,24 @@ void FormationManager::spawnWave(FormationPattern startPattern,
         else
             formation->_entryDir = EntryDirection::STATIC;
 
-        _activeFormations.pushBack(formation);
+        // 2️⃣ STOP POSITIONS
+        formation->_stopFormationPosX = winSize.width * stopXPercent;
+        formation->_stopFormationPosY = winSize.height * stopYPercent;
+
+        // 3️⃣ STOP AXIS (THIS WAS MISSING)
+        formation->_useHorizontalStopX =
+            (formation->_entryDir == EntryDirection::FROM_LEFT || formation->_entryDir == EntryDirection::FROM_RIGHT);
+
+        // 4️⃣ PATTERN TRANSITION
+        if (startPattern != finalPattern)
+
+            formation->setNextPattern(finalPattern);
+        // 5️⃣ POSITION + SLOT INIT
+
+        formation->setAnchorPosition(spawnPos);
+        formation->initializeSlotPositions();  // ← THIS LINE!
+
+        formation->scheduleUpdate();
     }, delaySeconds, key);
 }
 
@@ -105,26 +122,35 @@ void FormationManager::clearAllFormations()
 }
 
 void FormationManager::onEnemyDestroyed(int enemyWaveId)
-{  // 🔑 IGNORE OLD WAVES
+{
+    // Ignore enemies from previous waves
     if (enemyWaveId != _currentWaveId)
         return;
 
+    // Already cleared → do nothing
     if (_waveCleared)
         return;
 
+    // Decrement FIRST
     _aliveEnemies--;
-   // AXLOG("Enemy destroyed, remaining = %d", _aliveEnemies);
+
+    AXLOG("Enemy destroyed, remaining = %d", _aliveEnemies);
 
     if (_aliveEnemies <= 0)
     {
-        _waveCleared  = true;
-        _aliveEnemies = 0;
-
-        AXLOG(">>> WAVE CLEARED");
-
-        clearAllFormations();
+        _waveCleared  = true;   // 🔑 set ONLY here
+        _isWaveActive = false;  // 🔑 UNLOCK: Wave is complete, allow next spawn
+        AXLOG("✅ Wave %d cleared! Ready for next wave.", _currentWaveId);
 
         if (onWaveCleared)
             onWaveCleared();
     }
+}
+
+void FormationManager::registerEnemies(int waveId, int count)
+{
+    if (waveId != _currentWaveId)
+        return;
+
+    _aliveEnemies = count;
 }

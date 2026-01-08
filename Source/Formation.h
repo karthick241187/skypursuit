@@ -12,7 +12,6 @@ public:
     static Formation* create(ax::Node* parent, FormationPattern pattern, FormationManager* manager, int waveId);
     FormationManager* manager = nullptr;
     int getEnemyCount() const { return (int)_slots.size(); }
-
     int waveId = -1;
     virtual void update(float dt) override;
     void setPattern(FormationPattern pattern);
@@ -20,19 +19,21 @@ public:
     void setAnchorPosition(const Vec2& pos);
     void setMovementLimits(bool useStopX, float stopX = 0.0f);
     void setNextPattern(FormationPattern next);  // New setter
-
     Vec2 getFormationHalfSize();
+
+    void initializeSlotPositions();
 
 public:
     EntryDirection _entryDir = EntryDirection::FROM_RIGHT;
 
     float _baseY = 0.0f;
-    Vec2 _anchorPos;
-    bool _useStopX = true;
+    Vec2 _formationPos;
+    bool _useHorizontalStopX = true;
+    float _stopFormationPosX  = 0.0f;
+    float _stopFormationPosY = 0.0f;
+
     float _rotationSpeed;  // For swirling in CIRCLE
     float _circleRadius;   // Radius for CIRCLE pattern
-    float _stopX = 0.0f;
-    float _stopY = 0.0f;
     Vec2 _winSize;
     FormationPattern _nextPattern;  // To queue the next pattern
     bool _inTransition;             // Flag to detect when to change

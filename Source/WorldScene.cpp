@@ -36,7 +36,7 @@ bool WorldScene::init()
         return false;
 
     getPhysicsWorld()->setGravity(Vec2::ZERO);
-   // getPhysicsWorld()->setDebugDrawMask(0xffff);
+    // getPhysicsWorld()->setDebugDrawMask(0xffff);
 
     _visibleSize     = Director::getInstance()->getVisibleSize();  // later remove tihs.
     _winSize         = Director::getInstance()->getWinSize();
@@ -239,8 +239,8 @@ void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, Projecti
     if (!_playerPlane)
         return;
     auto bullet = Projectiles::create(style);
-    bullet->setPosition(position); 
- 
+    bullet->setPosition(position);
+
     float vx = sin(angleRad) * PROJECTILE_SPEED;
     float vy = cos(angleRad) * PROJECTILE_SPEED;
 
@@ -252,7 +252,6 @@ void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, Projecti
 }
 void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
 {
-
     float startAngle = -spreadAngle / 2.0f;
     float angleStep  = spreadAngle / (bulletCount - 1);
 
@@ -609,11 +608,12 @@ void WorldScene::updateLayer(_scrollLayer& layer, float dt)
     }
 }
 
-
 // ================== Formation ==================
 
 void WorldScene::startFormation()
 {
+    if (_formationManager)
+        return;  // 🔒 already started
     _formationManager = FormationManager::create(this);
     this->addChild(_formationManager);
 
@@ -622,7 +622,8 @@ void WorldScene::startFormation()
 
     // 🔑 IMPLEMENTATION OF onWaveCleared
     _formationManager->onWaveCleared = [this]() { this->spawnNextWave(); };
-    _currentWave                     = 0;
+
+    _currentWave = 0;
     spawnNextWave();
 }
 void WorldScene::spawnNextWave()
@@ -633,49 +634,72 @@ void WorldScene::spawnNextWave()
         _waveLabel->setString("Wave: " + std::to_string(_currentWave));
 
     AXLOG("=== Spawning Wave %d ===", _currentWave);
-    AXLOG(">>> spawnNextWave CALLED, wave = %d", _currentWave);
 
     if (_currentWave > TOTAL_WAVES)
     {
-        //  spawnBoss();
+        // "Press Enter" label
+        auto bosslabel = Label::createWithTTF("Boss is coming", "fonts/Darling Coffee.ttf", 48);
+        bosslabel->setPosition(Vec2(_visibleSize.width * 0.5, _visibleSize.height * 0.5));
+        addChild(bosslabel, 10);
         return;
     }
 
     auto winSize = Director::getInstance()->getWinSize();
-
-    switch (_currentWave)
+ 
+     switch (_currentWave)
     {
     case 1:
     {
-        // Wave 1 — simple horizontal entry
-        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE, 0.0f);
+        // 🚀 Wave 1 — Enter from RIGHT side (off-screen)
+        Vec2 rightSide(winSize.width + 200, winSize.height * 0.5f);  // 🔑 OFF-SCREEN RIGHT
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE,
+                                     1.5f,      // delay
+                                     15,        // enemy count
+                                     0.65f,     // stopX: 65% width (where they stop horizontally)
+                                     0.5f,      // stopY: 50% height (not used for horizontal entry)
+                                     rightSide  // Spawn position
+        );
         break;
     }
 
     case 2:
     {
-        // Wave 2 — line → circle transition
-        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 0.0f);
+        // 🚀 Wave 2 — Enter from TOP, transition to CIRCLE
+        Vec2 topMiddle(winSize.width * 0.5f, winSize.height + 200);  // 🔑 OFF-SCREEN TOP
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 1.5f, 15,
+                                     0.5f,  // stopX: not used for vertical entry
+                                     0.6f,  // stopY: 60% height (where they stop vertically)
+                                     topMiddle);
         break;
     }
 
     case 3:
     {
-        // Wave 3 — staggered drop from top
-        Vec2 topMiddle(winSize.width * 0.5f, winSize.height + 200);
-
-        _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED, 0.0f, 15, 0.6f,
-                                     topMiddle);
+        // 🚀 Wave 3 — Enter from LEFT side
+        Vec2 leftSide(-200, winSize.height * 0.5f);  // 🔑 OFF-SCREEN LEFT
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 1.5f, 15,
+                                     0.35f,  // stopX: 35% width (stop on left side)
+                                     0.5f,   // stopY: not used
+                                     leftSide);
         break;
     }
 
     case 4:
     {
-        // Wave 4 — grid formation
-        _formationManager->spawnWave(FormationPattern::GRID, FormationPattern::GRID, 0.0f);
+        // 🚀 Wave 4 — Enter from BOTTOM (surprise attack!)
+        Vec2 bottomMiddle(winSize.width * 0.5f, -200);  // 🔑 OFF-SCREEN BOTTOM
+        _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED, 1.5f, 15,
+                                     0.5f,  // stopX: not used
+                                     0.4f,  // stopY: 40% height (stop near bottom)
+                                     bottomMiddle);
         break;
     }
+
+    default:
+        AXLOG("⚠️ Unknown wave number: %d", _currentWave);
+        break;
     }
+ 
 }
 void WorldScene::createWaveLabel()
 {
@@ -703,23 +727,29 @@ void WorldScene::updateDifficulty(float dt)
     //    // TODO: difficulty scaling (enemy speed, spawn rate)
 }
 void WorldScene::updateProjectiles()
-{  // Remove off-screen projectiles
+{
     for (int i = (int)_torpedos.size() - 1; i >= 0; --i)
     {
-        auto torpedo = _torpedos.at(i);
-        if (!torpedo || !torpedo->getParent())
+        auto bullet = _torpedos.at(i);
+        if (!bullet || !bullet->getParent())
         {
             _torpedos.erase(i);
             continue;
         }
-        Vec2 pos = torpedo->getPosition();
-        if (pos.x > _visibleSize.height + torpedo->getContentSize().height)
+
+        Vec2 pos  = bullet->getPosition();
+        Size size = bullet->getContentSize();
+
+        // Off-screen check (ALL directions)
+        if (pos.y > _visibleSize.height + size.height || pos.y < -size.height || pos.x < -size.width ||
+            pos.x > _visibleSize.width + size.width)
         {
-            torpedo->removeFromParent();
+            bullet->removeFromParent();
             _torpedos.erase(i);
         }
     }
 }
+
 void WorldScene::updateParallax(float dt)
 {  // Parallax
     float speedFactor = 0.0f;

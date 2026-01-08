@@ -22,21 +22,19 @@ bool Enemy_Drone::init()
     char letter = 'A' + ax::RandomHelper::random_int(0, 4);
     char shipName[64];
     sprintf(shipName, "Ship_1_%c_Small.png", letter);
- 
 
     if (!Sprite::initWithSpriteFrameName(shipName))
     {
         AXLOG("Failed to load ship frame: %s", shipName);
         return false;
-    } 
- 
-   
-   // setFlippedX(true);
+    }
+
+    // setFlippedX(true);
     this->setScale(0.5f);
 
     // ---- Build animation frames ----
     Vector<SpriteFrame*> frames;
- 
+
     // ---- Physics body ----
     auto size = getContentSize();
 
@@ -97,6 +95,7 @@ void Enemy_Drone::takeDamage(float damage)
 {
     if (_isDying)
         return;  // Already dying — ignore extra hits
+
     _currentHealth -= damage;
     if (_currentHealth < 0)
         _currentHealth = 0;
@@ -127,7 +126,7 @@ void Enemy_Drone::takeDamage(float damage)
         if (auto body = getPhysicsBody())
             body->setEnabled(false);
 
-            // 🔑 REPORT DEATH EXACTLY ONCE
+        // 🔑 REPORT DEATH EXACTLY ONCE
         if (!_reportedDeath && formationManager)
         {
             _reportedDeath = true;
@@ -152,12 +151,7 @@ void Enemy_Drone::takeDamage(float damage)
                 scene->spawnPowerUp(getPosition(), type);
             }
         }
-        if (formationManager)
-        {
-          //  AXLOG("Enemy_Drone died, reporting to FormationManager (waveId=%d)", waveId);
 
-            formationManager->onEnemyDestroyed(waveId);
-        }
         else
         {
             AXLOG("ERROR: formationManager is NULL");

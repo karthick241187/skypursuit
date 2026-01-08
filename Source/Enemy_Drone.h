@@ -16,18 +16,23 @@ public:  // Methods
     void takeDamage(float damage);
 
 public:
+    // 🔑 Formation tracking (set by Formation::create())
     FormationManager* formationManager = nullptr;
-    ProgressTimer* _healthBarFill      = nullptr;  // Red line (progresses 0-100%)
-    Sprite* _healthBarBase             = nullptr;
     int waveId                         = -1;
+
+    // Health bar UI
+    ProgressTimer* _healthBarFill = nullptr;  // Red line (progresses 0-100%)
+    Sprite* _healthBarBase        = nullptr;
+
+    // Death tracking
     bool isDying() const { return _isDying; }
+    bool _reportedDeath = false;  // 🔑 Prevents double-reporting
+    bool _isDying       = false;
 
 private:                    // Variables
     void update(float dt);  // For individual behaviors
-    bool _reportedDeath = false;
-    bool _isDying       = false;
 
-private:  // healthbar variables
+private:  // Health system
     float _maxHealth     = 100.0f;
     float _currentHealth = 100.0f;
 };

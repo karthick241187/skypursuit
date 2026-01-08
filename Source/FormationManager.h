@@ -18,16 +18,19 @@ public:
                    float delaySeconds  = 0.0f,     // delay before this wave appears
                    int enemyCount      = 15,       // optional: override default 15
                    float stopXPercent  = 0.8f,     // where LINE waves stop (0.8 = 80% from left)
+                   float stopYPercent  = 0.8f,     //  
                    Vec2 customSpawnPos = Vec2::ZERO);
 
     void clearAllFormations();
     std::function<void()> onWaveCleared;  // callback like event dispatcher delegate
     void onEnemyDestroyed(int enemyWaveId);
+    void registerEnemies(int waveId, int count);
 
 public:
     int _currentWaveId = 0;
     int _aliveEnemies  = 0;
     bool _waveCleared  = false;
+    bool _isWaveActive = false;  // 🔑 NEW: Prevents overlapping waves
 
 private:
     Node* _parentNode = nullptr;  // where Formation and enemies are added

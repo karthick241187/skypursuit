@@ -61,13 +61,11 @@ public:  // ================== Formation / Waves ==================
     void spawnNextWave();
 
 public:
-    Formation* _formation;
-    Formation* _formation2;
-    FormationManager* _formationManager;
-    int _currentWave       = 0;
+     FormationManager* _formationManager;
+    int _currentWave= 0;
     const int TOTAL_WAVES  = 4;
     LevelPhase _levelPhase = LevelPhase::WAVES;
-
+ 
 public:  // ================== Physics ==================
     bool onPhysicsContactBegin(const PhysicsContact& contact);
     bool isPlayer(Node* node);

@@ -49,7 +49,7 @@ bool Projectiles::initWithStyle(ProjectileStyle style)
 
     // Sprite Creation
     auto bullet = Sprite::createWithSpriteFrameName(frameName);
-
+    bullet->setScale(0.5f);
     this->setContentSize(bullet->getContentSize() / 2);
     this->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
     bullet->setPosition(this->getContentSize() / 2);

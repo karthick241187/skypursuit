@@ -19,15 +19,14 @@ Formation* Formation::create(Node* parent, FormationPattern pattern, FormationMa
     f->autorelease();
     parent->addChild(f);
 
+    f->_formationPos = f->getPosition();  // 🔑 initialize position
+
     f->_winSize = Director::getInstance()->getWinSize();
 
     // Default values
     int numEnemies    = 15;
     f->_rotationSpeed = 30.0f;
     f->_circleRadius  = std::min(f->_winSize.width, f->_winSize.height) * 0.35f;
-
-    f->_stopX = f->_winSize.width * 0.65f;
-    f->_stopY = f->_winSize.height * 0.7f;
 
     f->_inTransition = false;
 
@@ -43,14 +42,14 @@ Formation* Formation::create(Node* parent, FormationPattern pattern, FormationMa
         f->_nextPattern = pattern;  // No transition needed
     }
 
+    f->applyPattern();
     // Create enemies SLOTS
-    float delay = 0.0f;
+     float delay = 0.0f;
     for (int i = 0; i < numEnemies; i++)
     {
         auto d              = Enemy_Drone::create();
-        d->formationManager = f->manager;  // 🔑 hook enemy → manager
-        d->waveId           = f->waveId;   // 🔑 TAG ENEMY
-
+        d->formationManager = f->manager;
+        d->waveId           = f->waveId;
         parent->addChild(d, 15);
 
         Slot slot;
@@ -58,102 +57,103 @@ Formation* Formation::create(Node* parent, FormationPattern pattern, FormationMa
         slot.node->retain();
         slot.inFormation = false;
         slot.index       = i;
-        slot.phaseJitter = rand_minus1_1() * 0.2f;  // ✅ ONCE
+        slot.phaseJitter = rand_minus1_1() * 0.2f;
 
+        // 🔑 DON'T set position yet - will be set by initializeSlotPositions()
+        slot.pos = Vec2::ZERO;  // Temporary placeholder
+
+        // Set stagger delay
         if (f->_pattern == FormationPattern::LINE)
         {
-            // MOB: Spaced trail with chaos
-            slot.pos = Vec2(f->_winSize.width + 100 + i * 70, f->_winSize.height / 2 + rand_minus1_1() * 40);
-            delay +=
-                0.15f;  // One by one                                    // ← Longer stagger = clear "one by one" feel
+            delay += 0.15f;  // One by one
         }
         else
         {
-            slot.pos = f->getPosition() + Vec2(rand_minus1_1() * 80, rand_minus1_1() * 80);
-            delay += 0.02f;
+            delay += 0.02f;  // Quick spawn
         }
 
         slot.enterDelay = delay;
-        slot.index      = i;
-
         f->_slots.push_back(slot);
     }
+    f->manager->registerEnemies(waveId, numEnemies);
 
-    // For non-LINE patterns: start enemies close to their final positions
-    if (f->_pattern != FormationPattern::LINE)
-    {
-        for (auto& slot : f->_slots)
-        {
-            // Optional: small random offset for "pop in" effect
-            slot.pos         = f->getPosition() + slot.offset + Vec2(rand_minus1_1() * 50, rand_minus1_1() * 50);
-            slot.inFormation = false;  // let them settle smoothly
-        }
-    }
-    // Set initial anchor position (can be overridden later)
-    f->setAnchorPosition(Vec2(f->_winSize.width * 0.5f, f->_winSize.height + 200));
-    // Apply the correct offsets based on current pattern
-    f->applyPattern();
-    f->scheduleUpdate();
+  // 🔑 Initialize formation state (position will be set by spawnWave)
+    f->_formationPos      = Vec2::ZERO;  // Will be set by setAnchorPosition()
+    f->_stopped           = false;
+    f->_useHorizontalStopX = false;
+
+    f->applyPattern();  // Calculate offsets only
+
     return f;
 }
 void Formation::update(float dt)
 {
     _time += dt;
-
+    float speed = 300.0f;
     // Horizontal movement
+    if (!_stopped)
     {
-        float speed = 300.0f;
-
         switch (_entryDir)
         {
-        case EntryDirection::FROM_RIGHT:
-            _anchorPos.x -= speed * dt;
-            if (_anchorPos.x <= _stopX)
-                _stopped = true;
+        case EntryDirection::FROM_LEFT:
+            _formationPos.x += speed * dt;
             break;
 
-        case EntryDirection::FROM_LEFT:
-            _anchorPos.x += speed * dt;
-            if (_anchorPos.x >= _stopX)
-                _stopped = true;
+        case EntryDirection::FROM_RIGHT:
+            _formationPos.x -= speed * dt;
             break;
 
         case EntryDirection::FROM_TOP:
-            _anchorPos.y -= speed * dt;
-            if (_anchorPos.y <= _stopY)
-                _stopped = true;
+            _formationPos.y -= speed * dt;
             break;
 
         case EntryDirection::FROM_BOTTOM:
-            _anchorPos.y += speed * dt;
-            if (_anchorPos.y >= _stopY)
-                _stopped = true;
+            _formationPos.y += speed * dt;
             break;
 
         case EntryDirection::STATIC:
             _stopped = true;
             break;
         }
-
-        if (_stopped)
+    }
+    // 2️⃣ 🔑 STOP CHECK (THIS IS YOUR BLOCK)
+    if (!_stopped)
+    {
+        if (_useHorizontalStopX)
         {
-            if (_entryDir == EntryDirection::FROM_RIGHT || _entryDir == EntryDirection::FROM_LEFT)
-                _anchorPos.x = _stopX;
-
-            if (_entryDir == EntryDirection::FROM_TOP || _entryDir == EntryDirection::FROM_BOTTOM)
-                _anchorPos.y = _stopY;
-
-            // 3️⃣ CLAMP AFTER STOP
-            auto winSize  = Director::getInstance()->getWinSize();
-            Vec2 halfSize = getFormationHalfSize();
-
-            _anchorPos.x = clampf(_anchorPos.x, halfSize.x, winSize.width - halfSize.x);
-
-            _anchorPos.y = clampf(_anchorPos.y, halfSize.y, winSize.height - halfSize.y);
+            if ((_entryDir == EntryDirection::FROM_LEFT && _formationPos.x >= _stopFormationPosX) ||
+                (_entryDir == EntryDirection::FROM_RIGHT && _formationPos.x <= _stopFormationPosX))
+            {
+                _stopped = true;
+            }
+        }
+        else
+        {
+            if ((_entryDir == EntryDirection::FROM_BOTTOM && _formationPos.y >= _stopFormationPosY) ||
+                (_entryDir == EntryDirection::FROM_TOP && _formationPos.y <= _stopFormationPosY))
+            {
+                _stopped = true;
+            }
         }
     }
 
-    setPosition(_anchorPos);
+    // 3️⃣ SNAP + CLAMP ONCE STOPPED
+    if (_stopped)
+    {
+        if (_entryDir == EntryDirection::FROM_LEFT || _entryDir == EntryDirection::FROM_RIGHT)
+            _formationPos.x = _stopFormationPosX;
+
+        if (_entryDir == EntryDirection::FROM_TOP || _entryDir == EntryDirection::FROM_BOTTOM)
+            _formationPos.y = _stopFormationPosY;
+
+        auto winSize  = Director::getInstance()->getWinSize();
+        Vec2 halfSize = getFormationHalfSize();
+
+        _formationPos.x = clampf(_formationPos.x, halfSize.x, winSize.width - halfSize.x);
+        _formationPos.y = clampf(_formationPos.y, halfSize.y, winSize.height - halfSize.y);
+    }
+
+    setPosition(_formationPos);
 
     // Check for transition: if stopped and all in formation, switch pattern
     if (_stopped && !_inTransition)
@@ -300,7 +300,7 @@ void Formation::applyPattern()
         // Classic 5 columns × 3 rows = 15 enemies — tight block
         int cols     = 10;
         int rows     = 8;
-        float spaceX = 35.0f;   // Horizontal spacing — tight but clear
+        float spaceX = 80.0f;   // Horizontal spacing — tight but clear
         float spaceY = 100.0f;  // Vertical spacing — good height
 
         float width  = (cols - 1) * spaceX;
@@ -352,16 +352,16 @@ void Formation::applyPattern()
 void Formation::setAnchorPosition(const Vec2& pos)
 {
     // this is point whre formating leader is
-    _anchorPos = pos;
+    _formationPos = pos;
 
     _baseY = pos.y;
     setPosition(pos);
 }
 void Formation::setMovementLimits(bool useStopX, float stopX)
 {
-    _useStopX = useStopX;
-    _stopX    = stopX;
-    _stopped  = false;
+    _useHorizontalStopX = useStopX;
+    _stopFormationPosX  = stopX;
+    _stopped           = false;
 }
 void Formation::setNextPattern(FormationPattern next)
 {
@@ -377,3 +377,36 @@ Vec2 Formation::getFormationHalfSize()
     }
     return Vec2(maxX, maxY);
 }
+// Add this method to Formation.cpp (after setAnchorPosition() method)
+
+void Formation::initializeSlotPositions()
+{
+    // NOW _formationPos is set correctly by setAnchorPosition()
+    // Position all enemies at their spawn location
+
+    for (auto& slot : _slots)
+    {
+        if (_pattern == FormationPattern::LINE)
+        {
+            // LINE enemies spawn at the formation position (off-screen)
+            slot.pos = _formationPos;
+        }
+        else
+        {
+            // Other patterns: small random offset around formation center
+            slot.pos = _formationPos + Vec2(rand_minus1_1() * 80, rand_minus1_1() * 80);
+        }
+
+        // Set the actual node position immediately
+        if (slot.node)
+        {
+            slot.node->setPosition(slot.pos);
+        }
+    }
+
+    AXLOG("✅ Initialized %d enemy positions at formation (%.0f, %.0f)", (int)_slots.size(), _formationPos.x,
+          _formationPos.y);
+}
+
+// Also add this declaration to Formation.h in the public section:
+// void initializeSlotPositions();

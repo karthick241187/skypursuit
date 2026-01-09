@@ -10,6 +10,7 @@
 #include "PowerUp.h"
 #include "Inspector/Inspector.h"
 #include "ImGui/imgui.h"
+#include "BossA.h"
 
 //+
 USING_NS_AX;
@@ -641,34 +642,38 @@ void WorldScene::spawnNextWave()
         auto bosslabel = Label::createWithTTF("Boss is coming", "fonts/Darling Coffee.ttf", 48);
         bosslabel->setPosition(Vec2(_visibleSize.width * 0.5, _visibleSize.height * 0.5));
         addChild(bosslabel, 10);
+
+        createBoss();
+
         return;
     }
 
     auto winSize = Director::getInstance()->getWinSize();
- 
-     switch (_currentWave)
+
+    switch (_currentWave)
     {
     case 1:
     {
         // 🚀 Wave 1 — Enter from RIGHT side (off-screen)
-        Vec2 rightSide(winSize.width + 200, winSize.height * 0.5f);  // 🔑 OFF-SCREEN RIGHT
+        Vec2 topMiddle(winSize.width / 2, winSize.height + 200.0f);  // 🔑 OFF-SCREEN TOP
         _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE,
                                      1.5f,      // delay
                                      15,        // enemy count
-                                     0.65f,     // stopX: 65% width (where they stop horizontally)
+                                     0.5f,      // stopX: 65% width (where they stop horizontally)
                                      0.5f,      // stopY: 50% height (not used for horizontal entry)
-                                     rightSide  // Spawn position
+                                     topMiddle  // Spawn position
         );
+
         break;
     }
 
     case 2:
     {
         // 🚀 Wave 2 — Enter from TOP, transition to CIRCLE
-        Vec2 topMiddle(winSize.width * 0.5f, winSize.height + 200);  // 🔑 OFF-SCREEN TOP
-        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::CIRCLE, 1.5f, 15,
+        Vec2 topMiddle(winSize.width / 2, winSize.height + 200.0f);  // 🔑 OFF-SCREEN TOP
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 1.5f, 16,
                                      0.5f,  // stopX: not used for vertical entry
-                                     0.6f,  // stopY: 60% height (where they stop vertically)
+                                     0.5f,  // stopY: 60% height (where they stop vertically)
                                      topMiddle);
         break;
     }
@@ -676,10 +681,10 @@ void WorldScene::spawnNextWave()
     case 3:
     {
         // 🚀 Wave 3 — Enter from LEFT side
-        Vec2 leftSide(-200, winSize.height * 0.5f);  // 🔑 OFF-SCREEN LEFT
+        Vec2 leftSide(winSize.width / 2, winSize.height + 200.0f);  // 🔑 OFF-SCREEN LEFT
         _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 1.5f, 15,
-                                     0.35f,  // stopX: 35% width (stop on left side)
-                                     0.5f,   // stopY: not used
+                                     0.5f,  // stopX: 35% width (stop on left side)
+                                     0.5f,  // stopY: not used
                                      leftSide);
         break;
     }
@@ -687,19 +692,18 @@ void WorldScene::spawnNextWave()
     case 4:
     {
         // 🚀 Wave 4 — Enter from BOTTOM (surprise attack!)
-        Vec2 bottomMiddle(winSize.width * 0.5f, -200);  // 🔑 OFF-SCREEN BOTTOM
-        _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::STAGGERED, 1.5f, 15,
+        Vec2 bottomMiddle(winSize.width / 2, winSize.height + 200.0f);  // 🔑 OFF-SCREEN BOTTOM
+        _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::LINE, 1.5f, 15,
                                      0.5f,  // stopX: not used
-                                     0.4f,  // stopY: 40% height (stop near bottom)
+                                     0.5f,  // stopY: 40% height (stop near bottom)
                                      bottomMiddle);
         break;
     }
 
-    default:
-        AXLOG("⚠️ Unknown wave number: %d", _currentWave);
-        break;
+        // default:
+        //     AXLOG("⚠️ Unknown wave number: %d", _currentWave);
+        //     break;
     }
- 
 }
 void WorldScene::createWaveLabel()
 {
@@ -708,6 +712,22 @@ void WorldScene::createWaveLabel()
     _waveLabel->setAnchorPoint(Vec2(0, 1));
     _waveLabel->setColor(Color3B::YELLOW);
     this->addChild(_waveLabel, 100);
+}
+
+// ================== BOSSA ==================
+void WorldScene::createBoss()
+{
+    auto boss = BossA::create();  // static factory
+    boss->setPosition(Vec2(_winSize.width * 0.5f, _winSize.height + 200));
+    this->addChild(boss);  // attach to scene
+
+    auto slideIn = MoveTo::create(5.0f, Vec2(_winSize.width * 0.5f, _winSize.height * 0.6f));
+
+    auto ease = EaseOut::create(slideIn, 2.0f);
+
+    auto shake = Sequence::create(MoveBy::create(0.05f, Vec2(0, -10)), MoveBy::create(0.05f, Vec2(0, 10)), nullptr);
+
+    boss->runAction(Sequence::create(ease, shake, nullptr));
 }
 
 // ================== UPDATE ==================

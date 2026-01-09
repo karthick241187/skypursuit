@@ -95,13 +95,33 @@
       "folder": ""
     },
     {
-      "name": "Boss_1_A_Small_NoLight.png",
-      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/NoLight/Small/Boss_1_A_Small_NoLight.png",
+      "name": "Boss_1.png",
+      "path": "D:/dev/Assets/Ships collections/ezgif-split_boss/Boss_1.png",
       "folder": ""
     },
     {
-      "name": "Boss_1_B_Small_NoLight.png",
-      "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/NoLight/Small/Boss_1_B_Small_NoLight.png",
+      "name": "Boss_2.png",
+      "path": "D:/dev/Assets/Ships collections/ezgif-split_boss/Boss_2.png",
+      "folder": ""
+    },
+    {
+      "name": "Boss_3.png",
+      "path": "D:/dev/Assets/Ships collections/ezgif-split_boss/Boss_3.png",
+      "folder": ""
+    },
+    {
+      "name": "Boss_4.png",
+      "path": "D:/dev/Assets/Ships collections/ezgif-split_boss/Boss_4.png",
+      "folder": ""
+    },
+    {
+      "name": "Boss_5.png",
+      "path": "D:/dev/Assets/Ships collections/ezgif-split_boss/Boss_5.png",
+      "folder": ""
+    },
+    {
+      "name": "Boss_6.png",
+      "path": "D:/dev/Assets/Ships collections/ezgif-split_boss/Boss_6.png",
       "folder": ""
     },
     {

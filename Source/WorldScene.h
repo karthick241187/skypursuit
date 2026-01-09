@@ -16,7 +16,7 @@
 
 class PowerUp;
 class Player_entity;
-
+class BossA;
 class Projectiles;
 class Formation;
 
@@ -26,11 +26,11 @@ class WorldScene : public ax::Scene
 {
 public:  // ================== LIFECYCLE ==================
     Player_entity* _playerPlane;
-    Enemy_Entity* _enemyPlane[15];
-    GameState _state;
+     GameState _state;
     int _musicGamePlayID = -1;
+     BossA* _bossA;
 
-public:
+ public:
     static Scene* create();
     virtual bool init();
     virtual void update(float dt);
@@ -61,11 +61,10 @@ public:  // ================== Formation / Waves ==================
     void spawnNextWave();
 
 public:
-     FormationManager* _formationManager;
-    int _currentWave= 0;
-    const int TOTAL_WAVES  = 4;
-    LevelPhase _levelPhase = LevelPhase::WAVES;
- 
+    FormationManager* _formationManager;
+    int _currentWave      = 0;
+    const int TOTAL_WAVES = 1;
+
 public:  // ================== Physics ==================
     bool onPhysicsContactBegin(const PhysicsContact& contact);
     bool isPlayer(Node* node);
@@ -73,10 +72,14 @@ public:  // ================== Physics ==================
     bool isEnemy(Node* n);
     bool isProjectile(Node* n);
 
-   // ================== INPUT ==================//
-public:  //Touch
+    // ================== INPUT ==================//
+public:  // Touch
     InputController* _inputController = nullptr;
- 
+
+public:  // ================== BOSSA ==================
+
+    void createBoss();
+
 
 public:  // ================== UPDATE ==================
     void updateCleanup();
@@ -153,8 +156,6 @@ public:  // ================== HELPERS ==================
     void addScore(int delta);
     void updateLayer(_scrollLayer& layer, float dt);
     void drawcircle(Vec2 pos, Color4F color);
-
-    Vec2 getPlayerMuzzlePosition() const;
 
 public:  // ================== Inspector ==================
     virtual void onEnter() override;

@@ -95,18 +95,18 @@
         <key>sourceSize</key>
         <string>{75,10}</string>
       </dict>
-      <key>13.png</key>
+      <key>Boss_1.png</key>
       <dict>
         <key>frame</key>
-        <string>{{146,1765},{144,251}}</string>
+        <string>{{146,1765},{239,252}}</string>
         <key>offset</key>
-        <string>{0,0}</string>
+        <string>{0.5,-2}</string>
         <key>rotated</key>
         <false/>
         <key>sourceColorRect</key>
-        <string>{{0,0},{144,251}}</string>
+        <string>{{9,4},{239,252}}</string>
         <key>sourceSize</key>
-        <string>{144,251}</string>
+        <string>{256,256}</string>
       </dict>
       <key>33_2.png</key>
       <dict>
@@ -134,10 +134,23 @@
         <key>sourceSize</key>
         <string>{122,300}</string>
       </dict>
-      <key>14.png</key>
+      <key>Boss_2.png</key>
       <dict>
         <key>frame</key>
-        <string>{{290,1765},{144,251}}</string>
+        <string>{{385,1765},{243,251}}</string>
+        <key>offset</key>
+        <string>{0.5,-2.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{7,5},{243,251}}</string>
+        <key>sourceSize</key>
+        <string>{256,256}</string>
+      </dict>
+      <key>13.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{593,1440},{144,251}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -147,49 +160,23 @@
         <key>sourceSize</key>
         <string>{144,251}</string>
       </dict>
-      <key>11.png</key>
+      <key>explosion_02.png</key>
       <dict>
         <key>frame</key>
-        <string>{{434,1765},{144,249}}</string>
+        <string>{{593,1691},{83,69}}</string>
         <key>offset</key>
-        <string>{0,0}</string>
+        <string>{3.5,3}</string>
         <key>rotated</key>
         <false/>
         <key>sourceColorRect</key>
-        <string>{{0,0},{144,249}}</string>
-        <key>sourceSize</key>
-        <string>{144,249}</string>
-      </dict>
-      <key>explosion_01.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{434,2014},{36,33}}</string>
-        <key>offset</key>
-        <string>{4,3}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{61,45},{36,33}}</string>
+        <string>{{37,27},{83,69}}</string>
         <key>sourceSize</key>
         <string>{150,129}</string>
-      </dict>
-      <key>Boss_1_A_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{578,1734},{242,246}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{7,5},{242,246}}</string>
-        <key>sourceSize</key>
-        <string>{256,256}</string>
       </dict>
       <key>button_clicked.png</key>
       <dict>
         <key>frame</key>
-        <string>{{578,1980},{150,67}}</string>
+        <string>{{676,1691},{150,67}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -202,7 +189,7 @@
       <key>button_normal.png</key>
       <dict>
         <key>frame</key>
-        <string>{{728,1980},{150,67}}</string>
+        <string>{{826,1691},{150,67}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -212,23 +199,88 @@
         <key>sourceSize</key>
         <string>{150,67}</string>
       </dict>
-      <key>Boss_1_B_Small_NoLight.png</key>
+      <key>14.png</key>
       <dict>
         <key>frame</key>
-        <string>{{593,1440},{242,246}}</string>
+        <string>{{628,1760},{144,251}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
         <false/>
         <key>sourceColorRect</key>
-        <string>{{7,5},{242,246}}</string>
+        <string>{{0,0},{144,251}}</string>
+        <key>sourceSize</key>
+        <string>{144,251}</string>
+      </dict>
+      <key>explosion_01.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{676,2011},{36,33}}</string>
+        <key>offset</key>
+        <string>{4,3}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{61,45},{36,33}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>Boss_6.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{772,1758},{242,250}}</string>
+        <key>offset</key>
+        <string>{0,-3}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{7,6},{242,250}}</string>
+        <key>sourceSize</key>
+        <string>{256,256}</string>
+      </dict>
+      <key>11.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1014,1758},{144,249}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{144,249}}</string>
+        <key>sourceSize</key>
+        <string>{144,249}</string>
+      </dict>
+      <key>ShootingLaser1.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1014,2007},{186,41}}</string>
+        <key>offset</key>
+        <string>{-7.5,0.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{5,25},{186,41}}</string>
+        <key>sourceSize</key>
+        <string>{211,92}</string>
+      </dict>
+      <key>Boss_5.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1158,1758},{245,240}}</string>
+        <key>offset</key>
+        <string>{0.5,4}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{6,4},{245,240}}</string>
         <key>sourceSize</key>
         <string>{256,256}</string>
       </dict>
       <key>torpedo_flame_0.png</key>
       <dict>
         <key>frame</key>
-        <string>{{593,1686},{150,44}}</string>
+        <string>{{1200,1998},{150,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -241,7 +293,7 @@
       <key>Pickup_1_D_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{743,1686},{62,44}}</string>
+        <string>{{1350,1998},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -250,128 +302,11 @@
         <string>{{1,10},{62,44}}</string>
         <key>sourceSize</key>
         <string>{64,64}</string>
-      </dict>
-      <key>Pickup_1_E_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{805,1686},{62,44}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,10},{62,44}}</string>
-        <key>sourceSize</key>
-        <string>{64,64}</string>
-      </dict>
-      <key>21.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{820,1730},{92,210}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{92,210}}</string>
-        <key>sourceSize</key>
-        <string>{92,210}</string>
-      </dict>
-      <key>forest_moon.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{878,1940},{156,108}}</string>
-        <key>offset</key>
-        <string>{511,326}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1073,24},{156,108}}</string>
-        <key>sourceSize</key>
-        <string>{1280,808}</string>
-      </dict>
-      <key>explosion_09.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1034,1940},{102,102}}</string>
-        <key>offset</key>
-        <string>{-1,1.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{23,12},{102,102}}</string>
-        <key>sourceSize</key>
-        <string>{150,129}</string>
-      </dict>
-      <key>explosion_07.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1136,1940},{115,101}}</string>
-        <key>offset</key>
-        <string>{-1.5,2}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{16,12},{115,101}}</string>
-        <key>sourceSize</key>
-        <string>{150,129}</string>
-      </dict>
-      <key>explosion_08.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1251,1940},{114,96}}</string>
-        <key>offset</key>
-        <string>{-2,1.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{16,15},{114,96}}</string>
-        <key>sourceSize</key>
-        <string>{150,129}</string>
-      </dict>
-      <key>Ship_2_A_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1365,1940},{122,94}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{3,17},{122,94}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Ship_2_B_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1487,1940},{122,94}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{3,17},{122,94}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>ShootingLaser1.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1609,0},{186,41}}</string>
-        <key>offset</key>
-        <string>{-7.5,0.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{5,25},{186,41}}</string>
-        <key>sourceSize</key>
-        <string>{211,92}</string>
       </dict>
       <key>Stars-Big_1_1_PC.png</key>
       <dict>
         <key>frame</key>
-        <string>{{867,0},{719,720}}</string>
+        <string>{{976,0},{719,720}}</string>
         <key>offset</key>
         <string>{0.5,0}</string>
         <key>rotated</key>
@@ -381,101 +316,36 @@
         <key>sourceSize</key>
         <string>{720,720}</string>
       </dict>
-      <key>sun.png</key>
+      <key>Boss_3.png</key>
       <dict>
         <key>frame</key>
-        <string>{{720,0},{147,157}}</string>
+        <string>{{720,0},{246,237}}</string>
         <key>offset</key>
-        <string>{1.5,2.5}</string>
+        <string>{0,5.5}</string>
         <key>rotated</key>
         <false/>
         <key>sourceColorRect</key>
-        <string>{{3,16},{147,157}}</string>
+        <string>{{5,4},{246,237}}</string>
         <key>sourceSize</key>
-        <string>{150,194}</string>
+        <string>{256,256}</string>
       </dict>
-      <key>explosion_06.png</key>
+      <key>Boss_4.png</key>
       <dict>
         <key>frame</key>
-        <string>{{720,157},{147,121}}</string>
+        <string>{{720,237},{246,236}}</string>
         <key>offset</key>
-        <string>{-0.5,3}</string>
+        <string>{0,6}</string>
         <key>rotated</key>
         <false/>
         <key>sourceColorRect</key>
-        <string>{{1,1},{147,121}}</string>
+        <string>{{5,4},{246,236}}</string>
         <key>sourceSize</key>
-        <string>{150,129}</string>
-      </dict>
-      <key>torpedo_flame_1.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{720,278},{143,43}}</string>
-        <key>offset</key>
-        <string>{3.5,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{7,2},{143,43}}</string>
-        <key>sourceSize</key>
-        <string>{150,47}</string>
-      </dict>
-      <key>explosion_04.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{720,321},{133,121}}</string>
-        <key>offset</key>
-        <string>{-2.5,1}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{6,3},{133,121}}</string>
-        <key>sourceSize</key>
-        <string>{150,129}</string>
-      </dict>
-      <key>explosion_03.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{720,442},{133,115}}</string>
-        <key>offset</key>
-        <string>{-2.5,-2}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{6,9},{133,115}}</string>
-        <key>sourceSize</key>
-        <string>{150,129}</string>
-      </dict>
-      <key>05.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{720,557},{129,141}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{0,0},{129,141}}</string>
-        <key>sourceSize</key>
-        <string>{129,141}</string>
-      </dict>
-      <key>Enemy_1_A_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{720,698},{126,118}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,5},{126,118}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
+        <string>{256,256}</string>
       </dict>
       <key>ShootingLaser2.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1795,0},{186,41}}</string>
+        <string>{{737,473},{186,41}}</string>
         <key>offset</key>
         <string>{-7.5,-0.5}</string>
         <key>rotated</key>
@@ -485,10 +355,36 @@
         <key>sourceSize</key>
         <string>{211,92}</string>
       </dict>
-      <key>Pickup_2_A_Small_NoLight.png</key>
+      <key>forest_moon.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1981,0},{62,44}}</string>
+        <string>{{737,514},{156,108}}</string>
+        <key>offset</key>
+        <string>{511,326}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1073,24},{156,108}}</string>
+        <key>sourceSize</key>
+        <string>{1280,808}</string>
+      </dict>
+      <key>pause.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{893,514},{78,91}}</string>
+        <key>offset</key>
+        <string>{0,-0.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{25,19},{78,91}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>Pickup_1_E_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{893,605},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -501,7 +397,7 @@
       <key>fire_ball_blue.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1609,41},{150,67}}</string>
+        <string>{{737,622},{150,67}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -511,10 +407,23 @@
         <key>sourceSize</key>
         <string>{150,67}</string>
       </dict>
+      <key>Pickup_2_A_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{887,649},{62,44}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,10},{62,44}}</string>
+        <key>sourceSize</key>
+        <string>{64,64}</string>
+      </dict>
       <key>explosion_05.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1759,41},{149,125}}</string>
+        <string>{{737,689},{149,125}}</string>
         <key>offset</key>
         <string>{0.5,0}</string>
         <key>rotated</key>
@@ -527,7 +436,7 @@
       <key>Pickup_2_B_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1908,41},{62,44}}</string>
+        <string>{{886,693},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -536,24 +445,11 @@
         <string>{{1,10},{62,44}}</string>
         <key>sourceSize</key>
         <string>{64,64}</string>
-      </dict>
-      <key>pause.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1970,44},{78,91}}</string>
-        <key>offset</key>
-        <string>{0,-0.5}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{25,19},{78,91}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
       </dict>
       <key>Pickup_2_C_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1908,85},{62,44}}</string>
+        <string>{{886,737},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -562,11 +458,50 @@
         <string>{{1,10},{62,44}}</string>
         <key>sourceSize</key>
         <string>{64,64}</string>
+      </dict>
+      <key>sun.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1695,0},{147,157}}</string>
+        <key>offset</key>
+        <string>{1.5,2.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{3,16},{147,157}}</string>
+        <key>sourceSize</key>
+        <string>{150,194}</string>
+      </dict>
+      <key>explosion_06.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1842,0},{147,121}}</string>
+        <key>offset</key>
+        <string>{-0.5,3}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,1},{147,121}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>torpedo_flame_1.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1842,121},{143,43}}</string>
+        <key>offset</key>
+        <string>{3.5,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{7,2},{143,43}}</string>
+        <key>sourceSize</key>
+        <string>{150,47}</string>
       </dict>
       <key>Pickup_2_D_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1908,129},{62,44}}</string>
+        <string>{{1985,121},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -575,11 +510,50 @@
         <string>{{1,10},{62,44}}</string>
         <key>sourceSize</key>
         <string>{64,64}</string>
+      </dict>
+      <key>explosion_04.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1695,157},{133,121}}</string>
+        <key>offset</key>
+        <string>{-2.5,1}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{6,3},{133,121}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>explosion_03.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1828,164},{133,115}}</string>
+        <key>offset</key>
+        <string>{-2.5,-2}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{6,9},{133,115}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>05.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1695,278},{129,141}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{129,141}}</string>
+        <key>sourceSize</key>
+        <string>{129,141}</string>
       </dict>
       <key>Pickup_2_E_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1970,166},{62,44}}</string>
+        <string>{{1961,165},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -589,127 +563,10 @@
         <key>sourceSize</key>
         <string>{64,64}</string>
       </dict>
-      <key>Enemy_1_B_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1609,108},{126,118}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,5},{126,118}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Enemy_1_C_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1735,166},{126,118}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,5},{126,118}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Enemy_1_D_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1609,226},{126,118}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,5},{126,118}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>replay.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1861,173},{108,92}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{10,18},{108,92}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Enemy_3_A_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1861,265},{106,122}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{11,3},{106,122}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Ship_1_A_Small.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1735,284},{126,90}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,19},{126,90}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Ship_1_B_Small.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1609,344},{126,90}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,19},{126,90}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Ship_1_C_Small.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1735,374},{126,90}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,19},{126,90}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Ship_1_D_Small.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1609,434},{126,90}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,19},{126,90}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
       <key>Pickup_3_A_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1969,210},{62,44}}</string>
+        <string>{{1961,209},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -722,7 +579,7 @@
       <key>Pickup_3_B_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1969,254},{62,44}}</string>
+        <string>{{1961,253},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -731,11 +588,141 @@
         <string>{{1,10},{62,44}}</string>
         <key>sourceSize</key>
         <string>{64,64}</string>
+      </dict>
+      <key>Enemy_1_A_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1824,279},{126,118}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,5},{126,118}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>21.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1950,297},{92,210}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{92,210}}</string>
+        <key>sourceSize</key>
+        <string>{92,210}</string>
+      </dict>
+      <key>Enemy_1_B_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1824,397},{126,118}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,5},{126,118}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>Enemy_1_C_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1695,419},{126,118}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,5},{126,118}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>21_2.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1950,507},{92,210}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{0,0},{92,210}}</string>
+        <key>sourceSize</key>
+        <string>{92,210}</string>
+      </dict>
+      <key>Enemy_1_D_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1821,515},{126,118}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,5},{126,118}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>Ship_1_A_Small.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1695,537},{126,90}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,19},{126,90}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>Ship_1_B_Small.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1695,627},{126,90}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,19},{126,90}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>Ship_1_C_Small.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1821,633},{126,90}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,19},{126,90}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>Ship_1_D_Small.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1695,717},{126,90}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,19},{126,90}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
       </dict>
       <key>Pickup_3_C_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1967,298},{62,44}}</string>
+        <string>{{1947,717},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -745,10 +732,23 @@
         <key>sourceSize</key>
         <string>{64,64}</string>
       </dict>
+      <key>Ship_1_E_Small.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1821,723},{126,90}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{1,19},{126,90}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
       <key>Pickup_3_D_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1967,342},{62,44}}</string>
+        <string>{{1947,761},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -761,7 +761,7 @@
       <key>Pickup_3_E_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1967,386},{62,44}}</string>
+        <string>{{1947,805},{62,44}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -771,36 +771,10 @@
         <key>sourceSize</key>
         <string>{64,64}</string>
       </dict>
-      <key>Enemy_3_B_Small_NoLight.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1861,387},{106,122}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{11,3},{106,122}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
-      <key>Ship_1_E_Small.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1735,464},{126,90}}</string>
-        <key>offset</key>
-        <string>{0,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{1,19},{126,90}}</string>
-        <key>sourceSize</key>
-        <string>{128,128}</string>
-      </dict>
       <key>02.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1609,524},{123,127}}</string>
+        <string>{{1412,720},{123,127}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -813,7 +787,7 @@
       <key>04.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1861,509},{123,127}}</string>
+        <string>{{1535,720},{123,127}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -826,7 +800,7 @@
       <key>06.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1732,554},{123,127}}</string>
+        <string>{{1658,807},{123,127}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -839,7 +813,7 @@
       <key>03.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1609,651},{123,126}}</string>
+        <string>{{1658,934},{123,126}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -849,10 +823,36 @@
         <key>sourceSize</key>
         <string>{123,126}</string>
       </dict>
+      <key>Ship_2_A_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1781,813},{122,94}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{3,17},{122,94}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
+      <key>Ship_2_B_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1903,849},{122,94}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{3,17},{122,94}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
       <key>Ship_2_C_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1855,636},{122,94}}</string>
+        <string>{{1781,907},{122,94}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -865,7 +865,7 @@
       <key>Ship_2_D_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1732,681},{122,94}}</string>
+        <string>{{1903,943},{122,94}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -878,7 +878,7 @@
       <key>Ship_2_E_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1854,730},{122,94}}</string>
+        <string>{{1781,1001},{122,94}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -891,7 +891,7 @@
       <key>01.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1732,775},{121,126}}</string>
+        <string>{{1781,1095},{121,126}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -904,7 +904,7 @@
       <key>Enemy_4_A_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1609,777},{120,125}}</string>
+        <string>{{1781,1221},{120,125}}</string>
         <key>offset</key>
         <string>{0,-0.5}</string>
         <key>rotated</key>
@@ -917,7 +917,7 @@
       <key>Enemy_4_B_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1729,901},{120,125}}</string>
+        <string>{{1781,1346},{120,125}}</string>
         <key>offset</key>
         <string>{0,-0.5}</string>
         <key>rotated</key>
@@ -930,7 +930,7 @@
       <key>Enemy_4_C_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1609,902},{120,125}}</string>
+        <string>{{1781,1471},{120,125}}</string>
         <key>offset</key>
         <string>{0,-0.5}</string>
         <key>rotated</key>
@@ -940,10 +940,23 @@
         <key>sourceSize</key>
         <string>{128,128}</string>
       </dict>
+      <key>replay.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{737,1596},{108,92}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{10,18},{108,92}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
+      </dict>
       <key>Enemy_4_D_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1853,824},{120,125}}</string>
+        <string>{{1903,1037},{120,125}}</string>
         <key>offset</key>
         <string>{0,-0.5}</string>
         <key>rotated</key>
@@ -956,7 +969,7 @@
       <key>Enemy_2_A_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1849,949},{120,116}}</string>
+        <string>{{1902,1162},{120,116}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -969,7 +982,7 @@
       <key>Enemy_2_B_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1729,1026},{120,116}}</string>
+        <string>{{1901,1278},{120,116}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -982,7 +995,7 @@
       <key>07.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1609,1027},{119,123}}</string>
+        <string>{{1901,1394},{119,123}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -995,7 +1008,7 @@
       <key>09.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1849,1065},{119,123}}</string>
+        <string>{{1901,1517},{119,123}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1005,10 +1018,62 @@
         <key>sourceSize</key>
         <string>{119,123}</string>
       </dict>
+      <key>torpedo_flame_2.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{845,1640},{115,43}}</string>
+        <key>offset</key>
+        <string>{17.5,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{35,2},{115,43}}</string>
+        <key>sourceSize</key>
+        <string>{150,47}</string>
+      </dict>
+      <key>explosion_09.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{976,1640},{102,102}}</string>
+        <key>offset</key>
+        <string>{-1,1.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{23,12},{102,102}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>explosion_07.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1078,1640},{115,101}}</string>
+        <key>offset</key>
+        <string>{-1.5,2}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{16,12},{115,101}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
+      <key>explosion_08.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1193,1640},{114,96}}</string>
+        <key>offset</key>
+        <string>{-2,1.5}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{16,15},{114,96}}</string>
+        <key>sourceSize</key>
+        <string>{150,129}</string>
+      </dict>
       <key>08.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1728,1142},{119,122}}</string>
+        <string>{{1307,1596},{119,122}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1021,7 +1086,7 @@
       <key>10.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1609,1150},{115,119}}</string>
+        <string>{{1426,847},{115,119}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
@@ -1031,44 +1096,31 @@
         <key>sourceSize</key>
         <string>{115,119}</string>
       </dict>
-      <key>torpedo_flame_2.png</key>
+      <key>Enemy_3_A_Small_NoLight.png</key>
       <dict>
         <key>frame</key>
-        <string>{{1847,1188},{115,43}}</string>
-        <key>offset</key>
-        <string>{17.5,0}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{35,2},{115,43}}</string>
-        <key>sourceSize</key>
-        <string>{150,47}</string>
-      </dict>
-      <key>explosion_02.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1962,1188},{83,69}}</string>
-        <key>offset</key>
-        <string>{3.5,3}</string>
-        <key>rotated</key>
-        <false/>
-        <key>sourceColorRect</key>
-        <string>{{37,27},{83,69}}</string>
-        <key>sourceSize</key>
-        <string>{150,129}</string>
-      </dict>
-      <key>21_2.png</key>
-      <dict>
-        <key>frame</key>
-        <string>{{1847,1231},{92,210}}</string>
+        <string>{{1541,847},{106,122}}</string>
         <key>offset</key>
         <string>{0,0}</string>
         <key>rotated</key>
         <false/>
         <key>sourceColorRect</key>
-        <string>{{0,0},{92,210}}</string>
+        <string>{{11,3},{106,122}}</string>
         <key>sourceSize</key>
-        <string>{92,210}</string>
+        <string>{128,128}</string>
+      </dict>
+      <key>Enemy_3_B_Small_NoLight.png</key>
+      <dict>
+        <key>frame</key>
+        <string>{{1426,966},{106,122}}</string>
+        <key>offset</key>
+        <string>{0,0}</string>
+        <key>rotated</key>
+        <false/>
+        <key>sourceColorRect</key>
+        <string>{{11,3},{106,122}}</string>
+        <key>sourceSize</key>
+        <string>{128,128}</string>
       </dict>
     </dict>
     <key>metadata</key>

@@ -23,7 +23,7 @@ android {
         applicationId packageName
         minSdkVersion 21
         targetSdkVersion targetSdk
-        versionCode 10
+        versionCode 11
         versionName "1.0"
 
         externalNativeBuild {
@@ -118,6 +118,8 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(':libaxmol')
     implementation 'com.google.android.gms:play-services-ads:23.0.0'
+    implementation 'androidx.fragment:fragment:1.6.2'
+
 
 }
 

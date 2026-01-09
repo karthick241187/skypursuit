@@ -10,7 +10,7 @@ class Formation : public ax::Node
 {
 public:
     static Formation* create(ax::Node* parent, FormationPattern pattern, FormationManager* manager, int waveId);
-    FormationManager* manager = nullptr;
+     FormationManager* manager = nullptr;
     int getEnemyCount() const { return (int)_slots.size(); }
     int waveId = -1;
     virtual void update(float dt) override;
@@ -20,9 +20,8 @@ public:
     void setMovementLimits(bool useStopX, float stopX = 0.0f);
     void setNextPattern(FormationPattern next);  // New setter
     Vec2 getFormationHalfSize();
-
-    void initializeSlotPositions();
-
+     void initializeSlotPositions();
+ 
 public:
     EntryDirection _entryDir = EntryDirection::FROM_RIGHT;
 

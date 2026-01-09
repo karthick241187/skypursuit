@@ -19,7 +19,7 @@ bool WelcomeScene::init()
     if (!Scene::init())
         return false;
 
- 
+
     AdManager::showBanner();
     AdManager::loadInterstitial();
 
@@ -174,7 +174,7 @@ void WelcomeScene::keypressEvents(bool keyEscape)
 
 void WelcomeScene::createmenu()
 {
-    
+
 
     // Title
     auto titleLabel = Label::createWithTTF("Sky Pursuit", "fonts/Freedom.ttf", 90);

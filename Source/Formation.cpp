@@ -44,7 +44,7 @@ Formation* Formation::create(Node* parent, FormationPattern pattern, FormationMa
 
     f->applyPattern();
     // Create enemies SLOTS
-     float delay = 0.0f;
+    float delay = 0.0f;
     for (int i = 0; i < numEnemies; i++)
     {
         auto d              = Enemy_Drone::create();
@@ -77,9 +77,9 @@ Formation* Formation::create(Node* parent, FormationPattern pattern, FormationMa
     }
     f->manager->registerEnemies(waveId, numEnemies);
 
-  // 🔑 Initialize formation state (position will be set by spawnWave)
-    f->_formationPos      = Vec2::ZERO;  // Will be set by setAnchorPosition()
-    f->_stopped           = false;
+    // 🔑 Initialize formation state (position will be set by spawnWave)
+    f->_formationPos       = Vec2::ZERO;  // Will be set by setAnchorPosition()
+    f->_stopped            = false;
     f->_useHorizontalStopX = false;
 
     f->applyPattern();  // Calculate offsets only
@@ -361,7 +361,7 @@ void Formation::setMovementLimits(bool useStopX, float stopX)
 {
     _useHorizontalStopX = useStopX;
     _stopFormationPosX  = stopX;
-    _stopped           = false;
+    _stopped            = false;
 }
 void Formation::setNextPattern(FormationPattern next)
 {
@@ -407,6 +407,3 @@ void Formation::initializeSlotPositions()
     AXLOG("✅ Initialized %d enemy positions at formation (%.0f, %.0f)", (int)_slots.size(), _formationPos.x,
           _formationPos.y);
 }
-
-// Also add this declaration to Formation.h in the public section:
-// void initializeSlotPositions();

@@ -15,5 +15,7 @@ public:
 
     bool initWithStyle(ProjectileStyle style);
 
+ void addTrail(Vec2 pos);
+
 };
 

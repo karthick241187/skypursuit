@@ -62,8 +62,8 @@ public:  // ================== Formation / Waves ==================
 
 public:
     FormationManager* _formationManager;
-    int _currentWave      = 0;
-    const int TOTAL_WAVES = 0;
+    int _currentWave      = 0;  //set it 1
+    const int TOTAL_WAVES = 0; //set it 4
 
 public:  // ================== Physics ==================
     bool onPhysicsContactBegin(const PhysicsContact& contact);
@@ -84,6 +84,8 @@ public:
     // ================== BossA Combat ==================
 public:
     void fireEnemyBullet(const Vec2& position, float angleRad, ProjectileStyle style);
+
+    void spawnBossExplosion(const Vec2& pos);
 
 public:  // ================== UPDATE ==================
     void updateCleanup();

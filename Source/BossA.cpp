@@ -94,6 +94,8 @@ void BossA::startAttack()
 
 void BossA::takeDamage(float damage)
 {
+    if (_isDying)
+        return;
     _currentHealth -= damage;
     if (_currentHealth < 0)
         _currentHealth = 0;
@@ -101,14 +103,7 @@ void BossA::takeDamage(float damage)
     // Update progress (0-100%)
     float percent = (_currentHealth / _maxHealth) * 100.0f;
     _healthBarFill->setPercentage(percent);
-
-    // Optional: Tint fill for damage levels (green → yellow → red)
-    // Color3B color = Color3B::GREEN;
-    // if (percent < 60)
-    //    color = Color3B::YELLOW;
-    // if (percent < 30)
-    //    color = Color3B::RED;
-    //_healthBarFill->setColor(color);
+ 
 
     // Hit feedback
     this->runAction(
@@ -132,6 +127,7 @@ void BossA::takeDamage(float damage)
     // DEATH
     if (_currentHealth <= 0)
     {
+        _isDying = true;
         // Disable physics to stop more collisions
         if (auto body = getPhysicsBody())
             body->setEnabled(false);
@@ -142,7 +138,7 @@ void BossA::takeDamage(float damage)
         // Spawn explosion effect
         if (auto scene = dynamic_cast<WorldScene*>(getScene()))
         {
-            scene->spawnExplosion(getPosition());
+            scene->spawnBossExplosion(getPosition());
             // === POWER-UP DROP (10% chance) ===
         }
 

@@ -19,7 +19,7 @@
 //Prjectile
 #define PROJECTILE_TAG 999
 #   define PROJECTILE_SPEED 400.0f
-#   define BOSS_PROJECTILE_SPEED  700.0F
+#   define BOSS_PROJECTILE_SPEED  2.0F
 
 #   define SCORE_INCREMENT 10
 

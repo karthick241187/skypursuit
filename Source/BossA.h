@@ -20,11 +20,12 @@ public:
     void startAttack();
     void takeDamage(float damage);
     void attachHealthBar();
+    bool _isDying = false;
 
 public:  // variables or properties that boss needs ?
     Sprite* _healthBarBase = nullptr;
 
-    float _maxHealth              = 500.0f;
+    float _maxHealth              = 300.0f;
     float _currentHealth          = _maxHealth;
     ProgressTimer* _healthBarFill = nullptr;
 };

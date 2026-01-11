@@ -146,7 +146,7 @@ void Enemy_Drone::takeDamage(float damage)
         {
             scene->spawnExplosion(getPosition());
             // === POWER-UP DROP (10% chance) ===
-            float dropChance = 0.1f;  // 20% chance — adjust as needed!
+            float dropChance = 0.25f;  // 20% chance — adjust as needed!
             if (rand_0_1() < dropChance)
             {
                 // Random power-up type

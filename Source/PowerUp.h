@@ -18,6 +18,7 @@ public:
 
     void activate();  // Called when player collects it
 
+
     PowerUpType getType() const { return _type; }
 
 private:
@@ -30,5 +31,7 @@ private:
     void setupVisual();
     void setupPhysics();
     void startFloatingAnimation();
+    void addGlow();
+
 
 };

@@ -33,6 +33,6 @@ private:                    // Variables
     void update(float dt);  // For individual behaviors
 
 private:  // Health system
-    float _maxHealth     = 100.0f;
-    float _currentHealth = 100.0f;
+    float _maxHealth     = 200.0f;
+    float _currentHealth = _maxHealth;
 };

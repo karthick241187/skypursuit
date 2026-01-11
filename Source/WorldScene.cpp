@@ -37,7 +37,7 @@ bool WorldScene::init()
         return false;
 
     getPhysicsWorld()->setGravity(Vec2::ZERO);
-    // getPhysicsWorld()->setDebugDrawMask(0xffff);
+  // getPhysicsWorld()->setDebugDrawMask(0xffff);
 
     _visibleSize     = Director::getInstance()->getVisibleSize();  // later remove tihs.
     _winSize         = Director::getInstance()->getWinSize();
@@ -490,7 +490,7 @@ void WorldScene::showScorePopup(const Vec2& position, int points)
     popupLabel->setPosition(position);
     popupLabel->setColor(Color3B::WHITE);  // Green for score!
                                            // popupLabel->enableOutline(Color4B::BLACK, 3);  // Bold & visible on sky
-   // popupLabel->setScale(0.1f);            // Start super tiny
+                                           // popupLabel->setScale(0.1f);            // Start super tiny
     addChild(popupLabel, 25);              // Highest z: above explosions/HUD
 
     // 🔥 AWESOME ANIMATION SEQUENCE 🔥
@@ -498,10 +498,10 @@ void WorldScene::showScorePopup(const Vec2& position, int points)
     auto popIn = EaseElasticOut::create(ScaleTo::create(0.5f, 1.0f));
 
     // Float up + random wobble + spin + fade
-    auto moveUp    = MoveBy::create(1.0f, Vec2(RandomHelper::random_real(-15.0f, 15.0f), 100.0f));
-    auto fadeOut   = FadeOut::create(1.0f);
-   // auto spin      = RotateBy::create(1.0f, 360.0f);
-    auto floatAway = EaseSineOut::create(Spawn::create(moveUp, fadeOut,  nullptr));
+    auto moveUp  = MoveBy::create(1.0f, Vec2(RandomHelper::random_real(-15.0f, 15.0f), 100.0f));
+    auto fadeOut = FadeOut::create(1.0f);
+    // auto spin      = RotateBy::create(1.0f, 360.0f);
+    auto floatAway = EaseSineOut::create(Spawn::create(moveUp, fadeOut, nullptr));
     popupLabel->runAction(Sequence::create(popIn, DelayTime::create(0.1f), floatAway, RemoveSelf::create(), nullptr));
     // Score sound (add if you have one)
 }
@@ -517,12 +517,12 @@ Animation* WorldScene::createBlastAnimation()
         // Create the file name string for each frame of the animation and add it to the array
         sprintf(str, "aExplosion_%d.png", i);
         auto frame = SpriteFrameCache::getInstance()->getSpriteFrameByName(str);
-   
+
         animFrames.pushBack(frame);
     }
     // Create a sprite
     auto blastSprite = Sprite::createWithSpriteFrameName("aExplosion_1.png");
-    
+
     this->addChild(blastSprite, 1);
     // create the animation
     auto animation = Animation::createWithSpriteFrames(animFrames, 0.1f);
@@ -656,7 +656,7 @@ void WorldScene::addPlayer()
     _playerPlane->setPhysicsBody(createBody(planeshape, false, false, PLAYER_BIT,
                                             ENEMY_BIT | POWERUP_BIT | ENEMY_PROJECTILE_BIT,
                                             ENEMY_BIT | POWERUP_BIT | ENEMY_PROJECTILE_BIT));
- 
+
     _playerPlane->setPosition(Vec2(_visibleSize.width * 0.5f, _visibleSize.height * 0.15f));
     _playerPlane->idle();
     addChild(_playerPlane, 10);
@@ -716,7 +716,7 @@ void WorldScene::spawnNextWave()
 
     AXLOG("=== Spawning Wave %d ===", _currentWave);
 
-    if (_currentWave > TOTAL_WAVES)
+    if (_currentWave >= TOTAL_WAVES)
     {
         // "Press Enter" label
         auto bosslabel = Label::createWithTTF("BOSS INCOMING", "fonts/Darling Coffee.ttf", 48);
@@ -792,8 +792,6 @@ void WorldScene::spawnNextWave()
                                      bottomMiddle);
         break;
     }
-
- 
     }
 }
 void WorldScene::createWaveLabel()
@@ -810,9 +808,9 @@ void WorldScene::createBoss(float dt)
 {
     auto boss = BossA::create();  // static factory
     boss->setPosition(Vec2(_winSize.width * 0.5f, _winSize.height + 200));
-    this->addChild(boss);  // attach to scene
+    this->addChild(boss, 2);  // attach to scene
 
-    auto slideIn = MoveTo::create(5.0f, Vec2(_winSize.width * 0.5f, _winSize.height * 0.6f));
+    auto slideIn = MoveTo::create(5.0f, Vec2(_winSize.width * 0.5f, _winSize.height * 0.8f));
 
     auto ease = EaseOut::create(slideIn, 2.0f);
 
@@ -821,7 +819,7 @@ void WorldScene::createBoss(float dt)
     boss->runAction(Sequence::create(ease, shake, CallFunc::create([boss]() {
         boss->startAttack();
         // Start oscillation
-        float range    = 120.0f;
+        float range    = 150.0f;
         float duration = 2.5f;
         boss->runAction(RepeatForever::create(Sequence::create(MoveBy::create(duration, Vec2(-range, 0)),
                                                                MoveBy::create(duration, Vec2(range, 0)), nullptr)));
@@ -830,24 +828,66 @@ void WorldScene::createBoss(float dt)
 }
 void WorldScene::fireEnemyBullet(const Vec2& position, float angleRad, ProjectileStyle style)
 {
-     auto bullet = Projectiles::create(style);
+    auto bullet = Projectiles::create(style);
     bullet->setPosition(position);
+
+    // Optional: rotate sprite to face movement
     float angleDeg = AX_RADIANS_TO_DEGREES(angleRad);
-    bullet->setRotation(-angleDeg + 90.0f);  // if sprite faces up
-    float vx = cos(angleRad) * BOSS_PROJECTILE_SPEED;
-    float vy = sin(angleRad) * BOSS_PROJECTILE_SPEED;
+    bullet->setRotation(90.0f - angleDeg);
+ 
+    Vec2 dir(cos(angleRad), sin(angleRad));
+    Vec2 velocity = dir * 600.0f;  // pixels/sec
 
-
-    bullet->getPhysicsBody()->setVelocity(Vec2(vx, vy));
-
+    bullet->schedule([bullet, velocity](float dt) { bullet->setPosition(bullet->getPosition() + velocity * dt); },
+                     "bullet_move");
     // 🔑 IMPORTANT: enemy projectile masks
     bullet->getPhysicsBody()->setCategoryBitmask(ENEMY_PROJECTILE_BIT);
     bullet->getPhysicsBody()->setCollisionBitmask(PLAYER_BIT);
     bullet->getPhysicsBody()->setContactTestBitmask(PLAYER_BIT);
 
-    addChild(bullet, 10);
+    addChild(bullet, 0);
 }
+void WorldScene::spawnBossExplosion(const Vec2& pos)
+{
+    auto fxNode = Node::create();
+    fxNode->setPosition(pos);
+    addChild(fxNode, 50);
+    int bursts     = 4;
+    float interval = 0.15f;
+    float radius   = 180.0f;  // tweak based on boss size
 
+    Vec2 offset(RandomHelper::random_real(-radius, radius), RandomHelper::random_real(-radius, radius));
+    for (int i = 0; i < bursts; i++)
+    {
+        fxNode->scheduleOnce([=](float) {
+            float radius = 180.0f;
+
+            Vec2 offset(RandomHelper::random_real(-radius, radius), RandomHelper::random_real(-radius, radius));
+
+            auto e = ParticleExplosion::createWithTotalParticles(120);
+            e->setTexture(Director::getInstance()->getTextureCache()->addImage("fire_01.png"));
+
+            e->setLife(2.8f);
+            e->setLifeVar(0.6f);
+
+            e->setSpeed(120);
+            e->setSpeedVar(60);
+
+            e->setStartSize(260);
+            e->setEndSize(4);
+
+            e->setStartColor(Color4F(1, 0.6f, 0.2f, 1));
+            e->setEndColor(Color4F(0.5f, 0.1f, 0, 0));
+
+            e->setBlendAdditive(true);
+            e->setPosition(  offset);
+            fxNode->addChild(e);
+        }, i * interval, "burst_" + std::to_string(i));
+    }
+
+    // auto cleanup
+    fxNode->runAction(Sequence::create(DelayTime::create(bursts * interval + 3.0f), RemoveSelf::create(), nullptr));
+}
 // ================== UPDATE ==================
 void WorldScene::updateCleanup()
 {
@@ -968,6 +1008,7 @@ void WorldScene::onEnter()
 }
 void WorldScene::onExit()
 {
+ 
     ax::extension::Inspector::getInstance()->close();
     ax::Scene::onExit();
 }

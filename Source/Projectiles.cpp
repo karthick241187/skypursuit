@@ -28,6 +28,7 @@ bool Projectiles::initWithStyle(ProjectileStyle style)
     {
     case ProjectileStyle::NORMAL:
         frames.pushBack(cache->getSpriteFrameByName("01.png"));
+
         break;
 
     case ProjectileStyle::SPREAD:
@@ -58,60 +59,21 @@ bool Projectiles::initWithStyle(ProjectileStyle style)
 
     // Sprite Creation
 
-    auto bullet = Sprite::createWithSpriteFrame(frames.at(0));
-    bullet->setScale(0.75f);
+    initWithSpriteFrame(frames.at(0));
+    // setScale(0.75f);
 
     // 🔑 If more than 1 frame → animate
     if (frames.size() > 1)
     {
         auto anim = Animation::createWithSpriteFrames(frames, 0.1f);
         // bullet->setFlippedY(true);
-
-        bullet->runAction(RepeatForever::create(Animate::create(anim)));
+        addTrail(Vec2(this->getContentSize().width/2, this->getContentSize().height*0.1f));
+        runAction(RepeatForever::create(Animate::create(anim)));
     }
 
- auto trail = ParticleSystemQuad::create();
-    trail->setTexture(Director::getInstance()->getTextureCache()->addImage("trace_01.png"));
-
-    trail->setDuration(-1);
-    trail->setEmissionRate(60);
-
-    trail->setLife(0.3f);
-    trail->setLifeVar(0.1f);
-
-    trail->setSpeed(140);
-    trail->setSpeedVar(40);
-
-    trail->setAngle(270);
-    trail->setAngleVar(8);
-
-    trail->setStartSize(10);
-    trail->setEndSize(0);
-
-    trail->setStartColor(Color4F(1.0f, 0.8f, 0.2f, 1.0f));
-    trail->setEndColor(Color4F(1.0f, 0.2f, 0.0f, 0.0f));
-
-    trail->setBlendAdditive(true);
-
-    // spawn at bullet tail
-    trail->setPosition(Vec2(0, -bullet->getContentSize().height * 0.5f));
-
-    bullet->addChild(trail);
-
-
-
-
-
-
-
-
-
-
-
     // Node setup
-    this->setContentSize(bullet->getContentSize() / 2);
+   // this->setContentSize(getContentSize() / 2);
     this->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
-    bullet->setPosition(this->getContentSize() / 2);
 
     // Physics
     auto body = PhysicsBody::createBox(this->getContentSize() / 2);
@@ -122,7 +84,34 @@ bool Projectiles::initWithStyle(ProjectileStyle style)
     body->setContactTestBitmask(ENEMY_BIT | BOSS_BIT);
     this->setPhysicsBody(body);
 
-    addChild(bullet, 20);
-
     return true;
+}
+
+void Projectiles::addTrail(Vec2 pos)
+{
+    auto trail = ParticleSystemQuad::createWithTotalParticles(100);
+    trail->setTexture(Director::getInstance()->getTextureCache()->addImage("trace_01.png"));
+
+    trail->setDuration(-1);
+    trail->setEmissionRate(60);
+
+    trail->setLife(0.50f);
+    trail->setLifeVar(0.1f);
+
+    trail->setSpeed(120);
+    trail->setSpeedVar(40);
+
+    trail->setAngle(180);
+    trail->setAngleVar(0);
+
+    trail->setStartSize(200);
+    trail->setEndSize(50);
+
+    trail->setStartColor(Color4F::ORANGE);
+    trail->setEndColor(Color4F::YELLOW);
+
+    trail->setBlendAdditive(true);
+
+    trail->setPosition(pos);
+    addChild(trail);
 }

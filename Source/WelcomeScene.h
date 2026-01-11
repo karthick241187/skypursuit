@@ -14,8 +14,7 @@ class WelcomeScene :public ax::Scene
 public:
     bool init() override;
     void update(float delta) override;
-    void addTrees();
-    void scrollGround();
+     void scrollGround();
     EventListenerKeyboard* _keyboardListener;
     //touch interface
     void keylistener();

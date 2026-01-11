@@ -75,13 +75,13 @@
       "folder": ""
     },
     {
-      "name": "21.png",
-      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/21.png",
+      "name": "21_2.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/21_2.png",
       "folder": ""
     },
     {
-      "name": "21_2.png",
-      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/21_2.png",
+      "name": "21.png",
+      "path": "D:/dev/Assets/Laser Collections/Laser Sprites/21.png",
       "folder": ""
     },
     {
@@ -185,8 +185,88 @@
       "folder": ""
     },
     {
+      "name": "Exit_BTN.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Main_Menu/Exit_BTN.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_1.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_1.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_10.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_10.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_2.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_2.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_3.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_3.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_4.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_4.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_5.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_5.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_6.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_6.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_7.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_7.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_8.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_8.png",
+      "folder": ""
+    },
+    {
+      "name": "Explosion_9.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_10/Explosion_9.png",
+      "folder": ""
+    },
+    {
+      "name": "Health_Bar_Red.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Main_UI/Health_Bar_Red.png",
+      "folder": ""
+    },
+    {
+      "name": "Health_Bar_Table.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Main_UI/Health_Bar_Table.png",
+      "folder": ""
+    },
+    {
+      "name": "Map_BTN.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Main_Menu/Map_BTN.png",
+      "folder": ""
+    },
+    {
       "name": "Nebula Blue_720.png",
       "path": "D:/dev/Assets/Bg Collections/Nebula Blue_720.png",
+      "folder": ""
+    },
+    {
+      "name": "Pause.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Pause/Pause.png",
+      "folder": ""
+    },
+    {
+      "name": "Pause_BTN.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Buttons/BTNs/Pause_BTN.png",
       "folder": ""
     },
     {
@@ -250,6 +330,21 @@
       "folder": ""
     },
     {
+      "name": "Play_BTN.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/You_Lose/Play_BTN.png",
+      "folder": ""
+    },
+    {
+      "name": "Replay_BTN.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Buttons/BTNs/Replay_BTN.png",
+      "folder": ""
+    },
+    {
+      "name": "Score.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Pause/Score.png",
+      "folder": ""
+    },
+    {
       "name": "Ship_1_A_Small.png",
       "path": "D:/dev/Assets/Ships collections/2D_Space_Shooter_3.0_Free_1.3/Export/Base/Small/Ship_1_A_Small.png",
       "folder": ""
@@ -310,6 +405,21 @@
       "folder": ""
     },
     {
+      "name": "Star_01.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/You_Win/Star_01.png",
+      "folder": ""
+    },
+    {
+      "name": "Star_02.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/You_Win/Star_02.png",
+      "folder": ""
+    },
+    {
+      "name": "Star_03.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/You_Win/Star_03.png",
+      "folder": ""
+    },
+    {
       "name": "Stars Small_1.png",
       "path": "D:/dev/Assets/Bg Collections/Stars Small_1.png",
       "folder": ""
@@ -320,118 +430,73 @@
       "folder": ""
     },
     {
-      "name": "button_clicked.png",
-      "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Buttons/button_clicked.png",
+      "name": "Start_BTN.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Main_Menu/Start_BTN.png",
       "folder": ""
     },
     {
-      "name": "button_normal.png",
-      "path": "D:/dev/Assets/GUI Collectins/FreeGUI/ExtrctedImages/Buttons/button_normal.png",
+      "name": "Window.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/You_Lose/Window.png",
       "folder": ""
     },
     {
-      "name": "explosion_01.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_01.png",
+      "name": "aExplosion_1.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_1.png",
       "folder": ""
     },
     {
-      "name": "explosion_02.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_02.png",
+      "name": "aExplosion_10.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_10.png",
       "folder": ""
     },
     {
-      "name": "explosion_03.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_03.png",
+      "name": "aExplosion_2.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_2.png",
       "folder": ""
     },
     {
-      "name": "explosion_04.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_04.png",
+      "name": "aExplosion_3.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_3.png",
       "folder": ""
     },
     {
-      "name": "explosion_05.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_05.png",
+      "name": "aExplosion_4.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_4.png",
       "folder": ""
     },
     {
-      "name": "explosion_06.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_06.png",
+      "name": "aExplosion_5.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_5.png",
       "folder": ""
     },
     {
-      "name": "explosion_07.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_07.png",
+      "name": "aExplosion_6.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_6.png",
       "folder": ""
     },
     {
-      "name": "explosion_08.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_08.png",
+      "name": "aExplosion_7.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_7.png",
       "folder": ""
     },
     {
-      "name": "explosion_09.png",
-      "path": "D:/dev/plane_pack (1)/explosion_effect/keyframes/explosion_09.png",
+      "name": "aExplosion_8.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_8.png",
       "folder": ""
     },
     {
-      "name": "fire_ball_blue.png",
-      "path": "D:/dev/plane_pack (1)/planes/torpedo/fire_ball_blue.png",
+      "name": "aExplosion_9.png",
+      "path": "D:/dev/Assets/Efx Collections/Free-Animated-Explosions/PNG/Explosion_1/aExplosion_9.png",
       "folder": ""
     },
     {
-      "name": "fire_ball_pink.png",
-      "path": "D:/dev/plane_pack (1)/planes/torpedo/fire_ball_pink.png",
+      "name": "btnhousing.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/Pause/btnhousing.png",
       "folder": ""
     },
     {
-      "name": "forest_moon.png",
-      "path": "D:/dev/Assets/Bg Collections/assetpack/parallax/forest/forest_moon.png",
-      "folder": ""
-    },
-    {
-      "name": "heathBar_Base.png",
-      "path": "D:/dev/projects/skypursuit/Content/heathBar_Base.png",
-      "folder": ""
-    },
-    {
-      "name": "heathBar_Red.png",
-      "path": "D:/dev/projects/skypursuit/Content/heathBar_Red.png",
-      "folder": ""
-    },
-    {
-      "name": "pause.png",
-      "path": "D:/dev/projects/flapptytest/Content/pause.png",
-      "folder": ""
-    },
-    {
-      "name": "replay.png",
-      "path": "D:/dev/plane_pack (1)/GUI/icons_set/icons_128/replay.png",
-      "folder": ""
-    },
-    {
-      "name": "sun.png",
-      "path": "D:/dev/plane_pack (1)/sky_background/parallax_parts/sun.png",
-      "folder": ""
-    },
-    {
-      "name": "torpedo_flame_0.png",
-      "path": "D:/dev/plane_pack (1)/planes/torpedo/torpedo_flame_0.png",
-      "folder": ""
-    },
-    {
-      "name": "torpedo_flame_1.png",
-      "path": "D:/dev/plane_pack (1)/planes/torpedo/torpedo_flame_1.png",
-      "folder": ""
-    },
-    {
-      "name": "torpedo_flame_2.png",
-      "path": "D:/dev/plane_pack (1)/planes/torpedo/torpedo_flame_2.png",
-      "folder": ""
-    },
-    {
-      "name": "tree.png",
-      "path": "D:/dev/projects/flapptytest/Content/tree.png",
+      "name": "youlose.png",
+      "path": "D:/dev/Assets/GUI Collectins/Space_Game_GUI_PNG/PNG/You_Lose/youlose.png",
       "folder": ""
     }
   ],

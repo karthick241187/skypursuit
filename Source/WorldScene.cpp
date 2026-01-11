@@ -152,18 +152,57 @@ bool WorldScene::onPhysicsContactBegin(const PhysicsContact& contact)
 
     if (!a || !b)
         return false;
-    handleProjectileEnemyCollision(a, b);
 
-    // NEW: Player + PowerUp
+    // Player_projectile vs Enemy
+    if ((isProjectile(a) && isEnemy(b)) || (isProjectile(b) && isEnemy(a)))
+    {
+        Node* projectileNode = isProjectile(a) ? a : b;
+        Node* enemyNode      = isEnemy(a) ? a : b;
+
+        handleProjectileEnemyCollision(projectileNode, enemyNode);
+        return true;  // Consume contact
+    }
+
+    // player vs PowerUp
     if ((isPlayer(a) && isPowerUp(b)) || (isPlayer(b) && isPowerUp(a)))
     {
         Node* playerNode  = isPlayer(a) ? a : b;
         Node* powerupNode = isPowerUp(a) ? a : b;
 
         handlePlayerPowerUpCollision(playerNode, powerupNode);
-        return false;  // Consume contact
+        return true;  // Consume contact
     }
-    return false;
+    //  Player_projectlie vs BossA
+    if ((isProjectile(a) && isBossA(b)) || (isProjectile(b) && isBossA(a)))
+    {
+        Node* projectileNode = isProjectile(a) ? a : b;
+        Node* bossNode       = isBossA(a) ? a : b;
+
+        handleProjectileBossCollision(projectileNode, bossNode);
+        return true;  // Consume contact
+    }
+
+    // player Vs enemy
+    if ((isPlayer(a) && isEnemy(b)) || (isPlayer(b) && isEnemy(a)))
+    {
+        Node* playerNode = isPlayer(a) ? a : b;
+        Node* enemyNode  = isEnemy(a) ? a : b;
+
+        handlePlayerEnemyCollision(playerNode, enemyNode);
+        return true;  // Consume contact
+    }
+
+    // Player vs Boss_Projecetile
+    if ((isPlayer(a) && isBossProjectile(b)) || (isPlayer(b) && isBossProjectile(a)))
+    {
+        Node* playerNode         = isPlayer(a) ? a : b;
+        Node* bossprojectileNode = isBossProjectile(a) ? a : b;
+
+        handlePlayerBossProjectileCollision(playerNode, bossprojectileNode);
+        return true;  // Consume contact
+    }
+
+    return true;
 }
 bool WorldScene::isEnemy(Node* n)
 {
@@ -174,6 +213,11 @@ bool WorldScene::isProjectile(Node* n)
 {
     auto body = n->getPhysicsBody();
     return body && (body->getCategoryBitmask() & PROJECTILE_BIT);
+}
+bool WorldScene::isBossProjectile(Node* n)
+{
+    auto body = n->getPhysicsBody();
+    return body && (body->getCategoryBitmask() & ENEMY_PROJECTILE_BIT);
 }
 bool WorldScene::isPlayer(Node* node)
 {
@@ -186,6 +230,11 @@ bool WorldScene::isPowerUp(Node* node)
     if (!node || !node->getPhysicsBody())
         return false;
     return (node->getPhysicsBody()->getCategoryBitmask() & POWERUP_BIT) == POWERUP_BIT;
+}
+bool WorldScene::isBossA(Node* n)
+{
+    auto body = n->getPhysicsBody();
+    return body && (body->getCategoryBitmask() & BOSS_BIT);
 }
 
 // ================== COLLISION ==================
@@ -212,6 +261,28 @@ void WorldScene::handleProjectileEnemyCollision(Node* a, Node* b)
                                // enemy->onHit();
     queueNodeForRemoval(projectile);
 }
+void WorldScene::handleProjectileBossCollision(Node* a, Node* b)
+{
+    BossA* boss      = nullptr;
+    Node* projectile = nullptr;
+
+    if (isBossA(a) && isProjectile(b))
+    {
+        boss       = static_cast<BossA*>(a);
+        projectile = b;
+    }
+    else if (isBossA(b) && isProjectile(a))
+    {
+        boss       = static_cast<BossA*>(b);
+        projectile = a;
+    }
+
+    if (!boss)
+        return;
+    // Apply damage instead of instant death
+    boss->takeDamage(1.0f);  // ← Adjust damage per bullet (20-50 common)
+    queueNodeForRemoval(projectile);
+}
 void WorldScene::handlePlayerPowerUpCollision(Node* playerNode, Node* powerupNode)
 {
     // We don't need the playerNode for anything right now
@@ -224,6 +295,29 @@ void WorldScene::handlePlayerPowerUpCollision(Node* playerNode, Node* powerupNod
     // This triggers the power-up effect (spread fire, etc.) and removes it
     powerup->activate();
 }
+void WorldScene::handlePlayerBossProjectileCollision(Node* playerNode, Node* projectileNode)
+{
+    AXLOG("Gameover");
+
+    _state = GameState::OVER;
+    showGameOverUI();
+}
+void WorldScene::handlePlayerEnemyCollision(Node* playerNode, Node* enemyNode)
+{
+    AXLOG("Gameover");
+
+    _state = GameState::OVER;
+    AudioEngine::stopAll();
+
+    showGameOverUI();
+}
+void WorldScene::handlePlayerBossCollision(Node* playerNode, Node* projectileNode)
+{
+    AXLOG("Gameover");
+
+    _state = GameState::OVER;
+    showGameOverUI();
+}
 
 // ================== COMBAT ==================
 void WorldScene::fireProjectiles()  // NORMAL mode
@@ -233,7 +327,7 @@ void WorldScene::fireProjectiles()  // NORMAL mode
 
     fireSingleBullet(_playerPlane->getPosition(), 0.0f, ProjectileStyle::NORMAL);
     //  drawcircle(getPlayerMuzzlePosition(), Color4F::RED);
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
+    // AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, ProjectileStyle style)
 {
@@ -249,7 +343,7 @@ void WorldScene::fireSingleBullet(const Vec2& position, float angleRad, Projecti
     bullet->getPhysicsBody()->setTag(PROJECTILE_TAG);
     addChild(bullet, 10);
     _torpedos.pushBack(bullet);
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
+    // AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
 {
@@ -262,7 +356,8 @@ void WorldScene::fireBulletRain(int bulletCount, float spreadAngle)
         fireSingleBullet(_playerPlane->getPosition(), angleRad, ProjectileStyle::SPREAD);
     }
 
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
+    //
+    // AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::fireTriple()
 {
@@ -272,7 +367,7 @@ void WorldScene::fireTriple()
     fireSingleBullet(pos, AX_DEGREES_TO_RADIANS(15.0f), ProjectileStyle::TRIPLE);
     fireSingleBullet(pos, AX_DEGREES_TO_RADIANS(-15.0f), ProjectileStyle::TRIPLE);
 
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.2f);
+    // AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.2f);
 }
 void WorldScene::fireDouble()
 {
@@ -282,8 +377,6 @@ void WorldScene::fireDouble()
 
     fireSingleBullet(pos + Vec2(-offset, 0), 0.0f, ProjectileStyle::DOUBLE);
     fireSingleBullet(pos + Vec2(+offset, 0), 0.0f, ProjectileStyle::DOUBLE);
-
-    AudioEngine::play2d("sfx_Laser_Normal_D.wav", false, 0.05f);
 }
 void WorldScene::tryFire()
 {
@@ -374,7 +467,7 @@ void WorldScene::resetPowerUpEffects()
 // ================== EFFECTS ==================
 void WorldScene::spawnExplosion(const Vec2& pos)
 {
-    auto sprite = Sprite::createWithSpriteFrameName("explosion_01.png");
+    auto sprite = Sprite::createWithSpriteFrameName("aExplosion_1.png");
     sprite->setPosition(pos);
     addChild(sprite, 10);
     auto animate = Animate::create(_blastAnim);
@@ -389,29 +482,28 @@ void WorldScene::showScorePopup(const Vec2& position, int points)
     if (!popupLabel)
     {
         // Fallback if BMFont missing
-        popupLabel = Label::createWithTTF(pointsStr, "fonts/Darling Coffee.ttf", 42);
+        popupLabel = Label::createWithTTF(pointsStr, "fonts/Darling Coffee.ttf", 25);
         if (!popupLabel)
             return;  // Ultimate safety
     }
 
     popupLabel->setPosition(position);
-    popupLabel->setColor(Color3B::GREEN);  // Green for score!
+    popupLabel->setColor(Color3B::WHITE);  // Green for score!
                                            // popupLabel->enableOutline(Color4B::BLACK, 3);  // Bold & visible on sky
-    popupLabel->setScale(0.1f);            // Start super tiny
+   // popupLabel->setScale(0.1f);            // Start super tiny
     addChild(popupLabel, 25);              // Highest z: above explosions/HUD
 
     // 🔥 AWESOME ANIMATION SEQUENCE 🔥
     // Pop-in (elastic bounce)
-    auto popIn = EaseElasticOut::create(ScaleTo::create(0.35f, 1.5f));
+    auto popIn = EaseElasticOut::create(ScaleTo::create(0.5f, 1.0f));
 
     // Float up + random wobble + spin + fade
     auto moveUp    = MoveBy::create(1.0f, Vec2(RandomHelper::random_real(-15.0f, 15.0f), 100.0f));
     auto fadeOut   = FadeOut::create(1.0f);
-    auto spin      = RotateBy::create(1.0f, 360.0f);
-    auto floatAway = EaseSineOut::create(Spawn::create(moveUp, fadeOut, spin, nullptr));
+   // auto spin      = RotateBy::create(1.0f, 360.0f);
+    auto floatAway = EaseSineOut::create(Spawn::create(moveUp, fadeOut,  nullptr));
     popupLabel->runAction(Sequence::create(popIn, DelayTime::create(0.1f), floatAway, RemoveSelf::create(), nullptr));
     // Score sound (add if you have one)
-    AudioEngine::play2d("sfx_point.wav", false, 0.6f);
 }
 Animation* WorldScene::createBlastAnimation()
 {
@@ -420,15 +512,17 @@ Animation* WorldScene::createBlastAnimation()
     animFrames.reserve(9);
 
     char str[100] = {0};
-    for (int i = 1; i <= 9; i++)
+    for (int i = 1; i <= 10; i++)
     {
         // Create the file name string for each frame of the animation and add it to the array
-        sprintf(str, "explosion_0%d.png", i);
+        sprintf(str, "aExplosion_%d.png", i);
         auto frame = SpriteFrameCache::getInstance()->getSpriteFrameByName(str);
+   
         animFrames.pushBack(frame);
     }
     // Create a sprite
-    auto blastSprite = Sprite::createWithSpriteFrameName("explosion_01.png");
+    auto blastSprite = Sprite::createWithSpriteFrameName("aExplosion_1.png");
+    
     this->addChild(blastSprite, 1);
     // create the animation
     auto animation = Animation::createWithSpriteFrames(animFrames, 0.1f);
@@ -444,9 +538,8 @@ void WorldScene::addUi()
     this->addChild(_uiLayer);
 
     auto pauseButton = Button::create();
-    pauseButton->loadTextures("pause.png", "pause.png", "", ui::Widget::TextureResType::PLIST);
-    pauseButton->setPosition(Vec2(_visibleSize.width * 0.1f, _visibleSize.height * 0.9f));
-    pauseButton->setScale(0.5f);
+    pauseButton->loadTextures("Pause_BTN.png", "Pause_BTN.png", "", ui::Widget::TextureResType::PLIST);
+    pauseButton->setPosition(Vec2(_visibleSize.width * 0.95f, _visibleSize.height * 0.95f));
     _uiLayer->addChild(pauseButton);
 
     pauseButton->addClickEventListener([this](Object* sender) {
@@ -458,7 +551,7 @@ void WorldScene::addUi()
             getPhysicsWorld()->setSpeed(0.0f);  // Freeze physics
 
             auto pauseOverlay = LayerColor::create(Color4B(0, 0, 0, 128));
-            auto resumeLabel  = Label::createWithTTF("Game Paused\nTap to Resume", "fonts/Darling Coffee.ttf", 36);
+            auto resumeLabel  = Label::createWithTTF("Game Paused Tap to Resume", "fonts/Darling Coffee.ttf", 36);
             resumeLabel->setPosition(_visibleSize / 2);
             pauseOverlay->addChild(resumeLabel);
             pauseOverlay->setTag(999);  // for easy removal later
@@ -478,22 +571,6 @@ void WorldScene::addUi()
             _eventDispatcher->addEventListenerWithSceneGraphPriority(touchListener, pauseOverlay);
         }
     });
-
-    /* _joystick = Layer::create();
-
-     addChild(_joystick, 10);
-     _joystick->setPosition(_visibleSize.width * 0.2f, _visibleSize.height * 0.2f);
-
-     auto joystick_base = Sprite::createWithSpriteFrameName("Joystick.png");
-     joystick_base->setScale(0.35f);
-     auto joystick_stick = Sprite::createWithSpriteFrameName("LargeHandleFilledGrey.png");
-     joystick_stick->setScale(0.35f);
-     joystick_stick->setName("stick");
-
-     _joystick->addChild(joystick_base);
-     _joystick->addChild(joystick_stick);
-
-     _joystick->setContentSize(joystick_base->getContentSize());*/
 }
 void WorldScene::showGameOverUI()
 {
@@ -542,7 +619,7 @@ void WorldScene::showGameOverUI()
 
     // Restart button (always)
     auto restartButton = ui::Button::create();
-    restartButton->loadTextures("replay.png", "replay.png", "", ui::Widget::TextureResType::PLIST);
+    restartButton->loadTextures("Replay_BTN.png", "Replay_BTN.png", "", ui::Widget::TextureResType::PLIST);
     restartButton->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 - 100));
     restartButton->setScale(1.2f);
     _gameoverLayer->addChild(restartButton);
@@ -550,6 +627,7 @@ void WorldScene::showGameOverUI()
     restartButton->addClickEventListener([this](Object* sender) {
         this->unscheduleAllCallbacks();
         getEventDispatcher()->removeEventListenersForTarget(this);
+        AudioEngine::stopAll();
         Director::getInstance()->replaceScene(TransitionFade::create(0.3f, WorldScene::create()));
     });
 }
@@ -575,8 +653,10 @@ void WorldScene::addPlayer()
     s.width *= 0.5f;
     s.height *= 0.5f;
     auto planeshape = PhysicsShapeBox::create(s, PHYSICSSHAPE_MATERIAL_DEFAULT);
-    _playerPlane->setPhysicsBody(
-        createBody(planeshape, false, false, PLAYER_BIT, ENEMY_BIT | POWERUP_BIT, ENEMY_BIT | GROUND_BIT));
+    _playerPlane->setPhysicsBody(createBody(planeshape, false, false, PLAYER_BIT,
+                                            ENEMY_BIT | POWERUP_BIT | ENEMY_PROJECTILE_BIT,
+                                            ENEMY_BIT | POWERUP_BIT | ENEMY_PROJECTILE_BIT));
+ 
     _playerPlane->setPosition(Vec2(_visibleSize.width * 0.5f, _visibleSize.height * 0.15f));
     _playerPlane->idle();
     addChild(_playerPlane, 10);
@@ -639,11 +719,24 @@ void WorldScene::spawnNextWave()
     if (_currentWave > TOTAL_WAVES)
     {
         // "Press Enter" label
-        auto bosslabel = Label::createWithTTF("Boss is coming", "fonts/Darling Coffee.ttf", 48);
+        auto bosslabel = Label::createWithTTF("BOSS INCOMING", "fonts/Darling Coffee.ttf", 48);
         bosslabel->setPosition(Vec2(_visibleSize.width * 0.5, _visibleSize.height * 0.5));
+
+        bosslabel->setScale(0.2f);
+        bosslabel->setOpacity(0);
+
         addChild(bosslabel, 10);
 
-        createBoss();
+        // Entrance: pop + fade
+        auto appear = Spawn::create(ScaleTo::create(0.4f, 1.2f), FadeIn::create(0.4f), nullptr);
+
+        auto pulse =
+            Repeat::create(Sequence::create(ScaleTo::create(0.25f, 1.1f), ScaleTo::create(0.25f, 1.0f), nullptr), 3);
+        // Exit + boss spawn
+        auto exit = Sequence::create(FadeOut::create(0.4f), CallFunc::create([this]() { this->createBoss(0); }),
+                                     RemoveSelf::create(), nullptr);
+
+        bosslabel->runAction(Sequence::create(appear, pulse, exit, nullptr));
 
         return;
     }
@@ -656,11 +749,11 @@ void WorldScene::spawnNextWave()
     {
         // 🚀 Wave 1 — Enter from RIGHT side (off-screen)
         Vec2 topMiddle(winSize.width / 2, winSize.height + 200.0f);  // 🔑 OFF-SCREEN TOP
-        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE,
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::WAVE,
                                      1.5f,      // delay
                                      15,        // enemy count
                                      0.5f,      // stopX: 65% width (where they stop horizontally)
-                                     0.5f,      // stopY: 50% height (not used for horizontal entry)
+                                     0.7f,      // stopY: 50% height (not used for horizontal entry)
                                      topMiddle  // Spawn position
         );
 
@@ -671,9 +764,9 @@ void WorldScene::spawnNextWave()
     {
         // 🚀 Wave 2 — Enter from TOP, transition to CIRCLE
         Vec2 topMiddle(winSize.width / 2, winSize.height + 200.0f);  // 🔑 OFF-SCREEN TOP
-        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 1.5f, 16,
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE, 1.5f, 15,
                                      0.5f,  // stopX: not used for vertical entry
-                                     0.5f,  // stopY: 60% height (where they stop vertically)
+                                     0.7f,  // stopY: 60% height (where they stop vertically)
                                      topMiddle);
         break;
     }
@@ -682,9 +775,9 @@ void WorldScene::spawnNextWave()
     {
         // 🚀 Wave 3 — Enter from LEFT side
         Vec2 leftSide(winSize.width / 2, winSize.height + 200.0f);  // 🔑 OFF-SCREEN LEFT
-        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::GRID, 1.5f, 15,
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE, 1.5f, 15,
                                      0.5f,  // stopX: 35% width (stop on left side)
-                                     0.5f,  // stopY: not used
+                                     0.7f,  // stopY: not used
                                      leftSide);
         break;
     }
@@ -693,16 +786,14 @@ void WorldScene::spawnNextWave()
     {
         // 🚀 Wave 4 — Enter from BOTTOM (surprise attack!)
         Vec2 bottomMiddle(winSize.width / 2, winSize.height + 200.0f);  // 🔑 OFF-SCREEN BOTTOM
-        _formationManager->spawnWave(FormationPattern::STAGGERED, FormationPattern::LINE, 1.5f, 15,
+        _formationManager->spawnWave(FormationPattern::LINE, FormationPattern::LINE, 1.5f, 15,
                                      0.5f,  // stopX: not used
-                                     0.5f,  // stopY: 40% height (stop near bottom)
+                                     0.7f,  // stopY: 40% height (stop near bottom)
                                      bottomMiddle);
         break;
     }
 
-        // default:
-        //     AXLOG("⚠️ Unknown wave number: %d", _currentWave);
-        //     break;
+ 
     }
 }
 void WorldScene::createWaveLabel()
@@ -715,7 +806,7 @@ void WorldScene::createWaveLabel()
 }
 
 // ================== BOSSA ==================
-void WorldScene::createBoss()
+void WorldScene::createBoss(float dt)
 {
     auto boss = BossA::create();  // static factory
     boss->setPosition(Vec2(_winSize.width * 0.5f, _winSize.height + 200));
@@ -727,7 +818,34 @@ void WorldScene::createBoss()
 
     auto shake = Sequence::create(MoveBy::create(0.05f, Vec2(0, -10)), MoveBy::create(0.05f, Vec2(0, 10)), nullptr);
 
-    boss->runAction(Sequence::create(ease, shake, nullptr));
+    boss->runAction(Sequence::create(ease, shake, CallFunc::create([boss]() {
+        boss->startAttack();
+        // Start oscillation
+        float range    = 120.0f;
+        float duration = 2.5f;
+        boss->runAction(RepeatForever::create(Sequence::create(MoveBy::create(duration, Vec2(-range, 0)),
+                                                               MoveBy::create(duration, Vec2(range, 0)), nullptr)));
+    }),
+                                     nullptr));
+}
+void WorldScene::fireEnemyBullet(const Vec2& position, float angleRad, ProjectileStyle style)
+{
+     auto bullet = Projectiles::create(style);
+    bullet->setPosition(position);
+    float angleDeg = AX_RADIANS_TO_DEGREES(angleRad);
+    bullet->setRotation(-angleDeg + 90.0f);  // if sprite faces up
+    float vx = cos(angleRad) * BOSS_PROJECTILE_SPEED;
+    float vy = sin(angleRad) * BOSS_PROJECTILE_SPEED;
+
+
+    bullet->getPhysicsBody()->setVelocity(Vec2(vx, vy));
+
+    // 🔑 IMPORTANT: enemy projectile masks
+    bullet->getPhysicsBody()->setCategoryBitmask(ENEMY_PROJECTILE_BIT);
+    bullet->getPhysicsBody()->setCollisionBitmask(PLAYER_BIT);
+    bullet->getPhysicsBody()->setContactTestBitmask(PLAYER_BIT);
+
+    addChild(bullet, 10);
 }
 
 // ================== UPDATE ==================

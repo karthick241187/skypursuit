@@ -1,13 +1,10 @@
-//
-// Created by oscar on 3/13/2024.
-//
+ 
 
 #include "GameOver.h"
 #include "audio/AudioEngine.h"
 
-using namespace axmol::ui;
-//using namespace CocosDenshion;
-
+USING_NS_AX;
+ 
 GameOver* GameOver::create(int score)
 {
     GameOver* gameOver = new (std::nothrow) GameOver();
@@ -31,8 +28,9 @@ bool GameOver::init(int score)
     auto visibleSize = Director::getInstance()->getVisibleSize();
     Vec2 origin = Director::getInstance()->getVisibleOrigin();
 
+    auto cache    = SpriteFrameCache::getInstance();
 
-    auto gameOver = Sprite::createWithSpriteFrameName("label_game_over.png");
+     auto gameOver = Sprite::createWithSpriteFrameName("youlose.png");
     gameOver->setOpacity(0);
     gameOver->setPosition(Vec2(visibleSize.width/2 + origin.x, visibleSize.height*5.0/6 + origin.y));
 
@@ -41,7 +39,7 @@ bool GameOver::init(int score)
 
     addChild(gameOver, 2);
 
-    _playButton = Button::create("button_play_normal.png", "button_play_pressed.png", "", Widget::TextureResType::PLIST);
+    _playButton = Button::create("Start_BTN.png", "Start_BTN.png", "", Widget::TextureResType::PLIST);
     _playButton->setVisible(false);
     _playButton->setPosition(Vec2(visibleSize.width/2 - _playButton->getContentSize().width/2 - 8 + origin.x, visibleSize.height/3 + origin.y));
     _playButton->addClickEventListener([=](Object* sender) {
@@ -53,12 +51,12 @@ bool GameOver::init(int score)
     });
     addChild(_playButton, 2);
 
-    _scoreButton = Button::create("button_score_normal.png", "button_score_pressed.png", "", Widget::TextureResType::PLIST);
+    _scoreButton = Button::create("Score.png", "Score.png", "", Widget::TextureResType::PLIST);
     _scoreButton->setVisible(false);
     _scoreButton->setPosition(Vec2(visibleSize.width/2 + _playButton->getContentSize().width/2 + 8 + origin.x, visibleSize.height/3 + origin.y));
     addChild(_scoreButton, 2);
 
-    auto scorePanel = Sprite::createWithSpriteFrameName("panel_score.png");
+    auto scorePanel = Sprite::createWithSpriteFrameName("Nebula Blue_720.png");
     Vec2 endPos(visibleSize.width/2 + origin.x, visibleSize.height*3.5/6 + origin.y);
     Vec2 startPos(visibleSize.width/2 + origin.x, -scorePanel->getContentSize().height/2 + origin.y);
     auto moveTo = MoveTo::create(0.5f, endPos);
@@ -86,10 +84,10 @@ bool GameOver::init(int score)
 
     const char* medalSprite = nullptr;
 
-    if (_score >= 10) medalSprite = "medal_bronze.png";
-    if (_score >= 20) medalSprite = "medal_silver.png";
-    if (_score >= 30) medalSprite = "medal_gold.png";
-    if (_score >= 40) medalSprite = "medal_platinum.png";
+    if (_score >= 10) medalSprite = "Star_01.png";
+    if (_score >= 20) medalSprite = "Star_02.png";
+    if (_score >= 30) medalSprite = "Star_02.png";
+    if (_score >= 40) medalSprite = "Star_03.png";
 
     if (medalSprite) {
         auto medal = Sprite::createWithSpriteFrameName(medalSprite);
@@ -99,8 +97,8 @@ bool GameOver::init(int score)
         auto spritecache = SpriteFrameCache::getInstance();
         char spark[32];
         Vector<SpriteFrame*> animFrames(3);
-        for(int i=0; i<3; i++) {
-            sprintf(spark, "spark_%d.png", i);
+        for(int i=1; i<=3; i++) {
+            sprintf(spark, "aExplosion_%d.png", i);
             auto frame = spritecache->getSpriteFrameByName(spark);
             animFrames.pushBack(frame);
         }

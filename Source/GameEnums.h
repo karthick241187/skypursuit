@@ -37,7 +37,8 @@ enum class ProjectileStyle
     SPREAD,
     TRIPLE,
     DOUBLE,
-    RAPID
+    RAPID,
+    BOSS
 };
 enum class EntryPhase
 {

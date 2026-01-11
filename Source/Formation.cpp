@@ -34,7 +34,7 @@ Formation* Formation::create(Node* parent, FormationPattern pattern, FormationMa
     if (pattern == FormationPattern::LINE)
     {
         f->_pattern     = FormationPattern::LINE;
-        f->_nextPattern = FormationPattern::CIRCLE;  // LINE → CIRCLE transition
+       // f->_nextPattern = FormationPattern::CIRCLE;  // LINE → CIRCLE transition
     }
     else
     {

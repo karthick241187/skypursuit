@@ -29,7 +29,7 @@ bool Enemy_Drone::init()
         return false;
     }
 
-    // setFlippedX(true);
+    setFlippedY(true);
     this->setScale(0.5f);
 
     // ---- Build animation frames ----
@@ -45,31 +45,36 @@ bool Enemy_Drone::init()
     body->setRotationEnable(false);
 
     body->setCategoryBitmask(ENEMY_BIT);        // ENEMY
-    body->setCollisionBitmask(PROJECTILE_BIT);  // PLAYER / BULLET
-    body->setContactTestBitmask(PROJECTILE_BIT);
+    body->setCollisionBitmask(PLAYER_BIT|PROJECTILE_BIT);  // PLAYER / BULLET
+    body->setContactTestBitmask(PLAYER_BIT|PROJECTILE_BIT);
 
     setPhysicsBody(body);
 
     // create healkthbar
 
-    float offsetY = this->getContentSize().height * 0.6f;
+    float offsetY = this->getContentSize().height + 5.0f;
 
-    _healthBarBase = Sprite::createWithSpriteFrameName("heathBar_Red.png");
-    _healthBarBase->setScale(0.3f);
-    _healthBarBase->setPosition(Vec2(0, offsetY));
+    _healthBarBase = Sprite::createWithSpriteFrameName("Health_Bar_Table.png");
+    // _healthBarBase->setScaleX(1.5f);
+
+    _healthBarBase->setPosition(Vec2(getContentSize().width / 2, offsetY));
 
     addChild(this->_healthBarBase, 10);  // High z-order  heathBar_Red.png
 
     // 2. Red fill (ProgressTimer wraps this sprite)
-    auto fillSprite = Sprite::createWithSpriteFrameName("heathBar_Base.png");
-    fillSprite->setAnchorPoint(Vec2(0, 0.5f));  // Important for left-aligned fill
+    auto fillSprite = Sprite::createWithSpriteFrameName("Health_Bar_Red.png");
+   // fillSprite->setAnchorPoint(Vec2(0, 0.0f));  // Important for left-aligned fill
     // Create ProgressTimer using the fill sprite
     _healthBarFill = ProgressTimer::create(fillSprite);
+
+    _healthBarFill->setScaleX(1.5f);
     _healthBarFill->setType(ProgressTimer::Type::BAR);
-    _healthBarFill->setMidpoint(Vec2(0, 0.5f));    // Start from left
+ _healthBarFill->setMidpoint(Vec2(0, 0.5f));    // Start from left
     _healthBarFill->setBarChangeRate(Vec2(1, 0));  // Change horizontally
     _healthBarFill->setPercentage(100.0f);
-    _healthBarFill->setPosition(_healthBarBase->getContentSize() / 2);
+    float xpos = _healthBarBase->getPosition().x;
+    float ypos = _healthBarBase->getContentSize().height;
+  _healthBarFill->setPosition(xpos-25.0f,ypos/2);
 
     // Add ONLY the ProgressTimer to the base (not the raw sprite)
     _healthBarBase->addChild(_healthBarFill, 11);
@@ -81,9 +86,9 @@ bool Enemy_Drone::init()
 void Enemy_Drone::shoot() {};
 
 void Enemy_Drone::onHit() {
-    //// Optional: flash white on hit
-    // this->runAction(TintTo::create(0.05f, 255, 100, 100));
-    // this->runAction(TintTo::create(0.1f, 255, 255, 255));  // back to normal
+    // Optional: flash white on hit
+     this->runAction(TintTo::create(0.05f, 255, 100, 100));
+     this->runAction(TintTo::create(0.1f, 255, 255, 255));  // back to normal
 
     //// Play hit sound
     // AudioEngine::play2d("sfx_Laser_Hit.wav");
@@ -104,18 +109,18 @@ void Enemy_Drone::takeDamage(float damage)
     float percent = (_currentHealth / _maxHealth) * 100.0f;
     _healthBarFill->setPercentage(percent);
 
-    // Optional: Tint fill for damage levels (green → yellow → red)
-    Color3B color = Color3B::GREEN;
-    if (percent < 60)
-        color = Color3B::YELLOW;
-    if (percent < 30)
-        color = Color3B::RED;
-    _healthBarFill->setColor(color);
+    //// Optional: Tint fill for damage levels (green → yellow → red)
+    //Color3B color = Color3B::RED;
+    //if (percent < 60)
+    //    color = Color3B::RED;
+    //if (percent < 30)
+    //    color = Color3B::RED;
+    //_healthBarFill->setColor(color);
 
     // Hit feedback
     this->runAction(
         Sequence::create(TintTo::create(0.05f, 255, 150, 150), TintTo::create(0.1f, 255, 255, 255), nullptr));
-    AudioEngine::play2d("sfx_hit.wav");
+    // AudioEngine::play2d("sfx_hit.wav");
 
     // DEATH
     if (_currentHealth <= 0)
@@ -134,14 +139,14 @@ void Enemy_Drone::takeDamage(float damage)
         }
 
         // Play explosion sound
-        AudioEngine::play2d("sfx_Laser_Normal_D.wav");
+        //  AudioEngine::play2d("sfx_Laser_Normal_D.wav");
 
         // Spawn explosion effect
         if (auto scene = dynamic_cast<WorldScene*>(getScene()))
         {
             scene->spawnExplosion(getPosition());
             // === POWER-UP DROP (10% chance) ===
-            float dropChance = 0.25f;  // 20% chance — adjust as needed!
+            float dropChance = 0.1f;  // 20% chance — adjust as needed!
             if (rand_0_1() < dropChance)
             {
                 // Random power-up type

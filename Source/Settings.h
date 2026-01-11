@@ -19,7 +19,7 @@
 //Prjectile
 #define PROJECTILE_TAG 999
 #   define PROJECTILE_SPEED 400.0f
-
+#   define BOSS_PROJECTILE_SPEED  700.0F
 
 #   define SCORE_INCREMENT 10
 
@@ -28,10 +28,11 @@
  * Physics collision bit and mask
  */
 #define PLAYER_BIT 1
-#define GROUND_BIT 2
+#define BOSS_BIT 2
 #define ENEMY_BIT  4
 #define POWERUP_BIT   8
 #define PROJECTILE_BIT 16
+#define ENEMY_PROJECTILE_BIT 32
 
 #endif  // FLAPPYBIRD_SETTINGS_H
 

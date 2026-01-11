@@ -26,13 +26,13 @@ class WorldScene : public ax::Scene
 {
 public:  // ================== LIFECYCLE ==================
     Player_entity* _playerPlane;
-     GameState _state;
+    GameState _state;
     int _musicGamePlayID = -1;
-     BossA* _bossA;
+    BossA* _bossA;
 
- public:
+public:
     static Scene* create();
-    virtual bool init();
+    virtual bool init() override;
     virtual void update(float dt);
 
 public:  // BG Parallax
@@ -63,23 +63,27 @@ public:  // ================== Formation / Waves ==================
 public:
     FormationManager* _formationManager;
     int _currentWave      = 0;
-    const int TOTAL_WAVES = 1;
+    const int TOTAL_WAVES = 0;
 
 public:  // ================== Physics ==================
     bool onPhysicsContactBegin(const PhysicsContact& contact);
     bool isPlayer(Node* node);
     bool isPowerUp(Node* node);
+    bool isBossA(Node* n);
     bool isEnemy(Node* n);
     bool isProjectile(Node* n);
 
+    bool isBossProjectile(Node* n);
+
     // ================== INPUT ==================//
-public:  // Touch
+public:
     InputController* _inputController = nullptr;
-
-public:  // ================== BOSSA ==================
-
-    void createBoss();
-
+    // ================== BOSSA ==================
+public:
+    void createBoss(float dt);
+    // ================== BossA Combat ==================
+public:
+    void fireEnemyBullet(const Vec2& position, float angleRad, ProjectileStyle style);
 
 public:  // ================== UPDATE ==================
     void updateCleanup();
@@ -94,7 +98,13 @@ public:  // ================== UPDATE ==================
 
 public:  // ================== Collision ==================
     void handleProjectileEnemyCollision(Node* a, Node* b);
+    void handleProjectileBossCollision(Node* a, Node* b);
     void handlePlayerPowerUpCollision(Node* playerNode, Node* powerupNode);
+    void handlePlayerBossProjectileCollision(Node* playerNode, Node* projectileNode);
+
+    void handlePlayerEnemyCollision(Node* playerNode, Node* enemyNode);
+
+    void handlePlayerBossCollision(Node* playerNode, Node* projectileNode);
 
 public:  // ================== POWERUP ==================
     PowerUp* _powerUp   = nullptr;
@@ -106,7 +116,7 @@ public:
     void spawnPowerUp(const Vec2& position, PowerUpType type);
     void resetPowerUpEffects();
 
-public:  // ================== Combat ==================
+public:  // ================== Player Combat ==================
     Vector<Projectiles*> _torpedos;
     float _fireRate                  = 0.25f;  // Fire every 0.25 seconds (adjust for feel)
     float _fireTimer                 = 0.0f;   // Accumulator
@@ -152,7 +162,7 @@ public:
 
 public:  // ================== HELPERS ==================
     void addPlayer();
-    void addTrees();
+
     void addScore(int delta);
     void updateLayer(_scrollLayer& layer, float dt);
     void drawcircle(Vec2 pos, Color4F color);

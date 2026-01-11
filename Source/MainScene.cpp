@@ -34,7 +34,8 @@ static void problemLoading(const char* filename)
     printf(
         "Depending on how you compiled you might have to add 'Content/' in front of filenames in "
         "MainScene.cpp\n");
-}
+
+ }
 
 // on "init" you need to initialize your instance
 bool MainScene::init()

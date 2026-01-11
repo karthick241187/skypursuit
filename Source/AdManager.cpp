@@ -1,7 +1,7 @@
 #include "AdManager.h"
 
 #if (AX_TARGET_PLATFORM == AX_PLATFORM_ANDROID)
-// #    include "platform/android/jni/JniHelper.h"
+ // #    include "platform/android/jni/JniHelper.h"
 #endif
 
 void AdManager::showBanner()

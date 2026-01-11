@@ -101,30 +101,7 @@ void WelcomeScene::update(float delta)
     scrollGround();
 }
 
-void WelcomeScene::addTrees()
-{
-    int numTrees = TREE_COUNT;
-
-    //   // Loop to create multiple trees
-    for (int i = 0; i < numTrees; ++i)
-    {
-        // Create a new tree sprite
-        auto tree = Sprite::createWithSpriteFrameName("tree.png");
-
-        // Randomize or set position
-        // Random x and y positions
-        float x = RandomHelper::random_real(50.0f, _visibleSize.width - 50.0f);
-        float y = RandomHelper::random_real(10.0f, _visibleSize.height * 0.4f);
-
-        tree->setPosition(Vec2(x, y));
-
-        // Set scale
-        tree->setScale(0.7f);
-
-        // Add to scene/layer
-        this->addChild(tree);
-    }
-}
+ 
 
 void WelcomeScene::keylistener()
 {
@@ -197,7 +174,7 @@ void WelcomeScene::createmenu()
 
     // === THEN define the button helper ===
     auto createCleanButton = [&](const std::string& text, float yPos, int fontSize = 25) -> ui::Button* {
-        auto btn = ui::Button::create("button_normal.png", "button_clicked.png", "", ui::Widget::TextureResType::PLIST);
+        auto btn = ui::Button::create("btnhousing.png", "btnhousing.png", "", ui::Widget::TextureResType::PLIST);
         btn->setTitleText(text);
         btn->setTitleFontName("fonts/Darling Coffee.ttf");
         btn->setTitleColor(Color3B::WHITE);

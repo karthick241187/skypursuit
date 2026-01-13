@@ -1,5 +1,6 @@
 #include "Enemy_Drone.h"
 #include "WorldScene.h"
+#include "Player_entity.h" // ADD THIS LINE
 
 Enemy_Drone* Enemy_Drone::create()
 {
@@ -31,7 +32,7 @@ bool Enemy_Drone::init()
 
     setFlippedY(true);
     this->setScale(0.5f);
-
+    _basePos = this->getPosition();
     // ---- Build animation frames ----
     Vector<SpriteFrame*> frames;
 
@@ -47,6 +48,7 @@ bool Enemy_Drone::init()
     body->setCategoryBitmask(ENEMY_BIT);        // ENEMY
     body->setCollisionBitmask(PLAYER_BIT|PROJECTILE_BIT);  // PLAYER / BULLET
     body->setContactTestBitmask(PLAYER_BIT|PROJECTILE_BIT);
+    
 
     setPhysicsBody(body);
 
@@ -94,7 +96,50 @@ void Enemy_Drone::onHit() {
     // AudioEngine::play2d("sfx_Laser_Hit.wav");
 };
 
-void Enemy_Drone::update(float dt) {};
+void Enemy_Drone::update(float dt)
+{
+    if (_isDying)
+        return;
+
+    _time += dt;
+
+    // 1️⃣ Idle shake (always)
+    Vec2 shake;
+    shake.x = sin(_time * 3.0f + waveId) * 18.0f;
+    shake.y = cos(_time * 2.0f) * 10.0f;
+
+    // 2️⃣ Get player direction (world space)
+    auto scene = dynamic_cast<WorldScene*>(getScene());
+    if (!scene || !scene->_playerPlane)
+        return;
+
+    Vec2 playerPos = scene->_playerPlane->getPosition();
+    Vec2 worldPos  = getPosition();  // formation base + offset
+    Vec2 dir       = playerPos - worldPos;
+
+    float dist = dir.length();
+    if (dist > 0)
+        dir.normalize();
+
+    // 3️⃣ Decide when to attack
+    float engageDist    = 400.0f;
+    float disengageDist = 520.0f;
+
+    if (dist < engageDist)
+        _attackStrength = std::min(_attackStrength + dt * 1.5f, 1.0f);
+    else if (dist > disengageDist)
+        _attackStrength = std::max(_attackStrength - dt * 1.2f, 0.0f);
+
+    // 4️⃣ Attack offset (pull toward player)
+    float attackRange = 140.0f;
+    _attackOffset     = dir * attackRange * _attackStrength;
+
+    // 5️⃣ Final local offset
+    _localOffset = shake + _attackOffset;
+
+    // Optional tilt
+    setRotation(dir.x * 10.0f);
+};
 
 void Enemy_Drone::takeDamage(float damage)
 {
@@ -167,4 +212,8 @@ void Enemy_Drone::takeDamage(float damage)
             RemoveSelf::create(),  // ← This removes the entire drone + all children (including health bar)
             nullptr));
     }
+}
+Vec2 Enemy_Drone::getLocalOffset() const
+{
+    return _localOffset;
 }

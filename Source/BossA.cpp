@@ -29,6 +29,10 @@ void BossA::DeathAnimation() {}
 
 void BossA::spit()
 {
+    if (_stopSpitting)
+    {
+        return;
+    }
     auto scene = dynamic_cast<WorldScene*>(getParent());
     if (!scene)
         return;
@@ -119,6 +123,7 @@ void BossA::takeDamage(float damage)
             if (auto scene = dynamic_cast<WorldScene*>(getScene()))
             {
                 PowerUpType type = static_cast<PowerUpType>(rand() % 4);
+
                 scene->spawnPowerUp(getPosition(), type);
             }
         }
@@ -138,8 +143,17 @@ void BossA::takeDamage(float damage)
         // Spawn explosion effect
         if (auto scene = dynamic_cast<WorldScene*>(getScene()))
         {
+            AXLOG("bos explsion spawing");
+
+            
+        _stopSpitting = true;
             scene->spawnBossExplosion(getPosition());
-            // === POWER-UP DROP (10% chance) ===
+            scene->onBossDefeated();
+
+         }
+        else
+        {
+            AXLOG("bos explsion spawing - no scene");
         }
 
         // DEATH ANIMATION — CORRECT WAY

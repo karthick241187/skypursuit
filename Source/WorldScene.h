@@ -87,6 +87,12 @@ public:
 
     void spawnBossExplosion(const Vec2& pos);
 
+    void onBossDefeated();
+
+    void showLevelCompleteUI();
+
+    int calculateStars() const;
+
 public:  // ================== UPDATE ==================
     void updateCleanup();
     void updateDifficulty(float dt);

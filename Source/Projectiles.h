@@ -10,12 +10,9 @@ USING_NS_AX;
 class Projectiles : public Sprite
 {
 public:
-
- static Projectiles* create(ProjectileStyle style);
+    static Projectiles* create(ProjectileStyle style);
 
     bool initWithStyle(ProjectileStyle style);
 
- void addTrail(Vec2 pos);
-
+    void addTrail(Vec2 pos);
 };
-

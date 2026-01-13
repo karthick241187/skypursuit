@@ -5,6 +5,7 @@
 #include "Inspector/Inspector.h"
 #include "imgui/ImGuiPresenter.h"
 #include "AdManager.h"
+#include "MainScene.h"
 
 USING_NS_AX;
 
@@ -19,17 +20,21 @@ bool WelcomeScene::init()
     if (!Scene::init())
         return false;
 
-
-    AdManager::showBanner();
-    AdManager::loadInterstitial();
-
     _visibleSize = Director::getInstance()->getVisibleSize();
     Vec2 origin  = Director::getInstance()->getVisibleOrigin();
 
+    AXLOG("WELCOME SCENE INIT");
+    auto bg = LayerColor::create(Color4B::BLACK, _visibleSize.width, _visibleSize.height);
+    addChild(bg, -100);
+
+    _canStart = false;
+    /*  AdManager::showBanner();
+      AdManager::loadInterstitial();*/
+
     auto spritecache = SpriteFrameCache::getInstance();
     spritecache->addSpriteFramesWithFile("Plane.plist");
-    _MenuMusicID = AudioEngine::play2d("WelcomeScreen_Theme.mp3", true);  // true = loop
-    AudioEngine::setVolume(_MenuMusicID, 0.5f);
+   // _MenuMusicID = AudioEngine::play2d("WelcomeScreen_Theme.mp3", true);  // true = loop
+  //  AudioEngine::setVolume(_MenuMusicID, 0.5f);
 
     _ground[0] = Sprite::createWithSpriteFrameName("Nebula Blue_720.png");
     _ground[1] = Sprite::createWithSpriteFrameName("Nebula Blue_720.png");
@@ -42,8 +47,7 @@ bool WelcomeScene::init()
         _ground[i]->setScale(scale);
     }
 
-
-  float h = _ground[0]->getContentSize().height;
+    float h = _ground[0]->getContentSize().height;
 
     _ground[0]->setAnchorPoint(Vec2::ZERO);
     _ground[1]->setAnchorPoint(Vec2::ZERO);
@@ -53,7 +57,6 @@ bool WelcomeScene::init()
     _ground[1]->setPosition(Vec2(0, h));
     _ground[2]->setPosition(Vec2(0, 2 * h));
 
-
     addChild(_ground[0], 0);
     addChild(_ground[1], 1);
     addChild(_ground[2], 2);
@@ -62,17 +65,20 @@ bool WelcomeScene::init()
     keylistener();
 
     createmenu();
-
+    runAction(Sequence::create(DelayTime::create(0.4f), CallFunc::create([this]() { _canStart = true; }), nullptr));
     // Touch Listener
 
     // Add Touch Listener to start game on tap
     auto touchListener = EventListenerTouchOneByOne::create();
     touchListener->setSwallowTouches(true);
-    touchListener->onTouchBegan = [this](Touch* touch, Event* event) -> bool {
-        // Any tap starts the game
+    touchListener->onTouchBegan = [this](Touch*, Event*) -> bool {
+        if (!_canStart)
+            return false;
+
         sceneTransition();
         return true;
     };
+
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(touchListener, this);
 
     scheduleUpdate();
@@ -95,13 +101,10 @@ void WelcomeScene::scrollGround()
     }
 }
 
-
 void WelcomeScene::update(float delta)
 {
     scrollGround();
 }
-
- 
 
 void WelcomeScene::keylistener()
 {
@@ -112,34 +115,16 @@ void WelcomeScene::keylistener()
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(_keyboardListener, this);
 }
 
-void WelcomeScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event* event)
+void WelcomeScene::onKeyPress(EventKeyboard::KeyCode keyCode, Event*)
 {
-    switch (keyCode)
-    {
-    case EventKeyboard::KeyCode::KEY_ENTER:
+    if (!_canStart)
+        return;
+
+    if (keyCode == EventKeyboard::KeyCode::KEY_ENTER)
         sceneTransition();
-
-        break;
-    case EventKeyboard::KeyCode::KEY_ESCAPE:
-    {
-        keyEscape = true;
-        keypressEvents(keyEscape);
-        break;
-    }
-    default:
-        break;
-    }
-
-    AXLOG("Key with keycode %d pressed", keyCode);
 }
 
-void WelcomeScene::sceneTransition()
-{
-    TransitionScene* transition = TransitionFade::create(0.75f, WorldScene::create());
-    Director::getInstance()->replaceScene(transition);
-    AudioEngine::stop(_MenuMusicID);
-    AudioEngine::play2d("sfx_swooshing.wav");
-}
+void WelcomeScene::sceneTransition() {}
 
 void WelcomeScene::keypressEvents(bool keyEscape)
 {
@@ -151,8 +136,6 @@ void WelcomeScene::keypressEvents(bool keyEscape)
 
 void WelcomeScene::createmenu()
 {
-
-
     // Title
     auto titleLabel = Label::createWithTTF("Sky Pursuit", "fonts/Freedom.ttf", 90);
     titleLabel->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height * 0.85f));
@@ -254,9 +237,14 @@ void WelcomeScene::createmenu()
         {
             AdManager::showInterstitial();
         }
+     Director::getInstance()->replaceScene(TransitionFade::create(0.75f, WorldScene::create()));
 
-        AudioEngine::stop(_MenuMusicID);
-        Director::getInstance()->replaceScene(TransitionFade::create(0.75f, WorldScene::create()));
+        // run
+        //      // auto scene = utils::createInstance<WorldScene>();
+
+       // Director::getInstance()->replaceScene(scene);
+      //  AudioEngine::stop(_MenuMusicID);
+       // Director::getInstance()->replaceScene(TransitionFade::create(0.75f, WorldScene::create()));
     });
 
     creditsBtn->addClickEventListener([](Object*) {

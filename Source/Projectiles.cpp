@@ -67,12 +67,12 @@ bool Projectiles::initWithStyle(ProjectileStyle style)
     {
         auto anim = Animation::createWithSpriteFrames(frames, 0.1f);
         // bullet->setFlippedY(true);
-        addTrail(Vec2(this->getContentSize().width/2, this->getContentSize().height*0.1f));
+        addTrail(Vec2(this->getContentSize().width / 2, this->getContentSize().height * 0.1f));
         runAction(RepeatForever::create(Animate::create(anim)));
     }
 
     // Node setup
-   // this->setContentSize(getContentSize() / 2);
+    // this->setContentSize(getContentSize() / 2);
     this->setAnchorPoint(Vec2::ANCHOR_MIDDLE);
 
     // Physics

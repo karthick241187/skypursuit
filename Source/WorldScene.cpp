@@ -11,7 +11,8 @@
 #include "Inspector/Inspector.h"
 #include "ImGui/imgui.h"
 #include "BossA.h"
-
+#include "WelcomeScene.h"
+#include "MainScene.h"
 //+
 USING_NS_AX;
 
@@ -37,7 +38,7 @@ bool WorldScene::init()
         return false;
 
     getPhysicsWorld()->setGravity(Vec2::ZERO);
-  // getPhysicsWorld()->setDebugDrawMask(0xffff);
+    // getPhysicsWorld()->setDebugDrawMask(0xffff);
 
     _visibleSize     = Director::getInstance()->getVisibleSize();  // later remove tihs.
     _winSize         = Director::getInstance()->getWinSize();
@@ -123,6 +124,11 @@ bool WorldScene::init()
 }
 void WorldScene::update(float dt)
 {
+    if (_state == GameState::EXITING)
+    {
+        AXLOG("exiting");
+        return;  // Early out - nothing should run anymore
+    }
     // 🔑 ALWAYS process input first
     updateTouch(dt);
 
@@ -259,6 +265,9 @@ void WorldScene::handleProjectileEnemyCollision(Node* a, Node* b)
     // Apply damage instead of instant death
     enemy->takeDamage(25.0f);  // ← Adjust damage per bullet (20-50 common)
                                // enemy->onHit();
+
+    if (_scoreNode)
+        _scoreNode->addScore(100);
     queueNodeForRemoval(projectile);
 }
 void WorldScene::handleProjectileBossCollision(Node* a, Node* b)
@@ -281,6 +290,9 @@ void WorldScene::handleProjectileBossCollision(Node* a, Node* b)
         return;
     // Apply damage instead of instant death
     boss->takeDamage(1.0f);  // ← Adjust damage per bullet (20-50 common)
+    if (_scoreNode)
+        _scoreNode->addScore(50);
+
     queueNodeForRemoval(projectile);
 }
 void WorldScene::handlePlayerPowerUpCollision(Node* playerNode, Node* powerupNode)
@@ -307,7 +319,7 @@ void WorldScene::handlePlayerEnemyCollision(Node* playerNode, Node* enemyNode)
     AXLOG("Gameover");
 
     _state = GameState::OVER;
-    AudioEngine::stopAll();
+    // AudioEngine::stopAll();
 
     showGameOverUI();
 }
@@ -576,10 +588,20 @@ void WorldScene::showGameOverUI()
 {
     AXLOG("Showing Game Over UI");
 
+    // **IMMEDIATELY FREEZE EVERYTHING** ⭐
+    stopAllActions();
+    for (auto child : getChildren())
+    {
+        if (child)
+        {
+            child->stopAllActions();
+            child->unscheduleAllCallbacks();
+        }
+    }
+
     int finalScore = _scoreNode->getScore();
     int topScore   = _scoreNode->getTopScore();
-    _scoreNode->updateAndSaveTopScore();  // This saves if new high
-
+    _scoreNode->updateAndSaveTopScore();
     // Clean up previous
     if (_gameoverLayer)
         _gameoverLayer->removeFromParent();
@@ -619,16 +641,41 @@ void WorldScene::showGameOverUI()
 
     // Restart button (always)
     auto restartButton = ui::Button::create();
-    restartButton->loadTextures("Replay_BTN.png", "Replay_BTN.png", "", ui::Widget::TextureResType::PLIST);
+    restartButton->loadTextures("Play_BTN.png", "Play_BTN.png", "", ui::Widget::TextureResType::PLIST);
     restartButton->setPosition(Vec2(_visibleSize.width / 2, _visibleSize.height / 2 - 100));
     restartButton->setScale(1.2f);
     _gameoverLayer->addChild(restartButton);
 
-    restartButton->addClickEventListener([this](Object* sender) {
-        this->unscheduleAllCallbacks();
-        getEventDispatcher()->removeEventListenersForTarget(this);
+    restartButton->addClickEventListener([this](Object*) {
+        if (_state == GameState::EXITING)
+            return;
+
+        _state = GameState::EXITING;
+
         AudioEngine::stopAll();
-        Director::getInstance()->replaceScene(TransitionFade::create(0.3f, WorldScene::create()));
+        unscheduleUpdate();
+        getPhysicsWorld()->setSpeed(0.0f);
+        getEventDispatcher()->removeAllEventListeners();
+
+        // Clean up
+        _torpedos.clear();
+        _nodesToRemove.clear();
+
+        if (_formationManager)
+        {
+            _formationManager->clearAllFormations();
+            _formationManager->removeFromParent();
+            _formationManager = nullptr;
+        }
+
+        if (_powerUp && _powerUp->getParent())
+        {
+            _powerUp->removeFromParent();
+            _powerUp = nullptr;
+        }
+
+        auto transition = TransitionFade::create(0.8f, WorldScene::create());
+        Director::getInstance()->replaceScene(transition);
     });
 }
 
@@ -834,7 +881,7 @@ void WorldScene::fireEnemyBullet(const Vec2& position, float angleRad, Projectil
     // Optional: rotate sprite to face movement
     float angleDeg = AX_RADIANS_TO_DEGREES(angleRad);
     bullet->setRotation(90.0f - angleDeg);
- 
+
     Vec2 dir(cos(angleRad), sin(angleRad));
     Vec2 velocity = dir * 600.0f;  // pixels/sec
 
@@ -845,10 +892,13 @@ void WorldScene::fireEnemyBullet(const Vec2& position, float angleRad, Projectil
     bullet->getPhysicsBody()->setCollisionBitmask(PLAYER_BIT);
     bullet->getPhysicsBody()->setContactTestBitmask(PLAYER_BIT);
 
-    addChild(bullet, 0);
+    addChild(bullet, 0, 95);
 }
 void WorldScene::spawnBossExplosion(const Vec2& pos)
 {
+    if (_state != GameState::RUNNING)
+        return;  //
+    AXLOG("bos explsion spawing");
     auto fxNode = Node::create();
     fxNode->setPosition(pos);
     addChild(fxNode, 50);
@@ -880,7 +930,7 @@ void WorldScene::spawnBossExplosion(const Vec2& pos)
             e->setEndColor(Color4F(0.5f, 0.1f, 0, 0));
 
             e->setBlendAdditive(true);
-            e->setPosition(  offset);
+            e->setPosition(offset);
             fxNode->addChild(e);
         }, i * interval, "burst_" + std::to_string(i));
     }
@@ -888,6 +938,170 @@ void WorldScene::spawnBossExplosion(const Vec2& pos)
     // auto cleanup
     fxNode->runAction(Sequence::create(DelayTime::create(bursts * interval + 3.0f), RemoveSelf::create(), nullptr));
 }
+void WorldScene::onBossDefeated()
+{
+    if (_scoreNode)
+        _scoreNode->addScore(3000);
+
+    if (_scoreNode)
+        _scoreNode->updateAndSaveTopScore();
+
+    unscheduleUpdate();
+     getPhysicsWorld()->setSpeed(0.0f);
+
+    stopAllActions();
+    for (auto child : getChildren())
+    {
+        if (child)
+        {
+            child->unschedule("bullet_move");
+         }
+    }
+
+    // Delay UI so explosions finish
+    runAction(
+        Sequence::create(DelayTime::create(2.5f), CallFunc::create([this]() { showLevelCompleteUI(); }), nullptr));
+    _state = GameState::LEVEL_COMPLETE;
+}
+void WorldScene::showLevelCompleteUI()
+{
+    if (_state != GameState::LEVEL_COMPLETE)
+        return;
+
+    AXLOG("Showing Level Complete UI");
+    auto overlay = LayerColor::create(Color4B(0, 0, 0, 200));
+    addChild(overlay, 200);
+
+    auto center = _visibleSize / 2;
+
+    // TITLE
+    auto title = Label::createWithTTF("LEVEL COMPLETE", "fonts/Darling Coffee.ttf", 64);
+    title->setPosition(center + Vec2(0, 180));
+    overlay->addChild(title);
+
+    // STARS
+    int stars = calculateStars();
+
+    for (int i = 0; i < 3; i++)
+    {
+        auto star = Sprite::createWithSpriteFrameName(i < stars ? "Star_01.png" : "Star_02.png");
+        star->setPosition(center + Vec2((i - 1) * 90, 60));
+        star->setScale(0.2f);
+        overlay->addChild(star);
+
+        star->runAction(
+            Sequence::create(DelayTime::create(0.2f * i), EaseBackOut::create(ScaleTo::create(0.3f, 1.0f)), nullptr));
+    }
+
+    // MAIN MENU BUTTON
+    auto menuBtn =
+        ui::Button::create("Exit_BTN.png", "Exit_BTN.png", "Exit_BTN.png", ui::Widget::TextureResType::PLIST);
+    menuBtn->setPosition(center + Vec2(0, -120));
+    overlay->addChild(menuBtn);
+
+    menuBtn->addClickEventListener([this](Object*) {
+        if (_state == GameState::EXITING)
+            return;
+
+        _state = GameState::EXITING;
+        AXLOG("Clicked menu btn - transitioning to WelcomeScene");
+
+        // 1. Stop all audio
+        AudioEngine::stopAll();
+
+        // 2. Stop updates
+        unscheduleUpdate();
+
+        // 3. Stop physics
+        getPhysicsWorld()->setSpeed(0.0f);
+
+        // 4. **STOP ALL SCHEDULED ACTIONS ON ALL CHILDREN** ⭐ NEW
+        stopAllActions();
+        for (auto child : getChildren())
+        {
+            if (child)
+            {
+                child->stopAllActions();
+                child->unscheduleAllCallbacks();  // ← Stops schedule() callbacks
+            }
+        }
+
+        // 5. Disable input
+        getEventDispatcher()->removeAllEventListeners();
+
+        // 6. Clean up game objects
+        _torpedos.clear();
+        _nodesToRemove.clear();
+
+        // 7. Clean formations
+        if (_formationManager)
+        {
+            _formationManager->clearAllFormations();
+            _formationManager->removeFromParent();
+            _formationManager = nullptr;
+        }
+
+        // 8. Remove power-up
+        if (_powerUp && _powerUp->getParent())
+        {
+            _powerUp->removeFromParent();
+            _powerUp = nullptr;
+        }
+
+        // 9. Transition
+
+        auto scene = utils::createInstance<WelcomeScene>();
+        Director::getInstance()->replaceScene(TransitionFade::create(0.75f, scene));
+    });
+
+    // REPLAY BUTTON
+    auto replayBtn = ui::Button::create("Replay_BTN.png", "", "", ui::Widget::TextureResType::PLIST);
+    replayBtn->setPosition(center + Vec2(0, -200));
+    overlay->addChild(replayBtn);
+
+    replayBtn->addClickEventListener([this](Object*) {
+        if (_state == GameState::EXITING)
+            return;  // Prevent double-click
+
+        _state = GameState::EXITING;
+
+        // Stop all audio
+        AudioEngine::stopAll();
+
+        unscheduleUpdate();
+
+        // Disable touch
+        getEventDispatcher()->removeAllEventListeners();
+
+        // Clean up formations
+        if (_formationManager)
+        {
+            _formationManager->clearAllFormations();
+            _formationManager->removeFromParent();
+            _formationManager = nullptr;
+        }
+
+        this->scheduleOnce([this](float dt) {
+            getPhysicsWorld()->setSpeed(0.0f);
+            // getPhysicsWorld()->removeAllBodies();
+
+            auto transition = TransitionFade::create(0.8f, WorldScene::create());
+            Director::getInstance()->replaceScene(transition);
+        }, 0.1f, "transition_to_replay");
+    });
+}
+
+int WorldScene::calculateStars() const
+{
+    int score = _scoreNode ? _scoreNode->getScore() : 0;
+
+    if (score >= 9000)
+        return 3;
+    if (score >= 5000)
+        return 2;
+    return 1;
+}
+
 // ================== UPDATE ==================
 void WorldScene::updateCleanup()
 {
@@ -1004,12 +1218,11 @@ void WorldScene::updateTouch(float dt)
 void WorldScene::onEnter()
 {
     ax::Scene::onEnter();
-    ax::extension::Inspector::getInstance()->openForScene(this);
+    //  ax::extension::Inspector::getInstance()->openForScene(this);
 }
 void WorldScene::onExit()
 {
- 
-    ax::extension::Inspector::getInstance()->close();
+    //  ax::extension::Inspector::getInstance()->close();
     ax::Scene::onExit();
 }
 

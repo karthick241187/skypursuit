@@ -29,7 +29,9 @@ enum class GameState
     HIT,
     PAUSE,
     OVER,
-    RESTARTING
+    RESTARTING,
+    LEVEL_COMPLETE,
+    EXITING
 };
 enum class ProjectileStyle
 {

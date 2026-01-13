@@ -12,6 +12,8 @@ using namespace ax;
 class WelcomeScene :public ax::Scene
 {
 public:
+    bool _canStart = false;
+
     bool init() override;
     void update(float delta) override;
      void scrollGround();

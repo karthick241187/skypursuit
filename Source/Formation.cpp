@@ -244,7 +244,9 @@ void Formation::update(float dt)
             s.pos = target;
         }
 
-        node->setPosition(s.pos);  // ✅ now ALWAYS safe
+     //   node->setPosition(s.pos);  // ✅ now ALWAYS safe
+        auto enemy = static_cast<Enemy_Drone*>(node);
+        node->setPosition(s.pos + enemy->getLocalOffset());
         ++it;
     }
 }
